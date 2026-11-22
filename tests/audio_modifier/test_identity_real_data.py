@@ -1,0 +1,61 @@
+from pathlib import Path
+
+import numpy as np
+import pytest
+import soundfile as sf
+
+from audio_modifier.decode_audio import decode_audio
+from audio_modifier.modify_file import modify_file
+from audio_modifier.read_header import read_header
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+# both files are listed in the stage 1 metadata (outputs/08_feature_table_output/metadata/)
+ASVSPOOF_2019_FILE = (
+    REPO_ROOT / "datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_5849185.flac"
+)
+IN_THE_WILD_FILE = REPO_ROOT / "datasets/04_in_the_wild/release_in_the_wild/0.wav"
+# soundfile reads its header but cannot decode it ("flac decoder lost sync")
+ASVSPOOF_2021_LA_FILE = (
+    REPO_ROOT / "datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_9381252.flac"
+)
+
+
+@pytest.mark.skipif(not ASVSPOOF_2019_FILE.exists(), reason="ASVspoof 2019 LA is not downloaded")
+def test_identity_asvspoof_2019(tmp_path):
+    output_path = tmp_path / "out.flac"
+    modify_file(ASVSPOOF_2019_FILE, output_path, "identity")
+
+    expected, _ = sf.read(ASVSPOOF_2019_FILE, dtype="int16")
+    decoded, _ = sf.read(output_path, dtype="int16")
+    assert sf.info(output_path).subtype == "PCM_16"
+    assert np.array_equal(decoded, expected)
+
+
+@pytest.mark.skipif(not IN_THE_WILD_FILE.exists(), reason="In-the-Wild is not downloaded")
+def test_identity_in_the_wild(tmp_path):
+    output_path = tmp_path / "out.wav"
+    modify_file(IN_THE_WILD_FILE, output_path, "identity")
+
+    expected, _ = sf.read(IN_THE_WILD_FILE, dtype="float32")
+    decoded, _ = sf.read(output_path, dtype="float32")
+    assert sf.info(output_path).subtype == "FLOAT"
+    assert np.array_equal(decoded, expected)
+
+
+@pytest.mark.skipif(not ASVSPOOF_2021_LA_FILE.exists(), reason="ASVspoof 2021 LA is not downloaded")
+def test_identity_asvspoof_2021_la_lost_sync(tmp_path):
+    """soundfile cannot decode this file, but reads its header; ffmpeg decodes it."""
+    header = read_header(ASVSPOOF_2021_LA_FILE)
+    assert (header["format"], header["subtype"], header["sample_rate_hz"]) == (
+        "FLAC",
+        "PCM_16",
+        16000,
+    )
+    expected = decode_audio(ASVSPOOF_2021_LA_FILE)
+    assert expected.size == header["frames"]
+
+    output_path = tmp_path / "out.flac"
+    modify_file(ASVSPOOF_2021_LA_FILE, output_path, "identity")
+
+    assert sf.info(output_path).subtype == "PCM_16"
+    assert np.array_equal(decode_audio(output_path), expected)

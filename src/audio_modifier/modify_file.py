@@ -1,0 +1,88 @@
+from pathlib import Path
+
+from audio_modifier import __version__
+from audio_modifier.check_input import check_input
+from audio_modifier.check_waveform import check_waveform
+from audio_modifier.config import CHANNELS, LOSSY_FORMATS, OUTPUT_FORMATS, SAMPLE_RATE_HZ
+from audio_modifier.decode_audio import decode_audio
+from audio_modifier.encode_audio import encode_audio
+from audio_modifier.identity import identity
+from audio_modifier.read_header import read_header
+from audio_modifier.resolve_output_format import resolve_output_format
+
+# modification name -> function f(waveform, sample_rate, **params) -> waveform
+MODIFICATIONS = {"identity": identity}
+
+
+def modify_file(
+    input_path: str | Path,
+    output_path: str | Path,
+    modification: str,
+    params: dict | None = None,
+    output_format: str = "original",
+    overwrite: bool = False,
+) -> dict:
+    """Apply one modification to one audio file and write the result.
+
+    Every check runs before any audio is written: the input must be mono at SAMPLE_RATE_HZ,
+    the output format and the extension must match, the output must not exist (unless
+    overwrite) and must not be the input, and the modified waveform must be finite and, for an
+    integer output format, inside the range the format stores without clipping.
+
+    :param input_path: Path of the input audio file.
+    :param output_path: Path of the output file; missing parent folders are created.
+    :param modification: A key of MODIFICATIONS, e.g. "identity".
+    :param params: Keyword arguments of the modification; None for no arguments.
+    :param output_format: original, flac16, flac24 or wav-float.
+    :param overwrite: Replace output_path if it already exists.
+    :returns: Dictionary describing what was done.
+    :raises FileNotFoundError: If the input file or ffmpeg cannot be found.
+    :raises FileExistsError: If output_path exists and overwrite is False.
+    :raises ValueError: If an argument, the input file or the modified waveform is not
+        accepted.
+    :raises RuntimeError: If ffmpeg fails or prints an error, or the number of decoded samples
+        does not match the header of a lossless input.
+    """
+    input_path = Path(input_path)
+    output_path = Path(output_path)
+    params = {} if params is None else dict(params)
+
+    if modification not in MODIFICATIONS:
+        raise ValueError(
+            f"unknown modification {modification!r}, choose from {sorted(MODIFICATIONS)}"
+        )
+    if not input_path.is_file():
+        raise FileNotFoundError(f"input file not found: {input_path}")
+    if output_path.resolve() == input_path.resolve():
+        raise ValueError(f"output file must not be the input file: {output_path}")
+    if output_path.exists() and not overwrite:
+        raise FileExistsError(f"output file already exists (use --overwrite): {output_path}")
+
+    header = read_header(input_path)
+    check_input(header, SAMPLE_RATE_HZ, CHANNELS)
+    resolved_format = resolve_output_format(header, output_format, output_path)
+
+    waveform = decode_audio(input_path)
+    is_lossless = header["format"] not in LOSSY_FORMATS
+    if is_lossless and waveform.size != header["frames"]:
+        raise RuntimeError(
+            f"decoded {waveform.size} samples but the header of {input_path} says "
+            f"{header['frames']}"
+        )
+
+    modified = MODIFICATIONS[modification](waveform, header["sample_rate_hz"], **params)
+    check_waveform(modified, OUTPUT_FORMATS[resolved_format]["range"], resolved_format)
+
+    encode_audio(modified, header["sample_rate_hz"], output_path, resolved_format)
+    return {
+        "input_path": str(input_path),
+        "output_path": str(output_path),
+        "modification": modification,
+        "params": params,
+        "output_format": resolved_format,
+        "input_format": header["format"],
+        "input_subtype": header["subtype"],
+        "sample_rate_hz": header["sample_rate_hz"],
+        "num_samples": int(modified.size),
+        "version": __version__,
+    }
