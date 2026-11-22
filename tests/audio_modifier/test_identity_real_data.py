@@ -115,3 +115,35 @@ def test_trim_report_asvspoof_2019(tmp_path):
     assert float(row["duration_s_after"]) == int(row["num_samples_after"]) / 16000
     assert row["trailing_silence_s_-30dB_after"] == row["trailing_silence_s_-30dB_before"]
     assert (row["bandwidth_hz_before"], row["bandwidth_hz_after"]) == ("8000.0", "8000.0")
+
+
+@pytest.mark.skipif(not ASVSPOOF_2019_FILE.exists(), reason="ASVspoof 2019 LA is not downloaded")
+def test_lowpass_report_asvspoof_2019(tmp_path):
+    """--lowpass 3800 on this file (peak exactly at full scale, -1.0): the filter overshoots to
+    1.0035, so the run stops with the clipping error. After --gain -1 (a separate run) the
+    low-pass works: bandwidth after <= 3800 Hz + 3 steps, same number of samples."""
+    row = modify_file_with_report(
+        ASVSPOOF_2019_FILE,
+        tmp_path / "out.flac",
+        "lowpass",
+        tmp_path / "r.csv",
+        {"lowpass_hz": 3800},
+    )
+    assert row["status"] == "error"
+    assert "largest absolute value 1.003" in row["error"]
+
+    gained = tmp_path / "gain.flac"
+    modify_file_with_report(ASVSPOOF_2019_FILE, gained, "gain", tmp_path / "r.csv", {"gain_db": -1})
+    row = modify_file_with_report(
+        gained, tmp_path / "low.flac", "lowpass", tmp_path / "r.csv", {"lowpass_hz": 3800}
+    )
+    assert row["status"] == "ok"
+    assert row["bandwidth_hz_before"] == "8000.0"
+    assert float(row["bandwidth_hz_after"]) <= 3800 + 3 * 40
+    assert row["bandwidth_hz_after"] == "3720.0"
+    assert row["num_samples_after"] == row["num_samples_before"] == "70284"
+    for name in ["leading_silence_s_-30dB", "trailing_silence_s_-30dB", "duration_s"]:
+        assert row[f"{name}_after"] == row[f"{name}_before"], name
+    # the energy above 3800 Hz is removed: -20.013 -> -20.066 dBFS
+    assert round(float(row["average_loudness_dbfs_before"]), 3) == -20.013
+    assert round(float(row["average_loudness_dbfs_after"]), 3) == -20.066

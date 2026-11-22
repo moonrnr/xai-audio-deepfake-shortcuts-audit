@@ -31,5 +31,5 @@ def check_waveform(
         peak = float(np.max(np.abs(waveform)))
         raise ValueError(
             f"samples outside the range of {output_format} [{low}, {high}] would be clipped: "
-            f"largest absolute value {peak}; use --output-format wav-float or lower the level"
+            f"largest absolute value {peak}; lower the level"
         )

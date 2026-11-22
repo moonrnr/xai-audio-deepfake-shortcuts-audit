@@ -6,17 +6,30 @@ from audio_modifier.check_gain_clipping import check_gain_clipping
 from audio_modifier.check_input import check_input
 from audio_modifier.check_trim import check_trim
 from audio_modifier.check_waveform import check_waveform
-from audio_modifier.config import CHANNELS, LOSSY_FORMATS, OUTPUT_FORMATS, SAMPLE_RATE_HZ
+from audio_modifier.config import (
+    CHANNELS,
+    FULL_SCALE_RANGE,
+    LOSSY_FORMATS,
+    OUTPUT_FORMATS,
+    SAMPLE_RATE_HZ,
+    VALUE_CHANGING_MODIFICATIONS,
+)
 from audio_modifier.decode_audio import decode_audio
 from audio_modifier.encode_audio import encode_audio
 from audio_modifier.identity import identity
+from audio_modifier.limit_bandwidth import limit_bandwidth
 from audio_modifier.normalize_params import normalize_params
 from audio_modifier.read_header import read_header
 from audio_modifier.resolve_output_format import resolve_output_format
 from audio_modifier.trim_silence import trim_silence
 
 # modification name -> function f(waveform, sample_rate, **params) -> waveform
-MODIFICATIONS = {"identity": identity, "gain": change_gain, "trim": trim_silence}
+MODIFICATIONS = {
+    "identity": identity,
+    "gain": change_gain,
+    "trim": trim_silence,
+    "lowpass": limit_bandwidth,
+}
 
 # checks of a modification before it is applied, with a message about that modification; they
 # raise ValueError or return a list of warnings:
@@ -37,12 +50,14 @@ def modify_file(
     Every check runs before any audio is written: the input must be mono at SAMPLE_RATE_HZ,
     the output format and the extension must match, the output must not exist (unless
     overwrite) and must not be the input, the checks of the modification (MODIFICATION_CHECKS,
-    e.g. that a gain does not clip) must pass, and the modified waveform must be finite and,
-    for an integer output format, inside the range the format stores without clipping.
+    e.g. that a gain does not clip) must pass, and the modified waveform must be finite and
+    inside the range the output format stores without clipping; a modification that changes
+    sample values (VALUE_CHANGING_MODIFICATIONS) must stay inside full scale [-1, 1] also for
+    float output.
 
     :param input_path: Path of the input audio file.
     :param output_path: Path of the output file; missing parent folders are created.
-    :param modification: A key of MODIFICATIONS, e.g. "identity", "gain" or "trim".
+    :param modification: A key of MODIFICATIONS, e.g. "identity", "gain", "trim" or "lowpass".
     :param params: Keyword arguments of the modification, e.g. {"gain_db": -6.0}; None for no
         arguments. They are checked and completed by normalize_params (defaults filled in,
         numbers converted to float).
@@ -84,7 +99,11 @@ def modify_file(
             f"{header['frames']}"
         )
 
+    # range of the output format; full scale also for float output when the modification
+    # changes sample values
     value_range = OUTPUT_FORMATS[resolved_format]["range"]
+    if value_range is None and modification in VALUE_CHANGING_MODIFICATIONS:
+        value_range = FULL_SCALE_RANGE
     warnings = []
     if modification in MODIFICATION_CHECKS:
         warnings = MODIFICATION_CHECKS[modification](

@@ -8,6 +8,91 @@ Any change that can change an output file (a modification, a filter, a default v
 setting or an output format) needs a new version in `src/audio_modifier/__init__.py` and an
 entry in this file, so every output can be traced back to the version that wrote it.
 
+## [0.5.0] - 2026-11-22
+
+### Added
+
+- `--lowpass HZ` (finite, 0 < HZ < 8000): low-pass filter without delay (`limit_bandwidth`).
+  One meaning for every design: from HZ up to the Nyquist frequency the COMPLETE zero-phase
+  filter attenuates by at least the `stop_atten_db` of the design. The length does not change.
+  Report column `lowpass_hz` (float, e.g. `3800.0`); the other parameters stay `NO_CHANGE`.
+- **The default design is PROVISIONAL**: `LOWPASS_DESIGN = {"type": "fir_kaiser",
+  "stop_atten_db": 80.0, "transition_hz": 200.0}` in `config.py`, until the design is chosen
+  in notebook `11a_lowpass_filter_choice` (step 5b); changing it is a new version. The CLI and
+  `modify_file` always use `LOWPASS_DESIGN`; the design is not a CLI option and not a report
+  column, so the version of a report row tells which design was used.
+- `limit_bandwidth(waveform, sample_rate, lowpass_hz, design=None)` for the notebook, with four
+  zero-phase designs (`design_lowpass`; scipy, IIR filters as second-order sections):
+  - `{"type": "butterworth", "order": N, "stop_atten_db": A}`: forwards and backwards; the
+    -3 dB point of one pass is placed so that the complete filter is A dB down at HZ
+    (`t_c = t_HZ * (10 ** (A / 20) - 1) ** (-1 / (2N))`, `t = tan(pi f / fs)`);
+  - `{"type": "chebyshev2", "order": N, "stop_atten_db": A}`: forwards and backwards, stopband
+    edge HZ, A / 2 per pass;
+  - `{"type": "elliptic", "order": N, "pass_ripple_db": rp, "stop_atten_db": A}`: forwards and
+    backwards, rp / 2 and A / 2 per pass; the passband edge is computed so that the stopband
+    starts at HZ (stopband edge of the analog prototype found with `brentq`, then the
+    bilinear transform);
+  - `{"type": "fir_kaiser", "transition_hz": W, "stop_atten_db": A}`: symmetric FIR of odd
+    length applied once, centred; passband edge HZ - W, `firwin` cut-off HZ - W / 2; the
+    length from `kaiserord` grows until A is reached.
+  Every design is checked on 20 001 frequencies from HZ to Nyquist (`check_lowpass_design`); a
+  design that cannot meet the definition (e.g. a FIR passband edge HZ - W <= 0 Hz) is an
+  error, never a silent change. Passband with the test cut-offs (attenuation of the complete
+  filter at HZ - 200, HZ - 80 and HZ - 40 Hz):
+
+  | design (test values) | HZ | passband edge | HZ - 200 | HZ - 80 | HZ - 40 | size |
+  |---|---|---|---|---|---|---|
+  | Butterworth 8, 60 dB | 7760 / 3800 / 1000 | 7631 / 2754 / 654 Hz (6 dB) | 0.5 / 49.0 / 28.7 dB | 20.8 / 55.6 / 48.2 | 38.6 / 57.8 / 54.2 | 4 sections |
+  | Chebyshev II 8, 60 dB | 7760 / 3800 / 1000 | monotonic, 0 dB at 0 Hz | 0.0 / 17.3 / 0.5 | 0.1 / 36.8 / 15.4 | 3.2 / 46.4 / 31.6 | 4 sections |
+  | elliptic 6, 0.1 dB, 60 dB | 7760 / 3800 / 1000 | 7729 / 3494 / 888 Hz (ripple 0.1 dB) | 0.1 / 5.4 / 0.1 | 0.0 / 30.3 / 3.6 | 0.0 / 42.7 / 23.5 | 3 sections |
+  | FIR Kaiser 80 dB, 200 Hz (default) | 7760 / 3800 / 1000 | HZ - 200 Hz (ripple < 0.01 dB) | 0.0 | 10.8 / 11.3 / 10.9 | 28.0 / 31.2 / 28.7 | 403 / 437 / 411 taps |
+
+- Edges: outside the recording counts as digital silence, the same for every design (FIR:
+  direct convolution with zeros outside, so samples the filter does not reach stay exactly 0;
+  IIR: `LOWPASS_PAD_S` = 1 s of zeros on each side, forwards and backwards with zero initial
+  state; the impulse response must die out within it). All zeros stay all zeros; an impulse
+  stays in place.
+- `scipy>=1.15` is now a declared dependency (it was only installed through librosa and
+  scikit-learn).
+
+### Changed
+
+- Full scale [-1, 1] (`FULL_SCALE_RANGE`, formerly `GAIN_FLOAT_RANGE`) now applies to every
+  modification that changes sample values (`VALUE_CHANGING_MODIFICATIONS`: `gain`, `lowpass`,
+  later resample and codec), also with `wav-float` output; `identity` and `trim` only copy or
+  cut samples, so for them only the range of the output format applies, as before. A filter
+  can raise peaks (overshoot); `check_waveform` then gives the clipping error (no file). Its
+  message now says "lower the level" instead of suggesting `--output-format wav-float`. The
+  specific `--gain` message stays.
+
+### Notes: what --lowpass changes besides the bandwidth
+
+- The measured bandwidth can be up to 3 steps (120 Hz) ABOVE HZ although the filter
+  attenuates by at least `stop_atten_db` there: `measure_bandwidth` uses Welch with a Hann
+  window of 400 samples, which spreads the energy just below the cut-off into the next 40 Hz
+  steps (noise cut off ideally at 4000 Hz measures -3.3, -14.2, -36.3, -45.5 and -51.9 dB 0 to
+  4 steps above it: bandwidth 4120 Hz). White noise, measured bandwidth in Hz
+  (`test_noise_bandwidth`):
+
+  | design | HZ 7760 | HZ 7280 | HZ 3800 |
+  |---|---|---|---|
+  | Butterworth 8, 60 dB | 7760 | 7200 | 3600 |
+  | Chebyshev II 8, 60 dB | 7840 | 7320 | 3760 |
+  | elliptic 6, 0.1 dB, 60 dB | 7880 | 7360 | 3800 |
+  | FIR Kaiser 80 dB, 200 Hz | 7800 | 7320 | 3840 |
+
+- The trailing silence can grow by one hop (10 ms): a sound that fades out loses its high
+  frequencies, so its last frames fall below the threshold one hop earlier (noise burst,
+  1000 Hz, every design: 0.35 -> 0.36 s; unchanged at 3800 and 7280 Hz).
+- The loudness goes down by the energy removed above HZ (ASVspoof 2019 LA_E_5849185 after
+  `--gain -1`, `--lowpass 3800`: -20.013 -> -20.066 dBFS, bandwidth 8000 -> 3720 Hz, silence and
+  number of samples unchanged).
+- Overshoot: the ASVspoof 2019 files are normalised to full scale (200 of 200 sampled eval
+  files have a peak of 1.0); with the default design 92 of them clip after `--lowpass 3800`
+  and 89 after `--lowpass 7280`, so these runs stop with the clipping error. In-the-Wild
+  (median peak 0.32) is not affected. (Measured once on a random sample of 200 files per
+  dataset with a script, not a test; the clipping of LA_E_5849185 is tested.)
+
 ## [0.4.0] - 2026-11-22
 
 ### Added

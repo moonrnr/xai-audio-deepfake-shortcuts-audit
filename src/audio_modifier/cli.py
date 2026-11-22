@@ -13,6 +13,7 @@ from audio_modifier.config import (
 from audio_modifier.modify_file import modify_file
 from audio_modifier.normalize_params import normalize_params
 from audio_modifier.parse_finite_float import parse_finite_float
+from audio_modifier.validate_lowpass_hz import validate_lowpass_hz
 from audio_modifier.validate_trim_params import validate_trim_params
 
 PROGRAM = "audio-modifier"
@@ -60,6 +61,16 @@ def main(argv: list[str] | None = None) -> int:
         choices=TRIM_POSITIONS,
         help="remove the silence at the start, the end or both, found as in stage 2 "
         "(measure_silence); samples are only removed, never changed",
+    )
+    choice.add_argument(
+        "--lowpass",
+        dest="lowpass_hz",
+        metavar="HZ",
+        type=parse_finite_float,
+        help="low-pass filter without delay: from HZ up to half the sample rate the complete "
+        "filter attenuates by at least the stopband attenuation of the design (LOWPASS_DESIGN "
+        "in config.py, provisional); 0 < HZ < 8000; never clips (full scale also for "
+        "wav-float)",
     )
 
     # options of --trim; default None, so it is known whether they were given
@@ -123,6 +134,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.gain_db is not None:
         modification, params = "gain", {"gain_db": args.gain_db}
+    elif args.lowpass_hz is not None:
+        modification, params = "lowpass", {"lowpass_hz": args.lowpass_hz}
+        try:
+            validate_lowpass_hz(args.lowpass_hz, SAMPLE_RATE_HZ)
+        except ValueError as error:
+            parser.error(str(error))
     elif args.trim_position is not None:
         modification = "trim"
         params = normalize_params("trim", {"trim_position": args.trim_position, **trim_given})

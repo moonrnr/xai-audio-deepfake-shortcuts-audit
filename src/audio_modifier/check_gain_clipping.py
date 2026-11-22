@@ -3,7 +3,7 @@ import math
 import numpy as np
 
 from audio_modifier.change_gain import change_gain
-from audio_modifier.config import GAIN_FLOAT_RANGE
+from audio_modifier.config import FULL_SCALE_RANGE
 
 
 def check_gain_clipping(
@@ -14,7 +14,7 @@ def check_gain_clipping(
     gain_db: float,
 ) -> list[str]:
     """Check before --gain is applied that the result stays inside the range of the output
-    format (GAIN_FLOAT_RANGE, i.e. [-1, 1], for float output); the program never clips.
+    format (FULL_SCALE_RANGE, i.e. [-1, 1], for float output); the program never clips.
 
     The error names the input peak, the peak after the gain and the largest gain that does
     not clip, rounded down to 0.01 dB (so that this gain really works).
@@ -28,7 +28,7 @@ def check_gain_clipping(
     :returns: Warnings (always empty: a gain that fits needs no warning).
     :raises ValueError: If the gain would clip.
     """
-    low, high = GAIN_FLOAT_RANGE if value_range is None else value_range
+    low, high = FULL_SCALE_RANGE if value_range is None else value_range
     after = change_gain(waveform, sample_rate, gain_db)
     if after.min() >= low and after.max() <= high:
         return []

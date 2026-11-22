@@ -58,10 +58,12 @@ OUTPUT_FORMATS = {
     },
 }
 
-# --gain: full scale for float output (wav-float); integer formats use their own range, so a
-# gain never clips, also not in a float file (FLAC 16-bit and WAV float inputs are treated the
-# same way)
-GAIN_FLOAT_RANGE = (-1.0, 1.0)
+# full scale: a modification that changes sample values (VALUE_CHANGING_MODIFICATIONS) must
+# keep them inside [-1, 1] also with float output (wav-float), so FLAC 16-bit and WAV float
+# inputs are treated the same way; identity and trim only copy or cut samples, so for them only
+# the range of the output format applies
+FULL_SCALE_RANGE = (-1.0, 1.0)
+VALUE_CHANGING_MODIFICATIONS = ["gain", "lowpass"]
 
 # values of --output-format that the user can choose
 OUTPUT_FORMAT_CHOICES = ["original", "flac16", "flac24", "wav-float"]
@@ -126,7 +128,14 @@ PARAMETER_COLUMNS = [
 
 # parameters converted to float before a run (normalize_params), so the report always writes
 # e.g. -6.0, also when a Python caller passes the int -6
-FLOAT_PARAMETERS = ["gain_db", "trim_keep_s", "trim_threshold_db", "trim_frame_ms", "trim_hop_ms"]
+FLOAT_PARAMETERS = [
+    "gain_db",
+    "trim_keep_s",
+    "trim_threshold_db",
+    "trim_frame_ms",
+    "trim_hop_ms",
+    "lowpass_hz",
+]
 
 # parameters of each modification, in this order (normalize_params refuses any other one); a
 # parameter without a value in PARAMETER_DEFAULTS is required
@@ -134,6 +143,7 @@ MODIFICATION_PARAMETERS = {
     "identity": [],
     "gain": ["gain_db"],
     "trim": ["trim_position", "trim_keep_s", "trim_threshold_db", "trim_frame_ms", "trim_hop_ms"],
+    "lowpass": ["lowpass_hz"],
 }
 
 # default values, filled in by normalize_params so the report shows the values actually used;
@@ -147,6 +157,25 @@ PARAMETER_DEFAULTS = {
 
 # --trim: which side(s) of the recording to trim
 TRIM_POSITIONS = ["start", "end", "both"]
+
+# --lowpass: filter design used by the CLI and modify_file. PROVISIONAL: the design will be
+# chosen in notebook 11a_lowpass_filter_choice (step 5b); a change is a new version. Every
+# design is zero-phase, and the complete filter attenuates by at least stop_atten_db from
+# lowpass_hz up to the Nyquist frequency (design_lowpass)
+LOWPASS_DESIGN = {"type": "fir_kaiser", "stop_atten_db": 80.0, "transition_hz": 200.0}
+
+# --lowpass: keys of a design besides "type" and "stop_atten_db", per type
+LOWPASS_DESIGN_KEYS = {
+    "butterworth": ["order"],
+    "chebyshev2": ["order"],
+    "elliptic": ["order", "pass_ripple_db"],
+    "fir_kaiser": ["transition_hz"],
+}
+
+# --lowpass: seconds of zeros added on each side before an IIR filter runs forwards and
+# backwards (outside the recording counts as digital silence); the impulse response must die
+# out within it (check_lowpass_design)
+LOWPASS_PAD_S = 1.0
 
 # --report: features measured with the functions and settings of stage 2 (features/config.py),
 # with the same names as in the feature table of notebook 09; each one is written twice, before
