@@ -32,7 +32,7 @@ def test_cli_python_m_version():
     )
 
     assert result.returncode == 0
-    assert result.stdout.strip() == "audio-modifier 0.1.0"
+    assert result.stdout.strip() == f"audio-modifier {__version__}"
 
 
 def test_cli_identity(tmp_path, capsys):

@@ -1,8 +1,10 @@
-"""Settings of audio-modifier: every value an output file depends on.
+"""Settings of audio-modifier: every value an output file or a report row depends on.
 
-Any change here that can change an output file (a format, a codec setting) needs a new version
-in __init__.py and an entry in CHANGELOG.md.
+Any change here that can change an output file (a format, a codec setting) or the report (a
+column, a placeholder) needs a new version in __init__.py and an entry in CHANGELOG.md.
 """
+
+from xai_audio_deepfake_shortcuts_audit.features.config import THRESHOLD_DB
 
 # the only sample rate accepted: all datasets of the project are stored at 16 kHz; the program
 # never resamples
@@ -74,3 +76,62 @@ ORIGINAL_FORMATS = {
 # is lossless, and its number of decoded samples must equal the frames of its header
 LOSSY_FORMATS = {"MP3", "OGG"}
 LOSSY_EXTENSIONS = {".mp3", ".m4a", ".aac", ".ogg", ".opus"}
+
+# --report: placeholders instead of empty cells; read the report with
+# pd.read_csv(path, na_values=REPORT_NA_VALUES)
+NO_CHANGE = "NO_CHANGE"  # a parameter of a modification that was not used in this run
+NONE = "NONE"  # no error, no warning
+NOT_MEASURED = "NOT_MEASURED"  # a value that could not be measured because of an error
+REPORT_NA_VALUES = [NO_CHANGE, NONE, NOT_MEASURED]
+
+# --report: columns about the run and about the files
+RUN_COLUMNS = [
+    "timestamp_utc",
+    "program_version",
+    "ffmpeg_version",
+    "status",
+    "error",
+    "warnings",
+]
+FILE_COLUMNS = [
+    "input_path",
+    "output_path",
+    "modification",
+    "output_format_requested",
+    "output_format",
+    "input_format",
+    "input_subtype",
+    "sample_rate_hz",
+]
+
+# --report: parameters of all planned modifications (also of the ones not added yet, so the
+# header stays the same); the keyword arguments of a modification are named after these columns
+PARAMETER_COLUMNS = [
+    "trim_position",
+    "trim_keep_s",
+    "trim_threshold_db",
+    "trim_frame_ms",
+    "trim_hop_ms",
+    "gain_db",
+    "lowpass_hz",
+    "codec",
+    "bitrate_kbps",
+    "resample_via_hz",
+]
+
+# --report: features measured with the functions and settings of stage 2 (features/config.py),
+# with the same names as in the feature table of notebook 09; each one is written twice, before
+# the modification (input) and after it (output file decoded again)
+SILENCE_SUFFIX = f"{THRESHOLD_DB:+.0f}dB"
+FEATURE_NAMES = [
+    "num_samples",
+    "duration_s",
+    f"leading_silence_s_{SILENCE_SUFFIX}",
+    f"trailing_silence_s_{SILENCE_SUFFIX}",
+    "average_loudness_dbfs",
+    "bandwidth_hz",
+]
+FEATURE_COLUMNS = [f"{name}_{when}" for name in FEATURE_NAMES for when in ["before", "after"]]
+
+# --report: all columns, always in this order
+REPORT_COLUMNS = RUN_COLUMNS + FILE_COLUMNS + PARAMETER_COLUMNS + FEATURE_COLUMNS

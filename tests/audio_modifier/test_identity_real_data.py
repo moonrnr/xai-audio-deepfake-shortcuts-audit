@@ -4,8 +4,10 @@ import numpy as np
 import pytest
 import soundfile as sf
 
+from audio_modifier.config import FEATURE_NAMES, NOT_MEASURED
 from audio_modifier.decode_audio import decode_audio
 from audio_modifier.modify_file import modify_file
+from audio_modifier.modify_file_with_report import modify_file_with_report
 from audio_modifier.read_header import read_header
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -59,3 +61,16 @@ def test_identity_asvspoof_2021_la_lost_sync(tmp_path):
 
     assert sf.info(output_path).subtype == "PCM_16"
     assert np.array_equal(decode_audio(output_path), expected)
+
+
+@pytest.mark.skipif(not ASVSPOOF_2019_FILE.exists(), reason="ASVspoof 2019 LA is not downloaded")
+def test_identity_report_asvspoof_2019(tmp_path):
+    """--identity --report on real data: every feature before == after."""
+    row = modify_file_with_report(
+        ASVSPOOF_2019_FILE, tmp_path / "out.flac", "identity", tmp_path / "report.csv"
+    )
+
+    assert row["status"] == "ok"
+    for name in FEATURE_NAMES:
+        assert row[f"{name}_before"] == row[f"{name}_after"] != NOT_MEASURED, name
+    assert row["num_samples_before"] == "70284"

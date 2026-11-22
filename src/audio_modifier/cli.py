@@ -2,7 +2,7 @@ import argparse
 import sys
 
 from audio_modifier import __version__
-from audio_modifier.config import OUTPUT_FORMAT_CHOICES
+from audio_modifier.config import OUTPUT_FORMAT_CHOICES, REPORT_NA_VALUES
 from audio_modifier.modify_file import modify_file
 
 PROGRAM = "audio-modifier"
@@ -18,6 +18,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog=PROGRAM,
         description="Apply exactly one modification to one mono 16 kHz audio file.",
+        epilog="--report appends one row per run (also for an error) to one CSV file, which "
+        "several runs may write at the same time (Linux, macOS). Empty values are written as "
+        f"placeholders; read the report with pd.read_csv(path, na_values={REPORT_NA_VALUES}).",
     )
     parser.add_argument("--version", action="version", version=f"{PROGRAM} {__version__}")
     parser.add_argument("input", metavar="INPUT", help="input audio file (mono, 16 kHz)")
@@ -41,20 +44,54 @@ def main(argv: list[str] | None = None) -> int:
         "flac24 or wav-float (default: original)",
     )
     parser.add_argument("--overwrite", action="store_true", help="replace an existing OUTPUT")
+    parser.add_argument(
+        "--report",
+        metavar="PATH.csv",
+        help="append one row (run, files, parameters, features before and after) to this CSV "
+        "file; created with a header if missing",
+    )
     args = parser.parse_args(argv)
+    params = {}
+
+    if args.report is None:
+        try:
+            result = modify_file(
+                args.input,
+                args.output,
+                args.modification,
+                params=params,
+                output_format=args.output_format,
+                overwrite=args.overwrite,
+            )
+        except (OSError, ValueError, RuntimeError) as error:
+            print(f"{PROGRAM}: error: {error}", file=sys.stderr)
+            return 1
+        print(
+            f"wrote {result['output_path']} ({result['modification']}, {result['output_format']})"
+        )
+        return 0
+
+    # imported only here: measuring the features loads librosa, which takes time
+    from audio_modifier.modify_file_with_report import modify_file_with_report
 
     try:
-        result = modify_file(
+        row = modify_file_with_report(
             args.input,
             args.output,
             args.modification,
-            params={},
+            args.report,
+            params=params,
             output_format=args.output_format,
             overwrite=args.overwrite,
         )
     except (OSError, ValueError, RuntimeError) as error:
-        print(f"{PROGRAM}: error: {error}", file=sys.stderr)
+        print(f"{PROGRAM}: error: report: {error}", file=sys.stderr)
         return 1
-
-    print(f"wrote {result['output_path']} ({result['modification']}, {result['output_format']})")
+    if row["status"] != "ok":
+        print(f"{PROGRAM}: error: {row['error']} (row written to {args.report})", file=sys.stderr)
+        return 1
+    print(
+        f"wrote {row['output_path']} ({row['modification']}, {row['output_format']}), "
+        f"row written to {args.report}"
+    )
     return 0

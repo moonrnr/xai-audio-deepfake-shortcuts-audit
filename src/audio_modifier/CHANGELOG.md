@@ -8,6 +8,57 @@ Any change that can change an output file (a modification, a filter, a default v
 setting or an output format) needs a new version in `src/audio_modifier/__init__.py` and an
 entry in this file, so every output can be traced back to the version that wrote it.
 
+## [0.2.0] - 2026-11-22
+
+### Added
+
+- `--report PATH.csv` (optional): every run appends one row to one CSV report, so many runs
+  (e.g. of a runner script) give a single table. Without `--report` the program behaves as in
+  0.1.0, and the stage 2 feature functions are not even imported.
+- Python function `modify_file_with_report(input_path, output_path, modification,
+  report_path, params, output_format, overwrite)`: `modify_file` + features + report row, used
+  by the CLI and meant for a runner script or notebook; returns the row. `modify_file` is
+  unchanged.
+- A missing or empty report is created with the header; missing parent folders are created.
+  A report that does not end with `.csv` or has a different header stops the run before any
+  audio is processed (no audio file, no row, exit code 1).
+- A row is written for successful runs (`status` = `ok`) and for expected errors after argument
+  parsing (`status` = `error`, `error` = the one-line message), e.g. input not mono or not
+  16 kHz, existing output, wrong extension, clipping, ffmpeg error. On an error no audio file is
+  written. No audio file is left without an `ok` row: after the output file was written, any
+  failure removes it (an expected error during the measurement, which then gives an error row;
+  an unexpected exception or an interruption such as `KeyboardInterrupt`, which is re-raised
+  without a row; a failed write of the row, after which the error is printed and the exit code
+  is 1).
+- Columns (36, `REPORT_COLUMNS` in `config.py`, always in this order):
+  - run: `timestamp_utc` (ISO 8601, UTC, milliseconds), `program_version`, `ffmpeg_version`
+    (from `ffmpeg -version`), `status`, `error`, `warnings`
+  - files: `input_path`, `output_path` (as given), `modification`, `output_format_requested`,
+    `output_format`, `input_format`, `input_subtype`, `sample_rate_hz`
+  - parameters of all planned modifications (the keyword arguments of a modification are named
+    after them): `trim_position`, `trim_keep_s`, `trim_threshold_db`, `trim_frame_ms`,
+    `trim_hop_ms`, `gain_db`, `lowpass_hz`, `codec`, `bitrate_kbps`, `resample_via_hz`
+  - features, each as `_before` and `_after`: `num_samples`, `duration_s`,
+    `leading_silence_s_-30dB`, `trailing_silence_s_-30dB`, `average_loudness_dbfs`,
+    `bandwidth_hz` (names, units and the silence threshold suffix as in the stage 2 feature
+    table)
+- Features are measured only with `--report`, with the stage 2 functions and settings
+  (`xai_audio_deepfake_shortcuts_audit.features`: `read_duration`, `measure_silence`,
+  `measure_loudness`, `measure_bandwidth` and `features/config.py`), on waveforms decoded by
+  audio_modifier: `_before` on the decoded input, whenever the input passed its checks and
+  could be decoded (also when the run fails later, e.g. on clipping); `_after` on the output
+  file decoded again (so the effect of writing is included). Only values are recorded, no
+  tolerances.
+- No empty cells; placeholders (constants in `config.py`): `NO_CHANGE` (a parameter not used
+  in this run; for `--identity` all of them), `NONE` (no error, no warning) and `NOT_MEASURED`
+  (a value that could not be measured or determined because of an error, e.g. all `_after`
+  features of an error row). Read the report with
+  `pd.read_csv(path, na_values=["NO_CHANGE", "NONE", "NOT_MEASURED"])`
+  (`REPORT_NA_VALUES` in `config.py`). A bandwidth of digital silence is written as `nan`.
+- Parallel runs may append to the same report: the file is locked with `fcntl.flock`
+  (exclusive) while the header is checked and the row is appended; the row is written with one
+  write call, flushed and synced. POSIX only (Linux, macOS); Windows is not supported.
+
 ## [0.1.0] - 2026-11-22
 
 ### Added
