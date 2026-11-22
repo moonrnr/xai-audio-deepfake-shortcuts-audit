@@ -129,7 +129,7 @@ Found while building `audio_modifier` (step 4, `--trim`); not yet checked on the
   −45 dBFS. With quieter noise (−50, −60, −80 dBFS), or true zeros in the silence and a smooth
   start of the sound, the bandwidth did not change. With true zeros and an abrupt start it moved
   by up to 120 Hz (4440 Hz → 4320 or 4560 Hz), because the analysis frames shift with the new
-  first sample (`tests/audio_modifier/`, bandwidth test of `--trim`).
+  first sample (`test_bandwidth_table` in `tests/audio_modifier/test_trim_silence.py`).
 - This may affect the findings above, because the two strongest features could partly measure
   the same thing: bona fide recordings of 2019 LA train have a longer leading silence (median
   0.955 s vs 0.440 s) and a higher bandwidth (8000 Hz vs 7760 Hz). If this silence contains
