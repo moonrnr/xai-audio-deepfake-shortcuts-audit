@@ -4,6 +4,7 @@ from audio_modifier import __version__
 from audio_modifier.change_gain import change_gain
 from audio_modifier.check_gain_clipping import check_gain_clipping
 from audio_modifier.check_input import check_input
+from audio_modifier.check_trim import check_trim
 from audio_modifier.check_waveform import check_waveform
 from audio_modifier.config import CHANNELS, LOSSY_FORMATS, OUTPUT_FORMATS, SAMPLE_RATE_HZ
 from audio_modifier.decode_audio import decode_audio
@@ -12,13 +13,15 @@ from audio_modifier.identity import identity
 from audio_modifier.normalize_params import normalize_params
 from audio_modifier.read_header import read_header
 from audio_modifier.resolve_output_format import resolve_output_format
+from audio_modifier.trim_silence import trim_silence
 
 # modification name -> function f(waveform, sample_rate, **params) -> waveform
-MODIFICATIONS = {"identity": identity, "gain": change_gain}
+MODIFICATIONS = {"identity": identity, "gain": change_gain, "trim": trim_silence}
 
-# checks of a modification before it is applied, with a message about that modification:
+# checks of a modification before it is applied, with a message about that modification; they
+# raise ValueError or return a list of warnings:
 # modification name -> function f(waveform, sample_rate, value_range, output_format, **params)
-MODIFICATION_CHECKS = {"gain": check_gain_clipping}
+MODIFICATION_CHECKS = {"gain": check_gain_clipping, "trim": check_trim}
 
 
 def modify_file(
@@ -39,12 +42,14 @@ def modify_file(
 
     :param input_path: Path of the input audio file.
     :param output_path: Path of the output file; missing parent folders are created.
-    :param modification: A key of MODIFICATIONS, e.g. "identity" or "gain".
+    :param modification: A key of MODIFICATIONS, e.g. "identity", "gain" or "trim".
     :param params: Keyword arguments of the modification, e.g. {"gain_db": -6.0}; None for no
-        arguments. The values of FLOAT_PARAMETERS are converted to float (normalize_params).
+        arguments. They are checked and completed by normalize_params (defaults filled in,
+        numbers converted to float).
     :param output_format: original, flac16, flac24 or wav-float.
     :param overwrite: Replace output_path if it already exists.
-    :returns: Dictionary describing what was done.
+    :returns: Dictionary describing what was done, with "params" (the values used) and
+        "warnings" (list of texts, e.g. for a --trim side that did not change).
     :raises FileNotFoundError: If the input file or ffmpeg cannot be found.
     :raises FileExistsError: If output_path exists and overwrite is False.
     :raises ValueError: If an argument, the input file or the modified waveform is not
@@ -54,7 +59,7 @@ def modify_file(
     """
     input_path = Path(input_path)
     output_path = Path(output_path)
-    params = normalize_params(params)
+    params = normalize_params(modification, params)
 
     if modification not in MODIFICATIONS:
         raise ValueError(
@@ -80,8 +85,9 @@ def modify_file(
         )
 
     value_range = OUTPUT_FORMATS[resolved_format]["range"]
+    warnings = []
     if modification in MODIFICATION_CHECKS:
-        MODIFICATION_CHECKS[modification](
+        warnings = MODIFICATION_CHECKS[modification](
             waveform, header["sample_rate_hz"], value_range, resolved_format, **params
         )
     modified = MODIFICATIONS[modification](waveform, header["sample_rate_hz"], **params)
@@ -98,5 +104,6 @@ def modify_file(
         "input_subtype": header["subtype"],
         "sample_rate_hz": header["sample_rate_hz"],
         "num_samples": int(modified.size),
+        "warnings": list(warnings),
         "version": __version__,
     }

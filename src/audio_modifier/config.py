@@ -4,7 +4,7 @@ Any change here that can change an output file (a format, a codec setting) or th
 column, a placeholder) needs a new version in __init__.py and an entry in CHANGELOG.md.
 """
 
-from xai_audio_deepfake_shortcuts_audit.features.config import THRESHOLD_DB
+from xai_audio_deepfake_shortcuts_audit.features.config import FRAME_MS, HOP_MS, THRESHOLD_DB
 
 # the only sample rate accepted: all datasets of the project are stored at 16 kHz; the program
 # never resamples
@@ -126,7 +126,27 @@ PARAMETER_COLUMNS = [
 
 # parameters converted to float before a run (normalize_params), so the report always writes
 # e.g. -6.0, also when a Python caller passes the int -6
-FLOAT_PARAMETERS = ["gain_db"]
+FLOAT_PARAMETERS = ["gain_db", "trim_keep_s", "trim_threshold_db", "trim_frame_ms", "trim_hop_ms"]
+
+# parameters of each modification, in this order (normalize_params refuses any other one); a
+# parameter without a value in PARAMETER_DEFAULTS is required
+MODIFICATION_PARAMETERS = {
+    "identity": [],
+    "gain": ["gain_db"],
+    "trim": ["trim_position", "trim_keep_s", "trim_threshold_db", "trim_frame_ms", "trim_hop_ms"],
+}
+
+# default values, filled in by normalize_params so the report shows the values actually used;
+# the silence settings of --trim are the stage 2 settings (features/config.py)
+PARAMETER_DEFAULTS = {
+    "trim_keep_s": 0.0,
+    "trim_threshold_db": THRESHOLD_DB,
+    "trim_frame_ms": FRAME_MS,
+    "trim_hop_ms": HOP_MS,
+}
+
+# --trim: which side(s) of the recording to trim
+TRIM_POSITIONS = ["start", "end", "both"]
 
 # --report: features measured with the functions and settings of stage 2 (features/config.py),
 # with the same names as in the feature table of notebook 09; each one is written twice, before

@@ -2,9 +2,18 @@ import argparse
 import sys
 
 from audio_modifier import __version__
-from audio_modifier.config import OUTPUT_FORMAT_CHOICES, REPORT_NA_VALUES
+from audio_modifier.config import (
+    NONE,
+    OUTPUT_FORMAT_CHOICES,
+    PARAMETER_DEFAULTS,
+    REPORT_NA_VALUES,
+    SAMPLE_RATE_HZ,
+    TRIM_POSITIONS,
+)
 from audio_modifier.modify_file import modify_file
+from audio_modifier.normalize_params import normalize_params
 from audio_modifier.parse_finite_float import parse_finite_float
+from audio_modifier.validate_trim_params import validate_trim_params
 
 PROGRAM = "audio-modifier"
 
@@ -45,6 +54,48 @@ def main(argv: list[str] | None = None) -> int:
         "the result must fit the output format (also [-1, 1] for wav-float), otherwise an error "
         "names the largest gain without clipping",
     )
+    choice.add_argument(
+        "--trim",
+        dest="trim_position",
+        choices=TRIM_POSITIONS,
+        help="remove the silence at the start, the end or both, found as in stage 2 "
+        "(measure_silence); samples are only removed, never changed",
+    )
+
+    # options of --trim; default None, so it is known whether they were given
+    trim_options = parser.add_argument_group("options of --trim (only allowed with --trim)")
+    trim_options.add_argument(
+        "--keep",
+        dest="trim_keep_s",
+        metavar="S",
+        type=parse_finite_float,
+        help="seconds of silence to keep on each trimmed side, >= 0 "
+        f"(default: {PARAMETER_DEFAULTS['trim_keep_s']})",
+    )
+    trim_options.add_argument(
+        "--trim-threshold-db",
+        dest="trim_threshold_db",
+        metavar="DB",
+        type=parse_finite_float,
+        help="silence threshold in dB relative to the loudest frame, < 0 "
+        f"(default: {PARAMETER_DEFAULTS['trim_threshold_db']}, as in stage 2)",
+    )
+    trim_options.add_argument(
+        "--trim-frame-ms",
+        dest="trim_frame_ms",
+        metavar="MS",
+        type=parse_finite_float,
+        help="frame length in ms, a whole number of samples at 16 kHz "
+        f"(default: {PARAMETER_DEFAULTS['trim_frame_ms']}, as in stage 2)",
+    )
+    trim_options.add_argument(
+        "--trim-hop-ms",
+        dest="trim_hop_ms",
+        metavar="MS",
+        type=parse_finite_float,
+        help="step between two frames in ms, a whole number of samples at 16 kHz "
+        f"(default: {PARAMETER_DEFAULTS['trim_hop_ms']}, as in stage 2)",
+    )
 
     parser.add_argument(
         "--output-format",
@@ -61,8 +112,24 @@ def main(argv: list[str] | None = None) -> int:
         "file; created with a header if missing",
     )
     args = parser.parse_args(argv)
+    trim_names = ["trim_keep_s", "trim_threshold_db", "trim_frame_ms", "trim_hop_ms"]
+    trim_given = {name: getattr(args, name) for name in trim_names}
+    trim_given = {name: value for name, value in trim_given.items() if value is not None}
+    if trim_given and args.trim_position is None:
+        parser.error(
+            "--keep, --trim-threshold-db, --trim-frame-ms and --trim-hop-ms are only allowed "
+            "with --trim"
+        )
+
     if args.gain_db is not None:
         modification, params = "gain", {"gain_db": args.gain_db}
+    elif args.trim_position is not None:
+        modification = "trim"
+        params = normalize_params("trim", {"trim_position": args.trim_position, **trim_given})
+        try:
+            validate_trim_params(**params, sample_rate=SAMPLE_RATE_HZ)
+        except ValueError as error:
+            parser.error(str(error))
     else:
         modification, params = args.modification, {}
 
@@ -79,6 +146,8 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError, RuntimeError) as error:
             print(f"{PROGRAM}: error: {error}", file=sys.stderr)
             return 1
+        for warning in result["warnings"]:
+            print(f"{PROGRAM}: warning: {warning}", file=sys.stderr)
         print(
             f"wrote {result['output_path']} ({result['modification']}, {result['output_format']})"
         )
@@ -103,6 +172,9 @@ def main(argv: list[str] | None = None) -> int:
     if row["status"] != "ok":
         print(f"{PROGRAM}: error: {row['error']} (row written to {args.report})", file=sys.stderr)
         return 1
+    if row["warnings"] != NONE:
+        for warning in row["warnings"].split("; "):
+            print(f"{PROGRAM}: warning: {warning}", file=sys.stderr)
     print(
         f"wrote {row['output_path']} ({row['modification']}, {row['output_format']}), "
         f"row written to {args.report}"

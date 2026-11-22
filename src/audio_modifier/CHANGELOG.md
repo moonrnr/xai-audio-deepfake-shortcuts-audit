@@ -8,6 +8,86 @@ Any change that can change an output file (a modification, a filter, a default v
 setting or an output format) needs a new version in `src/audio_modifier/__init__.py` and an
 entry in this file, so every output can be traced back to the version that wrote it.
 
+## [0.4.0] - 2026-11-22
+
+### Added
+
+- `--trim {start,end,both}`: remove the silence at the start, the end or both (`trim_silence`).
+  Samples are only removed, never changed (no fade, no padding, no resampling).
+  - Options, only allowed together with `--trim` (otherwise exit code 2): `--keep S` (seconds
+    of silence to keep on each trimmed side, default 0.0, >= 0), `--trim-threshold-db`
+    (default -30.0, < 0), `--trim-frame-ms` (default 25.0) and `--trim-hop-ms` (default 10.0);
+    the defaults are the stage 2 settings (`features/config.py`). Values out of range are
+    refused by the CLI with exit code 2 (`validate_trim_params`); Python callers get an error
+    row.
+  - `--trim-frame-ms` and `--trim-hop-ms` must be a whole number of samples at 16 kHz (e.g.
+    25 ms = 400 samples): `find_speech_bounds` turns milliseconds into samples with
+    `int(librosa.time_to_samples(ms / 1000, sr))`, which cuts off decimals (25.1 ms -> 401
+    samples) and, through float rounding, even gives one sample less for some whole values
+    (62.5625 ms -> 1000 instead of 1001). Such values are refused, so no rounding rule is
+    needed anywhere.
+  - Silence is found exactly as in stage 2: `find_speech_bounds` (the function
+    `measure_silence` uses) with the same arguments gives `start` (first sample of the first
+    non-silent frame) and `end` (one past the last non-silent frame). With
+    `keep = round(keep_s * 16000)` samples: `cut_start = start - keep` and
+    `cut_end = end + keep`; the output is `input[cut_start:cut_end]` (the last `keep` seconds
+    of the leading silence and the first `keep` seconds of the trailing silence stay).
+  - A side whose silence is <= keep is not changed and gives a warning, e.g.
+    `no-op: leading silence 0.4 s <= keep 0.5 s` (seconds written exactly). If no side
+    changes, the output has exactly the input samples and status `ok`.
+  - A recording with no sound above the threshold (all silence; with a threshold relative to
+    the loudest frame this means all zeros) is an error, no file is written.
+- Warnings: the checks in `MODIFICATION_CHECKS` return a list of warnings (`check_trim`;
+  `check_gain_clipping` returns none). `modify_file` returns them in `"warnings"`; the report
+  joins them with `"; "` in the `warnings` column (`NONE` if there are none); the CLI prints
+  each one as `audio-modifier: warning: ...` on stderr and still exits with 0.
+- `MODIFICATION_PARAMETERS` and `PARAMETER_DEFAULTS` in `config.py`: the parameters of each
+  modification and their defaults. `normalize_params(modification, params)` refuses
+  parameters that do not belong to the modification, fills in the defaults (so the report
+  shows the values actually used, also for Python callers), refuses missing required ones and
+  converts the trim numbers to float. Report: a `--trim` row has all five trim columns
+  (`trim_position`, `trim_keep_s`, `trim_threshold_db`, `trim_frame_ms`, `trim_hop_ms`) filled,
+  the other parameter columns are `NO_CHANGE`.
+
+### Fixed
+
+- A parameter of another modification (e.g. `modify_file(..., "identity", {"gain_db": 1})`)
+  crashed with a `TypeError`; it is now a clear `ValueError` before anything is processed.
+
+### Notes: what --trim changes besides the silence (expected side effects)
+
+- The number of samples and the duration go down by exactly the removed samples.
+- The loudness (RMS of the whole recording, silence included) changes exactly to the loudness
+  of the kept samples (removing silence makes the average louder).
+- The measured silence on a trimmed side is `min(before, keep)` within one hop (10 ms): the
+  frames of the measurement are centred on multiples of the hop from the new first sample.
+  The other side keeps its samples and its measured silence, except when only the start is
+  cut at a position that is not a multiple of the hop (160 samples): then the end of the sound
+  is found on a shifted grid and the trailing silence can move by less than one hop (test
+  signal, keep 0.0123 s: 0.2923125 -> 0.294625 s).
+- If the trim settings differ from the stage 2 settings, the silence columns of the report
+  (always measured with the stage 2 settings) do not show the trim exactly.
+- Bandwidth can change. `measure_bandwidth` averages Welch spectra of 400-sample segments
+  every 160 samples, starting at the first sample. All-zero segments only change the divisor
+  of the average, so removing them changes nothing; but the segments around the start and
+  the end of the sound change with the cut, and noise in the removed silence takes its
+  spectrum with it. Test signal (tones at 440, 1000 and 3000 Hz, 0.4 s before and 0.29 s after
+  them), `--trim both`, bandwidth in Hz (`test_bandwidth_table`):
+
+  | silence | before | keep 0 | keep 0.07 | keep 0.0123 |
+  |---|---|---|---|---|
+  | zeros, tones start/end with a 20 ms ramp | 3080 | 3080 | 3080 | 3080 |
+  | zeros, tones start/end abruptly | 4440 | 4320 | 4440 | 4560 |
+  | white noise at -45 dBFS | 7960 | 3080 | 3080 | 3080 |
+  | white noise at -50 dBFS | 3080 | 3080 | 3080 | 3080 |
+  | white noise at -60 dBFS | 3080 | 3080 | 3080 | 3080 |
+  | white noise at -80 dBFS | 3080 | 3080 | 3080 | 3080 |
+
+  An abrupt start or end is a broadband step, so the segments around it carry high
+  frequencies, and which of them are averaged depends on the cut. Noise at -45 dBFS made the
+  spectrum reach 7960 Hz; trimming removes it (70 ms of kept noise is not enough to keep it
+  above -50 dB). Weaker noise does not reach -50 dB below the maximum and does not matter.
+
 ## [0.3.0] - 2026-11-22
 
 ### Added

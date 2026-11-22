@@ -12,7 +12,7 @@ def check_gain_clipping(
     value_range: tuple[float, float] | None,
     output_format: str,
     gain_db: float,
-) -> None:
+) -> list[str]:
     """Check before --gain is applied that the result stays inside the range of the output
     format (GAIN_FLOAT_RANGE, i.e. [-1, 1], for float output); the program never clips.
 
@@ -25,12 +25,13 @@ def check_gain_clipping(
         float output.
     :param output_format: Name of the output format, used in the error message.
     :param gain_db: Gain in dB.
+    :returns: Warnings (always empty: a gain that fits needs no warning).
     :raises ValueError: If the gain would clip.
     """
     low, high = GAIN_FLOAT_RANGE if value_range is None else value_range
     after = change_gain(waveform, sample_rate, gain_db)
     if after.min() >= low and after.max() <= high:
-        return
+        return []
 
     # largest factor per sign (the integer ranges are not symmetric), in dB, rounded down
     limits = []

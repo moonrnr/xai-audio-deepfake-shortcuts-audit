@@ -46,14 +46,16 @@ def modify_file_with_report(
     :param modification: A key of MODIFICATIONS in modify_file.py, e.g. "identity".
     :param report_path: Path of the CSV report (.csv); created with the header if missing.
     :param params: Keyword arguments of the modification, named after PARAMETER_COLUMNS in
-        config.py, e.g. {"gain_db": -6.0}; None for no arguments. The values of
-        FLOAT_PARAMETERS are converted to float (normalize_params), so the report writes -6.0
-        also for -6.
+        config.py, e.g. {"gain_db": -6.0}; None for no arguments. They are checked and
+        completed by normalize_params (defaults filled in, numbers converted to float), so
+        the report shows the values used and writes -6.0 also for -6.
     :param output_format: original, flac16, flac24 or wav-float.
     :param overwrite: Replace output_path if it already exists.
-    :returns: The report row (column -> text); row["status"] is "ok" or "error".
+    :returns: The report row (column -> text); row["status"] is "ok" or "error";
+        row["warnings"] holds the warnings joined with "; " (or NONE).
     :raises ValueError: If report_path does not end with .csv, the report has a different
-        header or params has an unknown name or a value that is not a finite number; then
+        header or params has an unknown name, a name that does not belong to the
+        modification, misses a required one or has a value that is not a finite number; then
         nothing is processed and no row is written. Also if the header changes while the run
         is processed.
     :raises OSError: If the report cannot be read or written.
@@ -63,7 +65,7 @@ def modify_file_with_report(
     unknown = sorted(set(params or {}) - set(PARAMETER_COLUMNS))
     if unknown:
         raise ValueError(f"unknown parameters {unknown}, expected names from {PARAMETER_COLUMNS}")
-    params = normalize_params(params)
+    params = normalize_params(modification, params)
 
     input_path = Path(input_path)
     output_path = Path(output_path)
@@ -76,6 +78,7 @@ def modify_file_with_report(
     features_before = None
     features_after = None
     error = None
+    warnings = []
 
     # input: the same checks as modify_file, only to measure the features before; an error
     # here is raised again by modify_file below with the same message
@@ -104,6 +107,7 @@ def modify_file_with_report(
                 input_path, output_path, modification, params, output_format, overwrite
             )
             written = True
+            warnings = result["warnings"]
             output_waveform = decode_audio(output_path)
             features_after = measure_features(
                 output_waveform, result["sample_rate_hz"], output_path
@@ -122,7 +126,7 @@ def modify_file_with_report(
             "ffmpeg_version": ffmpeg_version,
             "status": "ok" if error is None else "error",
             "error": error,
-            "warnings": None,
+            "warnings": "; ".join(warnings) or None,
         }
         row = build_report_row(run, files, params, features_before, features_after)
         append_report_row(report_path, row, REPORT_COLUMNS)

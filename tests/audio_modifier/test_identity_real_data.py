@@ -92,3 +92,26 @@ def test_gain_report_asvspoof_2019(tmp_path):
     for name in FEATURE_NAMES:
         if name != "average_loudness_dbfs":
             assert row[f"{name}_after"] == row[f"{name}_before"], name
+
+
+@pytest.mark.skipif(not ASVSPOOF_2019_FILE.exists(), reason="ASVspoof 2019 LA is not downloaded")
+def test_trim_report_asvspoof_2019(tmp_path):
+    """--trim start --keep 0: leading silence after 0 (within one hop), the number of samples
+    and the duration go down by exactly the leading silence before, trailing silence
+    unchanged; bandwidth 8000 Hz before and after."""
+    row = modify_file_with_report(
+        ASVSPOOF_2019_FILE,
+        tmp_path / "out.flac",
+        "trim",
+        tmp_path / "r.csv",
+        {"trim_position": "start", "trim_keep_s": 0},
+    )
+
+    assert row["status"] == "ok"
+    leading = float(row["leading_silence_s_-30dB_before"])
+    assert float(row["leading_silence_s_-30dB_after"]) <= 0.01
+    removed = int(row["num_samples_before"]) - int(row["num_samples_after"])
+    assert removed == round(leading * 16000) == 24160
+    assert float(row["duration_s_after"]) == int(row["num_samples_after"]) / 16000
+    assert row["trailing_silence_s_-30dB_after"] == row["trailing_silence_s_-30dB_before"]
+    assert (row["bandwidth_hz_before"], row["bandwidth_hz_after"]) == ("8000.0", "8000.0")
