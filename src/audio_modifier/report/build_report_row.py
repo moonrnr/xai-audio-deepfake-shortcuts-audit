@@ -8,7 +8,7 @@ from audio_modifier.config import (
     REPORT_COLUMNS,
     RUN_COLUMNS,
 )
-from audio_modifier.format_report_value import format_report_value
+from audio_modifier.report.format_report_value import format_report_value
 
 
 def build_report_row(

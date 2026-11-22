@@ -1,6 +1,6 @@
 import pytest
 
-from audio_modifier.check_input import check_input
+from audio_modifier.checks.check_input import check_input
 
 
 def make_header(sample_rate_hz, channels):

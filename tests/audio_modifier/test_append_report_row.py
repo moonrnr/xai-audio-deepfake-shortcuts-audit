@@ -3,10 +3,10 @@ from concurrent.futures import ProcessPoolExecutor
 import pytest
 from report_helpers import read_report, write_speech_like
 
-from audio_modifier.append_report_row import append_report_row
-from audio_modifier.check_report_header import check_report_header
 from audio_modifier.config import REPORT_COLUMNS
 from audio_modifier.modify_file_with_report import modify_file_with_report
+from audio_modifier.report.append_report_row import append_report_row
+from audio_modifier.report.check_report_header import check_report_header
 
 COLUMNS = ["a", "b", "c"]
 

@@ -2,8 +2,8 @@ import math
 
 import numpy as np
 
-from audio_modifier.change_gain import change_gain
 from audio_modifier.config import FULL_SCALE_RANGE
+from audio_modifier.modifications.gain.change_gain import change_gain
 
 
 def check_gain_clipping(

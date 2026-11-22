@@ -8,6 +8,63 @@ Any change that can change an output file (a modification, a filter, a default v
 setting or an output format) needs a new version in `src/audio_modifier/__init__.py` and an
 entry in this file, so every output can be traced back to the version that wrote it.
 
+## [0.5.1] - 2026-11-22
+
+### Changed
+
+- The modules of `src/audio_modifier/` are sorted into subpackages by topic (moved with
+  `git mv`, so their history is kept); only import lines changed, no function, signature,
+  default, message or output:
+  ```
+  src/audio_modifier/
+    __init__.py  __main__.py  CHANGELOG.md  config.py
+    cli.py  modify_file.py  modify_file_with_report.py
+    audio_io/        find_ffmpeg, get_ffmpeg_version, read_header, decode_audio,
+                     encode_audio, resolve_output_format
+    checks/          check_input, check_waveform, normalize_params, parse_finite_float
+    modifications/   identity
+      gain/          change_gain, check_gain_clipping
+      trim/          trim_silence, find_trim_cuts, check_trim, validate_trim_params
+      lowpass/       limit_bandwidth, design_lowpass, design_butterworth, design_chebyshev2,
+                     design_elliptic, design_fir_kaiser, check_lowpass_design,
+                     lowpass_response_db, apply_zero_phase, validate_lowpass_hz
+    report/          measure_features, check_report_header, append_report_row,
+                     build_report_row, format_report_value
+  ```
+  Every subfolder has an `__init__.py` with a one-line docstring and no re-exports. The I/O
+  folder is `audio_io`, not `io`, so it is never confused with the standard library.
+- No output file, CLI option, default, message or report column changed: 60 runs
+  (`--identity`, `--gain`, `--trim`, `--lowpass`, all output formats, with and without
+  `--report`, errors included) on synthetic signals and on LA_E_5849185 give byte-identical
+  output files (MD5), the same exit codes and stderr, and report rows that differ only in
+  `timestamp_utc` and `program_version`
+  (`draft_notes_files/dev/scripts/check_audio_modifier_outputs.py`, not part of the package).
+- Unchanged paths: the console script `audio-modifier = "audio_modifier.cli:main"`,
+  `python -m audio_modifier`, `audio_modifier.config`,
+  `audio_modifier.modify_file.modify_file` and
+  `audio_modifier.modify_file_with_report.modify_file_with_report`.
+- New import paths of the functions a notebook may call directly (the old paths
+  `audio_modifier.<module>.<function>` no longer exist):
+
+  | function | new import |
+  |---|---|
+  | `limit_bandwidth` | `from audio_modifier.modifications.lowpass.limit_bandwidth import limit_bandwidth` |
+  | `design_lowpass` | `from audio_modifier.modifications.lowpass.design_lowpass import design_lowpass` |
+  | `lowpass_response_db` | `from audio_modifier.modifications.lowpass.lowpass_response_db import lowpass_response_db` |
+  | `apply_zero_phase` | `from audio_modifier.modifications.lowpass.apply_zero_phase import apply_zero_phase` |
+  | `change_gain` | `from audio_modifier.modifications.gain.change_gain import change_gain` |
+  | `trim_silence` | `from audio_modifier.modifications.trim.trim_silence import trim_silence` |
+  | `find_trim_cuts` | `from audio_modifier.modifications.trim.find_trim_cuts import find_trim_cuts` |
+  | `identity` | `from audio_modifier.modifications.identity import identity` |
+  | `measure_features` | `from audio_modifier.report.measure_features import measure_features` |
+  | `decode_audio` | `from audio_modifier.audio_io.decode_audio import decode_audio` |
+  | `encode_audio` | `from audio_modifier.audio_io.encode_audio import encode_audio` |
+  | `read_header` | `from audio_modifier.audio_io.read_header import read_header` |
+  | `check_waveform` | `from audio_modifier.checks.check_waveform import check_waveform` |
+
+  Every other module follows the same rule: `audio_modifier.<folder>.<module>.<function>`
+  with the folder from the tree above.
+
 ## [0.5.0] - 2026-11-22
 
 ### Added

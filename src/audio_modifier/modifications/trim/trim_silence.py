@@ -1,6 +1,6 @@
 import numpy as np
 
-from audio_modifier.find_trim_cuts import find_trim_cuts
+from audio_modifier.modifications.trim.find_trim_cuts import find_trim_cuts
 
 
 def trim_silence(

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from audio_modifier.find_ffmpeg import find_ffmpeg
+from audio_modifier.audio_io.find_ffmpeg import find_ffmpeg
 
 
 def decode_audio(path: str | Path) -> np.ndarray:

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from audio_modifier.check_waveform import check_waveform
+from audio_modifier.checks.check_waveform import check_waveform
 from audio_modifier.config import PCM_16_RANGE, PCM_24_RANGE
 from audio_modifier.modify_file import MODIFICATIONS, modify_file
 

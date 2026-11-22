@@ -3,11 +3,11 @@ import pytest
 import soundfile as sf
 from trim_helpers import BODY, HOP_S, LEAD, SAMPLE_RATE, TRAIL, write_trim_signal
 
+from audio_modifier.checks.normalize_params import normalize_params
 from audio_modifier.config import NO_CHANGE, NOT_MEASURED, PARAMETER_COLUMNS
-from audio_modifier.find_trim_cuts import find_trim_cuts
+from audio_modifier.modifications.trim.find_trim_cuts import find_trim_cuts
 from audio_modifier.modify_file import modify_file
 from audio_modifier.modify_file_with_report import modify_file_with_report
-from audio_modifier.normalize_params import normalize_params
 from xai_audio_deepfake_shortcuts_audit.features.measure_loudness import measure_loudness
 from xai_audio_deepfake_shortcuts_audit.features.measure_silence import measure_silence
 

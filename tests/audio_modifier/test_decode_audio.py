@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from audio_modifier.decode_audio import decode_audio
+from audio_modifier.audio_io.decode_audio import decode_audio
 from audio_modifier.modify_file import modify_file
 
 

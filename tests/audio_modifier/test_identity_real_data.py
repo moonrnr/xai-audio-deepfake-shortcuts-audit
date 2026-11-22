@@ -5,11 +5,11 @@ import numpy as np
 import pytest
 import soundfile as sf
 
+from audio_modifier.audio_io.decode_audio import decode_audio
+from audio_modifier.audio_io.read_header import read_header
 from audio_modifier.config import FEATURE_NAMES, NOT_MEASURED
-from audio_modifier.decode_audio import decode_audio
 from audio_modifier.modify_file import modify_file
 from audio_modifier.modify_file_with_report import modify_file_with_report
-from audio_modifier.read_header import read_header
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 # both files are listed in the stage 1 metadata (outputs/08_feature_table_output/metadata/)

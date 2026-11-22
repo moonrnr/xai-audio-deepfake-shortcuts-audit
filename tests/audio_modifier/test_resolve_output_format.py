@@ -1,6 +1,6 @@
 import pytest
 
-from audio_modifier.resolve_output_format import resolve_output_format
+from audio_modifier.audio_io.resolve_output_format import resolve_output_format
 
 
 def make_header(file_format, subtype):

@@ -1,6 +1,6 @@
 import numpy as np
 
-from audio_modifier.validate_trim_params import validate_trim_params
+from audio_modifier.modifications.trim.validate_trim_params import validate_trim_params
 
 
 def find_trim_cuts(

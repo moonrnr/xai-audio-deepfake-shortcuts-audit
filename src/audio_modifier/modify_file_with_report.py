@@ -2,18 +2,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from audio_modifier import __version__
-from audio_modifier.append_report_row import append_report_row
-from audio_modifier.build_report_row import build_report_row
-from audio_modifier.check_input import check_input
-from audio_modifier.check_report_header import check_report_header
+from audio_modifier.audio_io.decode_audio import decode_audio
+from audio_modifier.audio_io.get_ffmpeg_version import get_ffmpeg_version
+from audio_modifier.audio_io.read_header import read_header
+from audio_modifier.audio_io.resolve_output_format import resolve_output_format
+from audio_modifier.checks.check_input import check_input
+from audio_modifier.checks.normalize_params import normalize_params
 from audio_modifier.config import CHANNELS, PARAMETER_COLUMNS, REPORT_COLUMNS, SAMPLE_RATE_HZ
-from audio_modifier.decode_audio import decode_audio
-from audio_modifier.get_ffmpeg_version import get_ffmpeg_version
-from audio_modifier.measure_features import measure_features
 from audio_modifier.modify_file import modify_file
-from audio_modifier.normalize_params import normalize_params
-from audio_modifier.read_header import read_header
-from audio_modifier.resolve_output_format import resolve_output_format
+from audio_modifier.report.append_report_row import append_report_row
+from audio_modifier.report.build_report_row import build_report_row
+from audio_modifier.report.check_report_header import check_report_header
+from audio_modifier.report.measure_features import measure_features
 
 # errors of a run that are written to the report as an error row (the same as in cli.py)
 EXPECTED_ERRORS = (OSError, ValueError, RuntimeError)

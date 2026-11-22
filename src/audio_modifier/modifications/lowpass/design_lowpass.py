@@ -1,13 +1,13 @@
 import math
 import numbers
 
-from audio_modifier.check_lowpass_design import check_lowpass_design
 from audio_modifier.config import LOWPASS_DESIGN_KEYS
-from audio_modifier.design_butterworth import design_butterworth
-from audio_modifier.design_chebyshev2 import design_chebyshev2
-from audio_modifier.design_elliptic import design_elliptic
-from audio_modifier.design_fir_kaiser import design_fir_kaiser
-from audio_modifier.validate_lowpass_hz import validate_lowpass_hz
+from audio_modifier.modifications.lowpass.check_lowpass_design import check_lowpass_design
+from audio_modifier.modifications.lowpass.design_butterworth import design_butterworth
+from audio_modifier.modifications.lowpass.design_chebyshev2 import design_chebyshev2
+from audio_modifier.modifications.lowpass.design_elliptic import design_elliptic
+from audio_modifier.modifications.lowpass.design_fir_kaiser import design_fir_kaiser
+from audio_modifier.modifications.lowpass.validate_lowpass_hz import validate_lowpass_hz
 
 
 def design_lowpass(design: dict, lowpass_hz: float, sample_rate: int) -> dict:

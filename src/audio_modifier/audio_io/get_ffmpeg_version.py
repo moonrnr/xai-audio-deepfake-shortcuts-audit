@@ -1,7 +1,7 @@
 import functools
 import subprocess
 
-from audio_modifier.find_ffmpeg import find_ffmpeg
+from audio_modifier.audio_io.find_ffmpeg import find_ffmpeg
 
 
 @functools.cache

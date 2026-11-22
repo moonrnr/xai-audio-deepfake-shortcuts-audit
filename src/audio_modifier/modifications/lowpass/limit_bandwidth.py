@@ -1,8 +1,8 @@
 import numpy as np
 
-from audio_modifier.apply_zero_phase import apply_zero_phase
 from audio_modifier.config import LOWPASS_DESIGN
-from audio_modifier.design_lowpass import design_lowpass
+from audio_modifier.modifications.lowpass.apply_zero_phase import apply_zero_phase
+from audio_modifier.modifications.lowpass.design_lowpass import design_lowpass
 
 
 def limit_bandwidth(

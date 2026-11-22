@@ -5,9 +5,9 @@ import pytest
 import soundfile as sf
 from gain_helpers import largest_gain_from, write_tones
 
-from audio_modifier.change_gain import change_gain
+from audio_modifier.audio_io.decode_audio import decode_audio
 from audio_modifier.config import FEATURE_NAMES, NO_CHANGE, PARAMETER_COLUMNS
-from audio_modifier.decode_audio import decode_audio
+from audio_modifier.modifications.gain.change_gain import change_gain
 from audio_modifier.modify_file import modify_file
 from audio_modifier.modify_file_with_report import modify_file_with_report
 

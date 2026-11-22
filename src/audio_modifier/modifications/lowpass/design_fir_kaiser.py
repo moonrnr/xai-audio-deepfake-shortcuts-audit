@@ -1,7 +1,7 @@
 import numpy as np
 import scipy.signal
 
-from audio_modifier.lowpass_response_db import lowpass_response_db
+from audio_modifier.modifications.lowpass.lowpass_response_db import lowpass_response_db
 
 
 def design_fir_kaiser(

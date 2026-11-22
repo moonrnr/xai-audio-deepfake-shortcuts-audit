@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from audio_modifier.read_header import read_header
+from audio_modifier.audio_io.read_header import read_header
 
 
 def test_read_header(tmp_path):

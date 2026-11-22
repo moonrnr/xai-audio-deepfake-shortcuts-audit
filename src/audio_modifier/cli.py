@@ -2,6 +2,8 @@ import argparse
 import sys
 
 from audio_modifier import __version__
+from audio_modifier.checks.normalize_params import normalize_params
+from audio_modifier.checks.parse_finite_float import parse_finite_float
 from audio_modifier.config import (
     NONE,
     OUTPUT_FORMAT_CHOICES,
@@ -10,11 +12,9 @@ from audio_modifier.config import (
     SAMPLE_RATE_HZ,
     TRIM_POSITIONS,
 )
+from audio_modifier.modifications.lowpass.validate_lowpass_hz import validate_lowpass_hz
+from audio_modifier.modifications.trim.validate_trim_params import validate_trim_params
 from audio_modifier.modify_file import modify_file
-from audio_modifier.normalize_params import normalize_params
-from audio_modifier.parse_finite_float import parse_finite_float
-from audio_modifier.validate_lowpass_hz import validate_lowpass_hz
-from audio_modifier.validate_trim_params import validate_trim_params
 
 PROGRAM = "audio-modifier"
 

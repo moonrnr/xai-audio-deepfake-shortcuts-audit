@@ -2,9 +2,9 @@ import math
 
 from report_helpers import write_speech_like
 
+from audio_modifier.audio_io.decode_audio import decode_audio
 from audio_modifier.config import FEATURE_NAMES
-from audio_modifier.decode_audio import decode_audio
-from audio_modifier.measure_features import measure_features
+from audio_modifier.report.measure_features import measure_features
 from xai_audio_deepfake_shortcuts_audit.features.extract_file_features import (
     extract_file_features,
 )

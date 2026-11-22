@@ -2,11 +2,11 @@ import numpy as np
 import pytest
 from lowpass_helpers import DESIGNS, NYQUIST, SAMPLE_RATE, STEP_HZ, white_noise
 
-from audio_modifier.check_lowpass_design import check_lowpass_design
 from audio_modifier.config import LOWPASS_DESIGN
-from audio_modifier.design_lowpass import design_lowpass
-from audio_modifier.limit_bandwidth import limit_bandwidth
-from audio_modifier.lowpass_response_db import lowpass_response_db
+from audio_modifier.modifications.lowpass.check_lowpass_design import check_lowpass_design
+from audio_modifier.modifications.lowpass.design_lowpass import design_lowpass
+from audio_modifier.modifications.lowpass.limit_bandwidth import limit_bandwidth
+from audio_modifier.modifications.lowpass.lowpass_response_db import lowpass_response_db
 from xai_audio_deepfake_shortcuts_audit.features.measure_bandwidth import measure_bandwidth
 from xai_audio_deepfake_shortcuts_audit.features.measure_silence import measure_silence
 
