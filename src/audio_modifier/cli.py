@@ -4,6 +4,7 @@ import sys
 from audio_modifier import __version__
 from audio_modifier.config import OUTPUT_FORMAT_CHOICES, REPORT_NA_VALUES
 from audio_modifier.modify_file import modify_file
+from audio_modifier.parse_finite_float import parse_finite_float
 
 PROGRAM = "audio-modifier"
 
@@ -35,6 +36,15 @@ def main(argv: list[str] | None = None) -> int:
         const="identity",
         help="read and write the audio without any change",
     )
+    choice.add_argument(
+        "--gain",
+        dest="gain_db",
+        metavar="DB",
+        type=parse_finite_float,
+        help="change the loudness by DB decibels, e.g. --gain -6 or --gain=-6; never clips: "
+        "the result must fit the output format (also [-1, 1] for wav-float), otherwise an error "
+        "names the largest gain without clipping",
+    )
 
     parser.add_argument(
         "--output-format",
@@ -51,14 +61,17 @@ def main(argv: list[str] | None = None) -> int:
         "file; created with a header if missing",
     )
     args = parser.parse_args(argv)
-    params = {}
+    if args.gain_db is not None:
+        modification, params = "gain", {"gain_db": args.gain_db}
+    else:
+        modification, params = args.modification, {}
 
     if args.report is None:
         try:
             result = modify_file(
                 args.input,
                 args.output,
-                args.modification,
+                modification,
                 params=params,
                 output_format=args.output_format,
                 overwrite=args.overwrite,
@@ -78,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
         row = modify_file_with_report(
             args.input,
             args.output,
-            args.modification,
+            modification,
             args.report,
             params=params,
             output_format=args.output_format,

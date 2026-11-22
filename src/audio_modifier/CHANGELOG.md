@@ -8,6 +8,39 @@ Any change that can change an output file (a modification, a filter, a default v
 setting or an output format) needs a new version in `src/audio_modifier/__init__.py` and an
 entry in this file, so every output can be traced back to the version that wrote it.
 
+## [0.3.0] - 2026-11-22
+
+### Added
+
+- `--gain DB` (e.g. `--gain -6`, `--gain=-6`, `--gain 2.5`): change the loudness by DB
+  decibels. Every sample is multiplied by `10 ** (DB / 20)`, computed in float64 and returned
+  as float32 (`change_gain`); nothing else changes (no normalisation, no limiter, no dither).
+  `--gain 0` gives exactly the samples of `--identity`.
+- The value must be a finite number: `nan`, `inf`, `-inf` and text that is not a number are
+  refused by argparse (exit code 2). Python callers get a `ValueError` before anything is
+  processed (no file, no row).
+- The gain never clips: before it is applied, `check_gain_clipping` checks that the result
+  fits the output format, i.e. the range of `flac16`/`flac24`/WAV 16-bit and, for `--gain`
+  also with `wav-float`, full scale [-1, 1] (`GAIN_FLOAT_RANGE`), so FLAC 16-bit and WAV
+  float inputs are treated the same way. Otherwise the run fails with a message naming the
+  input peak, the peak after the gain and the largest gain without clipping, rounded down to
+  0.01 dB so that this gain works, e.g. `gain +12.0 dB would clip (wav-float): input peak 0.5,
+  after gain 1.991; largest gain without clipping: +6.02 dB`. No file is written; with
+  `--report` the row has status `error` and the `_before` features measured.
+- `MODIFICATION_CHECKS` in `modify_file.py`: checks of a modification that run before it is
+  applied (now only for `gain`); `check_waveform` stays as the final, generic check.
+- `FLOAT_PARAMETERS` in `config.py` and `normalize_params`: parameters converted to float
+  before a run, in `modify_file` and `modify_file_with_report`, so the report always writes
+  e.g. `-6.0` for `gain_db`, also when a Python caller passes the int `-6`.
+- Report: `gain_db` holds the gain; all other parameter columns stay `NO_CHANGE`.
+
+### Notes
+
+- With 16-bit output the loudness changes by the gain within `20 * log10(1 + (1/65536) /
+  rms_after)` dB (16-bit rounding). The rounding can also move the bandwidth by one frequency
+  step (40 Hz) when the spectrum is within a few hundredths of a dB of the -50 dB threshold
+  at the cut-off; with `wav-float` output the bandwidth does not change.
+
 ## [0.2.0] - 2026-11-22
 
 ### Added

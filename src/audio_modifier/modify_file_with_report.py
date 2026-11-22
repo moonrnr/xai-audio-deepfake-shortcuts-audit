@@ -11,6 +11,7 @@ from audio_modifier.decode_audio import decode_audio
 from audio_modifier.get_ffmpeg_version import get_ffmpeg_version
 from audio_modifier.measure_features import measure_features
 from audio_modifier.modify_file import modify_file
+from audio_modifier.normalize_params import normalize_params
 from audio_modifier.read_header import read_header
 from audio_modifier.resolve_output_format import resolve_output_format
 
@@ -45,21 +46,24 @@ def modify_file_with_report(
     :param modification: A key of MODIFICATIONS in modify_file.py, e.g. "identity".
     :param report_path: Path of the CSV report (.csv); created with the header if missing.
     :param params: Keyword arguments of the modification, named after PARAMETER_COLUMNS in
-        config.py; None for no arguments.
+        config.py, e.g. {"gain_db": -6.0}; None for no arguments. The values of
+        FLOAT_PARAMETERS are converted to float (normalize_params), so the report writes -6.0
+        also for -6.
     :param output_format: original, flac16, flac24 or wav-float.
     :param overwrite: Replace output_path if it already exists.
     :returns: The report row (column -> text); row["status"] is "ok" or "error".
     :raises ValueError: If report_path does not end with .csv, the report has a different
-        header or params has an unknown name; then nothing is processed and no row is
-        written. Also if the header changes while the run is processed.
+        header or params has an unknown name or a value that is not a finite number; then
+        nothing is processed and no row is written. Also if the header changes while the run
+        is processed.
     :raises OSError: If the report cannot be read or written.
     """
     timestamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
-    params = {} if params is None else dict(params)
     check_report_header(report_path, REPORT_COLUMNS)
-    unknown = sorted(set(params) - set(PARAMETER_COLUMNS))
+    unknown = sorted(set(params or {}) - set(PARAMETER_COLUMNS))
     if unknown:
         raise ValueError(f"unknown parameters {unknown}, expected names from {PARAMETER_COLUMNS}")
+    params = normalize_params(params)
 
     input_path = Path(input_path)
     output_path = Path(output_path)

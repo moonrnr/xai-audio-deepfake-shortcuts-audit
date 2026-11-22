@@ -1,3 +1,4 @@
+import math
 from pathlib import Path
 
 import numpy as np
@@ -74,3 +75,20 @@ def test_identity_report_asvspoof_2019(tmp_path):
     for name in FEATURE_NAMES:
         assert row[f"{name}_before"] == row[f"{name}_after"] != NOT_MEASURED, name
     assert row["num_samples_before"] == "70284"
+
+
+@pytest.mark.skipif(not ASVSPOOF_2019_FILE.exists(), reason="ASVspoof 2019 LA is not downloaded")
+def test_gain_report_asvspoof_2019(tmp_path):
+    """--gain -6 (original, FLAC 16-bit): loudness - 6 dB within the 16-bit tolerance (see
+    test_change_gain.py), every other feature unchanged."""
+    row = modify_file_with_report(
+        ASVSPOOF_2019_FILE, tmp_path / "out.flac", "gain", tmp_path / "r.csv", {"gain_db": -6}
+    )
+
+    assert row["status"] == "ok"
+    before = float(row["average_loudness_dbfs_before"])
+    after = float(row["average_loudness_dbfs_after"])
+    assert abs(after - before + 6) <= 20 * math.log10(1 + (1 / 65536) / 10 ** (after / 20))
+    for name in FEATURE_NAMES:
+        if name != "average_loudness_dbfs":
+            assert row[f"{name}_after"] == row[f"{name}_before"], name

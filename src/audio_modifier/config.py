@@ -58,6 +58,11 @@ OUTPUT_FORMATS = {
     },
 }
 
+# --gain: full scale for float output (wav-float); integer formats use their own range, so a
+# gain never clips, also not in a float file (FLAC 16-bit and WAV float inputs are treated the
+# same way)
+GAIN_FLOAT_RANGE = (-1.0, 1.0)
+
 # values of --output-format that the user can choose
 OUTPUT_FORMAT_CHOICES = ["original", "flac16", "flac24", "wav-float"]
 
@@ -118,6 +123,10 @@ PARAMETER_COLUMNS = [
     "bitrate_kbps",
     "resample_via_hz",
 ]
+
+# parameters converted to float before a run (normalize_params), so the report always writes
+# e.g. -6.0, also when a Python caller passes the int -6
+FLOAT_PARAMETERS = ["gain_db"]
 
 # --report: features measured with the functions and settings of stage 2 (features/config.py),
 # with the same names as in the feature table of notebook 09; each one is written twice, before

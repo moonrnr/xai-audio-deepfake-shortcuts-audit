@@ -1,17 +1,24 @@
 from pathlib import Path
 
 from audio_modifier import __version__
+from audio_modifier.change_gain import change_gain
+from audio_modifier.check_gain_clipping import check_gain_clipping
 from audio_modifier.check_input import check_input
 from audio_modifier.check_waveform import check_waveform
 from audio_modifier.config import CHANNELS, LOSSY_FORMATS, OUTPUT_FORMATS, SAMPLE_RATE_HZ
 from audio_modifier.decode_audio import decode_audio
 from audio_modifier.encode_audio import encode_audio
 from audio_modifier.identity import identity
+from audio_modifier.normalize_params import normalize_params
 from audio_modifier.read_header import read_header
 from audio_modifier.resolve_output_format import resolve_output_format
 
 # modification name -> function f(waveform, sample_rate, **params) -> waveform
-MODIFICATIONS = {"identity": identity}
+MODIFICATIONS = {"identity": identity, "gain": change_gain}
+
+# checks of a modification before it is applied, with a message about that modification:
+# modification name -> function f(waveform, sample_rate, value_range, output_format, **params)
+MODIFICATION_CHECKS = {"gain": check_gain_clipping}
 
 
 def modify_file(
@@ -26,13 +33,15 @@ def modify_file(
 
     Every check runs before any audio is written: the input must be mono at SAMPLE_RATE_HZ,
     the output format and the extension must match, the output must not exist (unless
-    overwrite) and must not be the input, and the modified waveform must be finite and, for an
-    integer output format, inside the range the format stores without clipping.
+    overwrite) and must not be the input, the checks of the modification (MODIFICATION_CHECKS,
+    e.g. that a gain does not clip) must pass, and the modified waveform must be finite and,
+    for an integer output format, inside the range the format stores without clipping.
 
     :param input_path: Path of the input audio file.
     :param output_path: Path of the output file; missing parent folders are created.
-    :param modification: A key of MODIFICATIONS, e.g. "identity".
-    :param params: Keyword arguments of the modification; None for no arguments.
+    :param modification: A key of MODIFICATIONS, e.g. "identity" or "gain".
+    :param params: Keyword arguments of the modification, e.g. {"gain_db": -6.0}; None for no
+        arguments. The values of FLOAT_PARAMETERS are converted to float (normalize_params).
     :param output_format: original, flac16, flac24 or wav-float.
     :param overwrite: Replace output_path if it already exists.
     :returns: Dictionary describing what was done.
@@ -45,7 +54,7 @@ def modify_file(
     """
     input_path = Path(input_path)
     output_path = Path(output_path)
-    params = {} if params is None else dict(params)
+    params = normalize_params(params)
 
     if modification not in MODIFICATIONS:
         raise ValueError(
@@ -70,8 +79,13 @@ def modify_file(
             f"{header['frames']}"
         )
 
+    value_range = OUTPUT_FORMATS[resolved_format]["range"]
+    if modification in MODIFICATION_CHECKS:
+        MODIFICATION_CHECKS[modification](
+            waveform, header["sample_rate_hz"], value_range, resolved_format, **params
+        )
     modified = MODIFICATIONS[modification](waveform, header["sample_rate_hz"], **params)
-    check_waveform(modified, OUTPUT_FORMATS[resolved_format]["range"], resolved_format)
+    check_waveform(modified, value_range, resolved_format)
 
     encode_audio(modified, header["sample_rate_hz"], output_path, resolved_format)
     return {
