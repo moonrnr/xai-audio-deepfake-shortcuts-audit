@@ -24,8 +24,9 @@ def square_wave(path, peak=0.95, subtype="FLOAT"):
 
 
 def test_cli_lowpass_report(tmp_path, capsys):
-    """--lowpass 3800 --report: lowpass_hz 3800.0, other parameters NO_CHANGE, bandwidth after
-    at most 3 steps above 3800 Hz, same number of samples."""
+    """--lowpass 3800 --report: lowpass_hz 3800.0, lowpass_design the default (since 0.6.0),
+    other parameters NO_CHANGE, bandwidth after at most 3 steps above 3800 Hz, same number of
+    samples."""
     report = tmp_path / "r.csv"
     code = main(
         [
@@ -42,7 +43,9 @@ def test_cli_lowpass_report(tmp_path, capsys):
     _, rows = read_report(report)
     row = rows[0]
     assert (row["modification"], row["lowpass_hz"]) == ("lowpass", "3800.0")
-    assert all(row[c] == NO_CHANGE for c in PARAMETER_COLUMNS if c != "lowpass_hz")
+    assert row["lowpass_design"] == "fir_kaiser_200"
+    lowpass_columns = ("lowpass_hz", "lowpass_design")
+    assert all(row[c] == NO_CHANGE for c in PARAMETER_COLUMNS if c not in lowpass_columns)
     assert float(row["bandwidth_hz_after"]) <= 3800 + 3 * STEP_HZ
     assert row["num_samples_after"] == row["num_samples_before"]
 

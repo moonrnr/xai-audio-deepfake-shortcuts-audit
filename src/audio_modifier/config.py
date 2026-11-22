@@ -121,6 +121,7 @@ PARAMETER_COLUMNS = [
     "trim_hop_ms",
     "gain_db",
     "lowpass_hz",
+    "lowpass_design",
     "codec",
     "bitrate_kbps",
     "resample_via_hz",
@@ -143,8 +144,12 @@ MODIFICATION_PARAMETERS = {
     "identity": [],
     "gain": ["gain_db"],
     "trim": ["trim_position", "trim_keep_s", "trim_threshold_db", "trim_frame_ms", "trim_hop_ms"],
-    "lowpass": ["lowpass_hz"],
+    "lowpass": ["lowpass_hz", "lowpass_design"],
 }
+
+# --lowpass: the default design (a name of LOWPASS_DESIGNS below): a standard linear-phase FIR
+# low-pass (no shift or distortion in time) that cut closest to the cut-off in notebook 11a
+DEFAULT_LOWPASS_DESIGN = "fir_kaiser_200"
 
 # default values, filled in by normalize_params so the report shows the values actually used;
 # the silence settings of --trim are the stage 2 settings (features/config.py)
@@ -153,16 +158,25 @@ PARAMETER_DEFAULTS = {
     "trim_threshold_db": THRESHOLD_DB,
     "trim_frame_ms": FRAME_MS,
     "trim_hop_ms": HOP_MS,
+    "lowpass_design": DEFAULT_LOWPASS_DESIGN,
 }
 
 # --trim: which side(s) of the recording to trim
 TRIM_POSITIONS = ["start", "end", "both"]
 
-# --lowpass: filter design used by the CLI and modify_file. PROVISIONAL: the design will be
-# chosen in notebook 11a_lowpass_filter_choice (step 5b); a change is a new version. Every
-# design is zero-phase, and the complete filter attenuates by at least stop_atten_db from
-# lowpass_hz up to the Nyquist frequency (design_lowpass)
-LOWPASS_DESIGN = {"type": "fir_kaiser", "stop_atten_db": 80.0, "transition_hz": 200.0}
+# --lowpass-design: the named filter designs (all compared in notebook 11a). Every design is
+# zero-phase, and the complete filter attenuates by at least stop_atten_db from lowpass_hz up
+# to the Nyquist frequency (design_lowpass); a change of a design is a new version
+LOWPASS_DESIGNS = {
+    "fir_kaiser_200": {"type": "fir_kaiser", "stop_atten_db": 80.0, "transition_hz": 200.0},
+    "butterworth_8": {"type": "butterworth", "order": 8, "stop_atten_db": 80.0},
+    "butterworth_16": {"type": "butterworth", "order": 16, "stop_atten_db": 80.0},
+    "chebyshev2_8": {"type": "chebyshev2", "order": 8, "stop_atten_db": 80.0},
+    "elliptic_6": {"type": "elliptic", "order": 6, "pass_ripple_db": 0.1, "stop_atten_db": 80.0},
+}
+
+# --lowpass: the design dictionary of the default (limit_bandwidth with design=None)
+LOWPASS_DESIGN = LOWPASS_DESIGNS[DEFAULT_LOWPASS_DESIGN]
 
 # --lowpass: keys of a design besides "type" and "stop_atten_db", per type
 LOWPASS_DESIGN_KEYS = {

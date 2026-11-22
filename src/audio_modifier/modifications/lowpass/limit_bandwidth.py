@@ -16,7 +16,8 @@ def limit_bandwidth(
     :param sample_rate: Sample rate in Hz.
     :param lowpass_hz: Cut-off in Hz, 0 < lowpass_hz < sample_rate / 2.
     :param design: Design dictionary (see design_lowpass); None for LOWPASS_DESIGN from
-        config.py (the CLI and modify_file always use it; other designs are for notebook 11a).
+        config.py, the design of DEFAULT_LOWPASS_DESIGN. The CLI and modify_file call
+        limit_bandwidth_named with a name of LOWPASS_DESIGNS; notebooks may pass any dictionary.
     :returns: Filtered samples as float32, same length.
     :raises ValueError: If lowpass_hz or the design is not valid, or the design cannot meet the
         attenuation.

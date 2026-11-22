@@ -6,7 +6,7 @@ SAMPLE_RATE = 16000
 NYQUIST = SAMPLE_RATE / 2
 STEP_HZ = 40.0  # one frequency step of measure_bandwidth (16000 / 400)
 
-# the four designs of the comparison (notebook 11a); "fir" is the provisional default
+# the four design types of the tests; "fir" is the default design (fir_kaiser_200)
 DESIGNS = {
     "butterworth": {"type": "butterworth", "order": 8, "stop_atten_db": 60.0},
     "chebyshev2": {"type": "chebyshev2", "order": 8, "stop_atten_db": 60.0},

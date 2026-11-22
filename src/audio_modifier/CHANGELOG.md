@@ -8,6 +8,51 @@ Any change that can change an output file (a modification, a filter, a default v
 setting or an output format) needs a new version in `src/audio_modifier/__init__.py` and an
 entry in this file, so every output can be traced back to the version that wrote it.
 
+## [0.6.0] - 2026-11-22
+
+### Added
+
+- `--lowpass-design NAME`, only allowed together with `--lowpass` (otherwise exit 2). The named
+  designs are in `LOWPASS_DESIGNS` in `config.py`, all with 80 dB stopband attenuation (the
+  same as in notebook 11a):
+
+  | name | design |
+  |---|---|
+  | `fir_kaiser_200` | FIR, Kaiser window, transition band 200 Hz (**default**) |
+  | `butterworth_8` | Butterworth, order 8 |
+  | `butterworth_16` | Butterworth, order 16 |
+  | `chebyshev2_8` | Chebyshev type II, order 8 |
+  | `elliptic_6` | elliptic, order 6, pass ripple 0.1 dB |
+
+  An unknown name exits with 2 in the CLI (argparse lists the names); from Python
+  (`modify_file`, `modify_file_with_report`) it is a `ValueError` "unknown lowpass design ...,
+  choose from [...]", so `modify_file_with_report` writes an error row and no audio file.
+- Report column `lowpass_design` (a parameter column, right after `lowpass_hz`): the name of
+  the design actually used, also when the default was not named; `NO_CHANGE` for the other
+  modifications. `normalize_params` fills in the default (`PARAMETER_DEFAULTS`), as for the
+  settings of `--trim`.
+- `resolve_lowpass_design(name)` (name -> design dictionary) and
+  `limit_bandwidth_named(waveform, sample_rate, lowpass_hz, lowpass_design)`, the function
+  `modify_file` now runs for `"lowpass"`. `limit_bandwidth(..., design=None)` is unchanged and
+  still takes any design dictionary (notebook 11a; `None` = the default design).
+
+### Changed
+
+- **The default design is final:** `fir_kaiser_200` (`DEFAULT_LOWPASS_DESIGN`). It is a
+  standard linear-phase FIR low-pass (no shift or distortion in time), and in the visual check
+  of notebook 11a it cut closest to the cut-off: bandwidth after `--lowpass 3800` 3720–3760 Hz,
+  against 3400–3520 Hz for the elliptic design, 3360–3480 Hz for Chebyshev II and down to
+  2520 Hz for Butterworth 8 (`results/audio_modifier/11a_lowpass_filter_choice_output/features.csv`).
+  The "PROVISIONAL" note of 0.5.0 no longer applies.
+- `--lowpass` without `--lowpass-design` writes byte-identical files to 0.5.1 (the default
+  design dictionary did not change; `LOWPASS_DESIGN` is now `LOWPASS_DESIGNS["fir_kaiser_200"]`).
+  Checked with `draft_notes_files/dev/scripts/check_audio_modifier_outputs.py`: all 48 output
+  files of its 60 runs have the same MD5 as with 0.5.1, exit codes are the same, and the
+  report rows differ only by the new column (and the usage text of argument errors, which now
+  lists `--lowpass-design`). The script's baseline was written again with 0.6.0.
+- **The report header changes** (37 instead of 36 columns): a report written by an older version
+  is refused, as before, so start a new report file.
+
 ## [0.5.1] - 2026-11-22
 
 ### Changed

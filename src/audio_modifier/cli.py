@@ -5,6 +5,8 @@ from audio_modifier import __version__
 from audio_modifier.checks.normalize_params import normalize_params
 from audio_modifier.checks.parse_finite_float import parse_finite_float
 from audio_modifier.config import (
+    DEFAULT_LOWPASS_DESIGN,
+    LOWPASS_DESIGNS,
     NONE,
     OUTPUT_FORMAT_CHOICES,
     PARAMETER_DEFAULTS,
@@ -68,9 +70,21 @@ def main(argv: list[str] | None = None) -> int:
         metavar="HZ",
         type=parse_finite_float,
         help="low-pass filter without delay: from HZ up to half the sample rate the complete "
-        "filter attenuates by at least the stopband attenuation of the design (LOWPASS_DESIGN "
-        "in config.py, provisional); 0 < HZ < 8000; never clips (full scale also for "
-        "wav-float)",
+        "filter attenuates by at least the stopband attenuation of the design (see "
+        "--lowpass-design); 0 < HZ < 8000; never clips (full scale also for wav-float)",
+    )
+
+    # option of --lowpass; default None, so it is known whether it was given
+    lowpass_options = parser.add_argument_group(
+        "options of --lowpass (only allowed with --lowpass)"
+    )
+    lowpass_options.add_argument(
+        "--lowpass-design",
+        dest="lowpass_design",
+        metavar="NAME",
+        choices=list(LOWPASS_DESIGNS),
+        help=f"filter design, one of {', '.join(LOWPASS_DESIGNS)} (all 80 dB; default: "
+        f"{DEFAULT_LOWPASS_DESIGN}, a linear-phase FIR with a 200 Hz transition band)",
     )
 
     # options of --trim; default None, so it is known whether they were given
@@ -131,11 +145,15 @@ def main(argv: list[str] | None = None) -> int:
             "--keep, --trim-threshold-db, --trim-frame-ms and --trim-hop-ms are only allowed "
             "with --trim"
         )
+    if args.lowpass_design is not None and args.lowpass_hz is None:
+        parser.error("--lowpass-design is only allowed with --lowpass")
 
     if args.gain_db is not None:
         modification, params = "gain", {"gain_db": args.gain_db}
     elif args.lowpass_hz is not None:
         modification, params = "lowpass", {"lowpass_hz": args.lowpass_hz}
+        if args.lowpass_design is not None:
+            params["lowpass_design"] = args.lowpass_design
         try:
             validate_lowpass_hz(args.lowpass_hz, SAMPLE_RATE_HZ)
         except ValueError as error:

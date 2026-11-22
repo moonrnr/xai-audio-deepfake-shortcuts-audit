@@ -19,7 +19,7 @@ from audio_modifier.config import (
 from audio_modifier.modifications.gain.change_gain import change_gain
 from audio_modifier.modifications.gain.check_gain_clipping import check_gain_clipping
 from audio_modifier.modifications.identity import identity
-from audio_modifier.modifications.lowpass.limit_bandwidth import limit_bandwidth
+from audio_modifier.modifications.lowpass.limit_bandwidth_named import limit_bandwidth_named
 from audio_modifier.modifications.trim.check_trim import check_trim
 from audio_modifier.modifications.trim.trim_silence import trim_silence
 
@@ -28,7 +28,7 @@ MODIFICATIONS = {
     "identity": identity,
     "gain": change_gain,
     "trim": trim_silence,
-    "lowpass": limit_bandwidth,
+    "lowpass": limit_bandwidth_named,
 }
 
 # checks of a modification before it is applied, with a message about that modification; they
