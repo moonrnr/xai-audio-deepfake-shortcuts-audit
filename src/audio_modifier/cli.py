@@ -15,6 +15,9 @@ from audio_modifier.config import (
     TRIM_POSITIONS,
 )
 from audio_modifier.modifications.lowpass.validate_lowpass_hz import validate_lowpass_hz
+from audio_modifier.modifications.resample.validate_resample_via_hz import (
+    validate_resample_via_hz,
+)
 from audio_modifier.modifications.trim.validate_trim_params import validate_trim_params
 from audio_modifier.modify_file import modify_file
 
@@ -72,6 +75,15 @@ def main(argv: list[str] | None = None) -> int:
         help="low-pass filter without delay: from HZ up to half the sample rate the complete "
         "filter attenuates by at least the stopband attenuation of the design (see "
         "--lowpass-design); 0 < HZ < 8000; never clips (full scale also for wav-float)",
+    )
+    choice.add_argument(
+        "--resample-via",
+        dest="resample_via_hz",
+        metavar="HZ",
+        type=parse_finite_float,
+        help="resample 16 kHz -> HZ -> 16 kHz (librosa.resample, soxr_hq), which removes the "
+        "frequencies above HZ / 2; no delay, same length; HZ a whole number, 0 < HZ < 16000; "
+        "never clips (full scale also for wav-float)",
     )
 
     # option of --lowpass; default None, so it is known whether it was given
@@ -156,6 +168,12 @@ def main(argv: list[str] | None = None) -> int:
             params["lowpass_design"] = args.lowpass_design
         try:
             validate_lowpass_hz(args.lowpass_hz, SAMPLE_RATE_HZ)
+        except ValueError as error:
+            parser.error(str(error))
+    elif args.resample_via_hz is not None:
+        modification, params = "resample", {"resample_via_hz": args.resample_via_hz}
+        try:
+            validate_resample_via_hz(args.resample_via_hz, SAMPLE_RATE_HZ)
         except ValueError as error:
             parser.error(str(error))
     elif args.trim_position is not None:

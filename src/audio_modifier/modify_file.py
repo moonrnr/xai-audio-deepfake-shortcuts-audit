@@ -20,6 +20,7 @@ from audio_modifier.modifications.gain.change_gain import change_gain
 from audio_modifier.modifications.gain.check_gain_clipping import check_gain_clipping
 from audio_modifier.modifications.identity import identity
 from audio_modifier.modifications.lowpass.limit_bandwidth_named import limit_bandwidth_named
+from audio_modifier.modifications.resample.resample_via import resample_via
 from audio_modifier.modifications.trim.check_trim import check_trim
 from audio_modifier.modifications.trim.trim_silence import trim_silence
 
@@ -29,6 +30,7 @@ MODIFICATIONS = {
     "gain": change_gain,
     "trim": trim_silence,
     "lowpass": limit_bandwidth_named,
+    "resample": resample_via,
 }
 
 # checks of a modification before it is applied, with a message about that modification; they
@@ -57,7 +59,8 @@ def modify_file(
 
     :param input_path: Path of the input audio file.
     :param output_path: Path of the output file; missing parent folders are created.
-    :param modification: A key of MODIFICATIONS, e.g. "identity", "gain", "trim" or "lowpass".
+    :param modification: A key of MODIFICATIONS: "identity", "gain", "trim", "lowpass" or
+        "resample".
     :param params: Keyword arguments of the modification, e.g. {"gain_db": -6.0}; None for no
         arguments. They are checked and completed by normalize_params (defaults filled in,
         numbers converted to float).

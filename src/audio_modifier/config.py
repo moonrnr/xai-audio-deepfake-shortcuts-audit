@@ -63,7 +63,7 @@ OUTPUT_FORMATS = {
 # inputs are treated the same way; identity and trim only copy or cut samples, so for them only
 # the range of the output format applies
 FULL_SCALE_RANGE = (-1.0, 1.0)
-VALUE_CHANGING_MODIFICATIONS = ["gain", "lowpass"]
+VALUE_CHANGING_MODIFICATIONS = ["gain", "lowpass", "resample"]
 
 # values of --output-format that the user can choose
 OUTPUT_FORMAT_CHOICES = ["original", "flac16", "flac24", "wav-float"]
@@ -136,6 +136,7 @@ FLOAT_PARAMETERS = [
     "trim_frame_ms",
     "trim_hop_ms",
     "lowpass_hz",
+    "resample_via_hz",
 ]
 
 # parameters of each modification, in this order (normalize_params refuses any other one); a
@@ -145,6 +146,7 @@ MODIFICATION_PARAMETERS = {
     "gain": ["gain_db"],
     "trim": ["trim_position", "trim_keep_s", "trim_threshold_db", "trim_frame_ms", "trim_hop_ms"],
     "lowpass": ["lowpass_hz", "lowpass_design"],
+    "resample": ["resample_via_hz"],
 }
 
 # --lowpass: the default design (a name of LOWPASS_DESIGNS below): a standard linear-phase FIR
@@ -190,6 +192,10 @@ LOWPASS_DESIGN_KEYS = {
 # backwards (outside the recording counts as digital silence); the impulse response must die
 # out within it (check_lowpass_design)
 LOWPASS_PAD_S = 1.0
+
+# --resample-via: resampling method of librosa.resample for both directions (16 kHz -> HZ ->
+# 16 kHz); given explicitly, so a change of librosa's default cannot change an output silently
+RESAMPLE_RES_TYPE = "soxr_hq"
 
 # --report: features measured with the functions and settings of stage 2 (features/config.py),
 # with the same names as in the feature table of notebook 09; each one is written twice, before

@@ -8,6 +8,54 @@ Any change that can change an output file (a modification, a filter, a default v
 setting or an output format) needs a new version in `src/audio_modifier/__init__.py` and an
 entry in this file, so every output can be traced back to the version that wrote it.
 
+## [0.7.0] - 2026-11-22
+
+### Added
+
+- `--resample-via HZ` (in the group of modifications; HZ a whole number, 0 < HZ < 16000,
+  otherwise exit 2; from Python a `ValueError`, so `modify_file_with_report` writes an error
+  row): resample 16 kHz -> HZ -> 16 kHz (`resample_via`), which removes the frequencies above
+  HZ / 2. Report column `resample_via_hz` (already in the header; written as a float, e.g.
+  `8000.0`, like `lowpass_hz`); the other parameters stay `NO_CHANGE`.
+- Both directions use `librosa.resample` with `res_type="soxr_hq"` (`RESAMPLE_RES_TYPE` in
+  `config.py`), given explicitly although it is librosa's default, so a change of that default
+  cannot change an output silently. Measured with **librosa 0.11.0 and soxr 1.1.0** (soxr is a
+  dependency of librosa, not declared separately). `scipy.signal.resample_poly` was measured
+  too and not used: with its default filter the round trip is only 9 dB down at HZ / 2 and the
+  measured bandwidth of white noise is 600-900 Hz above HZ / 2.
+- Measured round trip with soxr_hq (white noise, Welch with the stage 2 frames):
+
+  | HZ | at HZ/2 - 400 | at HZ/2 | at HZ/2 + 200 | at HZ/2 + 400 | bandwidth of white noise |
+  |---|---|---|---|---|---|
+  | 8000 | 0.0 dB | -57.1 dB | -72.4 dB | -81.1 dB | 3920 Hz (-2 steps) |
+  | 11025 | -0.2 dB | -64.7 dB | -76.6 dB | -83.9 dB | 5400 Hz (-2.8 steps) |
+  | 12000 | -0.5 dB | -66.0 dB | -77.3 dB | -84.4 dB | 5880 Hz (-3 steps) |
+
+  The measured bandwidth is 2 to 3 steps (80-120 Hz) BELOW HZ / 2 (soxr cuts just below the new
+  Nyquist frequency); the tests pin the values of their noise.
+- No delay: an impulse stays exactly in place and symmetric (to 1e-6) when it is more than about
+  12.5 ms (200 samples) from each end; closer to an end, soxr's own edge handling makes the
+  result slightly asymmetric at 11025 and 12000 Hz, but the peak does not move. Outside the
+  recording counts as digital silence: all zeros stay zeros, the silence around a sound is
+  unchanged in the tests.
+- Length: librosa keeps sample 0 at time 0 and rounds each length up, so the round trip is
+  never shorter than the input and has 0 to ceil(16000 / HZ) extra samples, all at the end
+  (8000: 0-1, 11025: 0-2, 12000: 0-1; measured for input lengths 1-3000 and a few long ones);
+  they are cut, so the length stays the same. A shorter result (it never happens) would be a
+  `RuntimeError`, not padding.
+- Time: one round trip takes about 0.3-0.6 ms for 3 s and 12-27 ms for 200 s of audio.
+
+### Changed
+
+- `resample` is a value-changing modification (`VALUE_CHANGING_MODIFICATIONS`): the result must
+  stay inside full scale [-1, 1] also for `wav-float`, like `gain` and `lowpass`. Resampling
+  overshoots: a square wave at 0.95 reaches 1.11 (8000), 1.16 (11025) and 1.23 (12000), which is
+  a clipping error.
+- No existing output changes: the 60 runs of
+  `draft_notes_files/dev/scripts/check_audio_modifier_outputs.py` give the same MD5s, exit codes
+  and report rows as 0.6.0 (only the usage text of argument errors now lists
+  `--resample-via`). The script got `--resample-via 8000` runs and a new baseline.
+
 ## [0.6.0] - 2026-11-22
 
 ### Added
