@@ -6,7 +6,11 @@ from xai_audio_deepfake_shortcuts_audit.features.config import FRAME_MS, HOP_MS
 
 
 def plot_spectrograms(
-    title: str, waveform: np.ndarray, samples: np.ndarray, sample_rate: int, cutoff_hz: float
+    title: str,
+    waveform: np.ndarray,
+    samples: np.ndarray,
+    sample_rate: int,
+    cutoff_hz: float | None = None,
 ) -> None:
     """Draw the spectrogram before and after one filter side by side, with the same colours
     (frames of the stage 2 bandwidth measurement: FRAME_MS, HOP_MS).
@@ -15,7 +19,7 @@ def plot_spectrograms(
     :param waveform: Samples before filtering.
     :param samples: Samples after filtering.
     :param sample_rate: Sample rate in Hz.
-    :param cutoff_hz: Cut-off of the filter, drawn as a horizontal line.
+    :param cutoff_hz: Cut-off of the filter, drawn as a horizontal line; None for no line.
     """
     frame_length = int(FRAME_MS / 1000 * sample_rate)
     hop_length = int(HOP_MS / 1000 * sample_rate)
@@ -33,7 +37,8 @@ def plot_spectrograms(
     top = images[0].max()
     for ax, image in zip(axes, images, strict=True):
         mesh = ax.pcolormesh(times, frequencies, image, vmin=top - 100, vmax=top, shading="auto")
-        ax.axhline(cutoff_hz, color="white", linestyle="--", linewidth=1)
+        if cutoff_hz is not None:
+            ax.axhline(cutoff_hz, color="white", linestyle="--", linewidth=1)
     axes[0].set_ylabel("frequency [Hz]")
     fig.suptitle(title, y=1.02)
     fig.colorbar(mesh, ax=axes, label="level [dB]")

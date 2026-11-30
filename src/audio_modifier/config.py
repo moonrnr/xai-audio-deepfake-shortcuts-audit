@@ -19,10 +19,18 @@ CHANNELS = 1
 PCM_16_RANGE = (-1.0, 32767 / 32768)
 PCM_24_RANGE = (-1.0, (2**23 - 1) / 2**23)
 
+# full scale: a modification that changes sample values (VALUE_CHANGING_MODIFICATIONS) must
+# keep them inside [-1, 1] also with float output (wav-float), so FLAC 16-bit and WAV float
+# inputs are treated the same way; identity and trim only copy or cut samples, so for them only
+# the range of the output format applies
+FULL_SCALE_RANGE = (-1.0, 1.0)
+VALUE_CHANGING_MODIFICATIONS = ["gain", "lowpass", "resample"]
+
 # output formats: file extension, ffmpeg muxer, ffmpeg codec, ffmpeg sample format, extra
-# ffmpeg options and the range of sample values the format stores without clipping (None: no
-# limit, float output); "wav16" can only be reached with --output-format original (a WAV
-# 16-bit PCM input)
+# ffmpeg options, the range of sample values the format stores without clipping (None: no
+# limit, float output) and whether it is lossy (then encode_audio needs a bitrate); "wav16"
+# can only be reached with --output-format original (a WAV 16-bit PCM input), "mp3" with
+# --codec mp3 or with original on an MP3 input, "aac" only with --codec aac
 OUTPUT_FORMATS = {
     "flac16": {
         "extension": ".flac",
@@ -31,6 +39,7 @@ OUTPUT_FORMATS = {
         "sample_format": "s16",
         "options": [],
         "range": PCM_16_RANGE,
+        "lossy": False,
     },
     "flac24": {
         "extension": ".flac",
@@ -39,6 +48,7 @@ OUTPUT_FORMATS = {
         "sample_format": "s32",
         "options": ["-bits_per_raw_sample", "24"],
         "range": PCM_24_RANGE,
+        "lossy": False,
     },
     "wav16": {
         "extension": ".wav",
@@ -47,6 +57,7 @@ OUTPUT_FORMATS = {
         "sample_format": "s16",
         "options": [],
         "range": PCM_16_RANGE,
+        "lossy": False,
     },
     "wav-float": {
         "extension": ".wav",
@@ -55,15 +66,27 @@ OUTPUT_FORMATS = {
         "sample_format": "flt",
         "options": [],
         "range": None,
+        "lossy": False,
+    },
+    "mp3": {
+        "extension": ".mp3",
+        "muxer": "mp3",
+        "codec": "libmp3lame",
+        "sample_format": "fltp",
+        "options": [],
+        "range": FULL_SCALE_RANGE,
+        "lossy": True,
+    },
+    "aac": {
+        "extension": ".m4a",
+        "muxer": "ipod",
+        "codec": "aac",
+        "sample_format": "fltp",
+        "options": [],
+        "range": FULL_SCALE_RANGE,
+        "lossy": True,
     },
 }
-
-# full scale: a modification that changes sample values (VALUE_CHANGING_MODIFICATIONS) must
-# keep them inside [-1, 1] also with float output (wav-float), so FLAC 16-bit and WAV float
-# inputs are treated the same way; identity and trim only copy or cut samples, so for them only
-# the range of the output format applies
-FULL_SCALE_RANGE = (-1.0, 1.0)
-VALUE_CHANGING_MODIFICATIONS = ["gain", "lowpass", "resample"]
 
 # values of --output-format that the user can choose
 OUTPUT_FORMAT_CHOICES = ["original", "flac16", "flac24", "wav-float"]
@@ -76,11 +99,13 @@ ORIGINAL_FORMATS = {
     ("WAV", "FLOAT"): "wav-float",
     ("WAVEX", "PCM_16"): "wav16",
     ("WAVEX", "FLOAT"): "wav-float",
+    ("MP3", "MPEG_LAYER_III"): "mp3",  # written as MP3 again, with a warning (modify_file)
 }
 
 # lossy inputs: formats from soundfile.info and file extensions (soundfile cannot read the
-# header of AAC/M4A files); "original" for them will be added with --codec; every other input
-# is lossless, and its number of decoded samples must equal the frames of its header
+# header of AAC/M4A files); "original" writes MP3 again for an MP3 input (with a warning) and
+# is refused for the others; every other input is lossless, and its number of decoded samples
+# must equal the frames of its header
 LOSSY_FORMATS = {"MP3", "OGG"}
 LOSSY_EXTENSIONS = {".mp3", ".m4a", ".aac", ".ogg", ".opus"}
 
@@ -137,6 +162,7 @@ FLOAT_PARAMETERS = [
     "trim_hop_ms",
     "lowpass_hz",
     "resample_via_hz",
+    "bitrate_kbps",
 ]
 
 # parameters of each modification, in this order (normalize_params refuses any other one); a
@@ -147,6 +173,7 @@ MODIFICATION_PARAMETERS = {
     "trim": ["trim_position", "trim_keep_s", "trim_threshold_db", "trim_frame_ms", "trim_hop_ms"],
     "lowpass": ["lowpass_hz", "lowpass_design"],
     "resample": ["resample_via_hz"],
+    "codec": ["codec", "bitrate_kbps"],
 }
 
 # --lowpass: the default design (a name of LOWPASS_DESIGNS below): a standard linear-phase FIR
@@ -196,6 +223,19 @@ LOWPASS_PAD_S = 1.0
 # --resample-via: resampling method of librosa.resample for both directions (16 kHz -> HZ ->
 # 16 kHz); given explicitly, so a change of librosa's default cannot change an output silently
 RESAMPLE_RES_TYPE = "soxr_hq"
+
+# --codec: the codecs (keys of OUTPUT_FORMATS: libmp3lame in .mp3, ffmpeg's native aac in
+# .m4a), always 16 kHz mono with a constant bitrate (-b:a); the output file is the encoded
+# file itself
+CODECS = ["mp3", "aac"]
+
+# --codec mp3: the only MP3 bitrates at 16 kHz (MPEG-2 layer III), in kbps
+MP3_BITRATES_KBPS = [8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]
+
+# --codec aac: whole kbps from 8 (the lowest MP3 rate) to 96, the most an AAC frame of 1024
+# samples can carry at 16 kHz mono (6144 bits per channel: 6144 * 16000 / 1024 = 96000 b/s);
+# above it ffmpeg's aac encoder clamps the bitrate with a warning
+AAC_BITRATE_RANGE_KBPS = (8, 96)
 
 # --report: features measured with the functions and settings of stage 2 (features/config.py),
 # with the same names as in the feature table of notebook 09; each one is written twice, before

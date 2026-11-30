@@ -147,3 +147,21 @@ def test_lowpass_report_asvspoof_2019(tmp_path):
     # the energy above 3800 Hz is removed: -20.013 -> -20.066 dBFS
     assert round(float(row["average_loudness_dbfs_before"]), 3) == -20.013
     assert round(float(row["average_loudness_dbfs_after"]), 3) == -20.066
+
+
+@pytest.mark.skipif(not ASVSPOOF_2019_FILE.exists(), reason="ASVspoof 2019 LA is not downloaded")
+def test_codec_report_asvspoof_2019(tmp_path):
+    """--codec mp3 32 on LA_E_5849185 (70284 = 122 * 576 + 12 samples): the MP3 file adds 35
+    samples at the end (70319); the run is ok and the report records it. AAC 48 keeps 70284."""
+    report = tmp_path / "r.csv"
+    for codec, name, samples in [("mp3", "out.mp3", 70319), ("aac", "out.m4a", 70284)]:
+        row = modify_file_with_report(
+            ASVSPOOF_2019_FILE,
+            tmp_path / name,
+            "codec",
+            report,
+            {"codec": codec, "bitrate_kbps": 32 if codec == "mp3" else 48},
+        )
+        assert row["status"] == "ok"
+        assert (row["num_samples_before"], row["num_samples_after"]) == ("70284", str(samples))
+        assert decode_audio(tmp_path / name).size == samples

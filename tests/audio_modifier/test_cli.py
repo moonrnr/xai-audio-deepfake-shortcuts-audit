@@ -119,13 +119,14 @@ def test_cli_missing_input(tmp_path, capsys):
 
 
 def test_cli_lossy_original(tmp_path, capsys):
-    """A lossy (MP3) input with original: clear error, no file."""
+    """A lossy (MP3) input with original and a .flac name: clear error (since 0.8.0 the output
+    of original is MP3 again), no file; with flac16 it works."""
     input_path = tmp_path / "in.mp3"
     sf.write(input_path, np.zeros(SAMPLE_RATE, dtype=np.float32), SAMPLE_RATE, format="MP3")
     output_path = tmp_path / "out.flac"
 
     assert main([str(input_path), str(output_path), "--identity"]) == 1
-    assert "--codec" in capsys.readouterr().err
+    assert "must end with .mp3" in capsys.readouterr().err
     assert not output_path.exists()
 
     assert main([str(input_path), str(output_path), "--identity", "--output-format", "flac16"]) == 0

@@ -8,6 +8,79 @@ Any change that can change an output file (a modification, a filter, a default v
 setting or an output format) needs a new version in `src/audio_modifier/__init__.py` and an
 entry in this file, so every output can be traced back to the version that wrote it.
 
+## [0.8.0] - 2026-11-22
+
+Tested with **ffmpeg 9.0** (imageio-ffmpeg 0.8.1, macOS arm64): MP3 and AAC files can depend on
+the ffmpeg build (libmp3lame, the native aac encoder), so a different ffmpeg can give different
+output files.
+
+### Added
+
+- `--codec {mp3,aac}` with `--bitrate KBPS` (required with `--codec` and only allowed with it,
+  otherwise exit 2): OUTPUT is the encoded file itself, exactly as the encoder writes it
+  (16 kHz mono, constant bitrate `-b:a`); nothing is decoded back and written again.
+  - `mp3`: `libmp3lame`, OUTPUT must end in `.mp3`; only the MPEG-2 bitrates allowed at 16 kHz:
+    8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160 kbps (`MP3_BITRATES_KBPS`).
+  - `aac`: ffmpeg's native `aac` encoder (not `aac_at`), OUTPUT must end in `.m4a`; whole kbps
+    from 8 to 96 (`AAC_BITRATE_RANGE_KBPS`): 96 kbps is the most an AAC frame of 1024 samples
+    carries at 16 kHz mono (6144 bits per channel: 6144 * 16000 / 1024); above it ffmpeg clamps
+    with a warning. 8 is the lowest MP3 rate. All MP3 rates and the AAC values 8, 9, 50, 95, 96
+    encode without any ffmpeg message (tests).
+  - `--output-format` is not allowed with `--codec` (exit 2); from Python, `output_format` must
+    stay `"original"` (otherwise a `ValueError`, i.e. an error row).
+  - Report columns `codec` and `bitrate_kbps` (already in the header; the bitrate is written as
+    a float, e.g. `32.0`); `output_format` is `mp3` or `aac`. A bad bitrate from Python is an
+    error row; a missing `bitrate_kbps` is refused before anything is processed (no row), like
+    every required parameter.
+- `--output-format original` with an MP3 input (any modification, also `--identity`) writes MP3
+  again (`.mp3`, 16 kHz mono, constant bitrate) with a warning in the `warnings` column and on
+  stderr. The bitrate is the smallest MP3 bitrate not below the input's average bitrate (file
+  size / duration; e.g. 35.2 -> 40 kbps; above 160 kbps: 160, and the warning says it is below),
+  so the new compression never lowers the bitrate. OGG inputs with `original` are still refused.
+- `encode_audio(..., bitrate_kbps=None)`: a bitrate for the lossy formats `mp3` and `aac`
+  (entries of `OUTPUT_FORMATS` that `--output-format` does not offer).
+- Features after an `.m4a` output: soundfile cannot read the header of an `.m4a` file, so its
+  `duration_s` is the number of decoded samples / 16000; every other feature (and the duration
+  of every other format) is measured as before. For MP3 the header duration equals the decoded
+  samples / 16000 (e.g. 70319 -> 4.3949375 s).
+
+### Changed
+
+- Two tests changed: `original` with an MP3 input is no longer refused (it writes MP3; a `.flac`
+  name is now refused because the output must end in `.mp3`), OGG is still refused.
+- The help of `--output-format` no longer says "lossless input only".
+- No existing output changes: the non-codec runs of `check_audio_modifier_outputs.py` give the
+  same MD5s, exit codes and report rows as 0.7.0 (only the usage text of argument errors now
+  lists `--codec` and `--bitrate`). The script got codec runs, an MP3 input and a new baseline.
+
+### Notes (measured; documented, not compensated)
+
+- **No length check for lossy outputs** (`--codec` and MP3 written by `original`): the end
+  padding of MP3 is a property of the codec. When the input length leaves 1 to 46 samples in the
+  last MP3 frame (n mod 576 in 1..46, about 7.5 % of lengths), the MP3 file decodes to
+  47 - (n mod 576) extra samples at the end, at every bitrate (start aligned; the extra samples
+  are not silence). The run is ok and the report records it (`num_samples_after`,
+  `duration_s_after`), e.g. ASVspoof LA_E_5849185 with `--codec mp3`: 70284 -> 70319 samples.
+  AAC keeps the number of samples (1203 consecutive lengths checked).
+- **No time shift**: cross-correlation lag 0 for every codec and bitrate (tests, also with the
+  MP3 end padding, and all 27 runs of notebook 11e).
+- **MP3 level**: ffmpeg's `libmp3lame` encoding scales the signal by 0.95 (-0.445 dB) at every
+  bitrate and frequency (pure tones 440 / 1000 / 3000 Hz, 32 and 160 kbps; the same from float
+  or integer input, and when the MP3 is decoded by libsndfile instead of ffmpeg), so every MP3
+  output is 0.445 dB quieter. AAC changes the level of a tone by less than 0.005 dB. Notebook 11e
+  shows it in the column `loudness_change_db`.
+- **The codec's overshoot is not a clipping error**: the file is what the encoder wrote; the
+  waveform is checked against full scale before encoding (range of the `mp3` / `aac` format), so
+  an input above 1 is still an error, but a square wave at 0.95 decodes with a peak of about
+  1.31 after MP3 32. (`codec` is not one of `VALUE_CHANGING_MODIFICATIONS`: the samples are not
+  changed before writing.)
+- **Bandwidth**: white noise: MP3 7400 Hz at 32, 80 and 160 kbps (libmp3lame cuts at about
+  7.3-7.4 kHz at every rate), AAC 8000 Hz at 24, 48 and 96 kbps. Speech (notebook 11e): MP3
+  7240-7280 Hz; AAC 7520-8000 Hz (lower only at 24 kbps). The codec can also ADD measured
+  bandwidth: In-the-Wild 10197 (3200 Hz) gives 6200 Hz with MP3 32.
+- **Average bitrate of a short MP3**: the size includes the header frame and tags, so a short
+  file reads high (a 2 s file written at 40 kbps reads 42.6 kbps and is written again at 48).
+
 ## [0.7.0] - 2026-11-22
 
 ### Added

@@ -29,3 +29,13 @@ def test_plots_run():
     plot_spectra("spectra", WAVEFORM, filtered, SAMPLE_RATE, 3800.0)
     plot_spectrograms("spectrograms", WAVEFORM, WAVEFORM * 0.5, SAMPLE_RATE, 3800.0)
     plt.close("all")
+
+
+@pytest.mark.filterwarnings("ignore:FigureCanvasAgg is non-interactive")
+def test_plots_without_line():
+    """cutoff_hz None (the default): no cut-off line is drawn."""
+    plot_spectra("spectra", WAVEFORM, {"copy": WAVEFORM.copy()}, SAMPLE_RATE)
+    assert all(len(ax.lines) == 2 for ax in plt.gcf().axes)  # before + one result, no line
+    plot_spectrograms("spectrograms", WAVEFORM, WAVEFORM * 0.5, SAMPLE_RATE)
+    assert all(not ax.lines for ax in plt.gcf().axes)
+    plt.close("all")

@@ -92,7 +92,8 @@ def modify_file_with_report(
         )
         check_input(header, SAMPLE_RATE_HZ, CHANNELS)
         waveform = decode_audio(input_path)
-        files["output_format"] = resolve_output_format(header, output_format, output_path)
+        codec = (params or {}).get("codec") if modification == "codec" else None
+        files["output_format"] = resolve_output_format(header, output_format, output_path, codec)
     except EXPECTED_ERRORS:
         pass
 

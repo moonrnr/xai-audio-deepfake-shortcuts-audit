@@ -33,3 +33,22 @@ def test_run_program_identity(tmp_path):
         with report_path.open(newline="") as handle:
             assert len(list(csv.DictReader(handle))) == runs
     assert np.array_equal(sf.read(row["output_path"])[0], sf.read(row["input_path"])[0])
+
+
+def test_run_program_codec(tmp_path):
+    """--codec: the output is the codec file itself (.m4a), written with format "original"."""
+    rng = np.random.default_rng(0)
+    (tmp_path / "audio").mkdir()
+    sf.write(tmp_path / "audio" / "x.wav", 0.1 * rng.standard_normal(8000), 16000, "PCM_16")
+    recording = pd.Series({"file_id": "x", "path": "audio/x.wav"})
+    row = run_program(
+        recording,
+        "codec",
+        {"codec": "aac", "bitrate_kbps": 48},
+        repo_root=tmp_path,
+        output_dir=tmp_path,
+        report_path=tmp_path / "report.csv",
+    )
+    assert (row["status"], row["output_format"]) == ("ok", "aac")
+    assert row["output_path"] == tmp_path / "x_codec_aac_48.m4a"
+    assert row["output_path"].exists()

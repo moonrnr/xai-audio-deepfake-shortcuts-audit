@@ -5,8 +5,11 @@ from audio_modifier import __version__
 from audio_modifier.checks.normalize_params import normalize_params
 from audio_modifier.checks.parse_finite_float import parse_finite_float
 from audio_modifier.config import (
+    AAC_BITRATE_RANGE_KBPS,
+    CODECS,
     DEFAULT_LOWPASS_DESIGN,
     LOWPASS_DESIGNS,
+    MP3_BITRATES_KBPS,
     NONE,
     OUTPUT_FORMAT_CHOICES,
     PARAMETER_DEFAULTS,
@@ -14,6 +17,7 @@ from audio_modifier.config import (
     SAMPLE_RATE_HZ,
     TRIM_POSITIONS,
 )
+from audio_modifier.modifications.codec.validate_codec_params import validate_codec_params
 from audio_modifier.modifications.lowpass.validate_lowpass_hz import validate_lowpass_hz
 from audio_modifier.modifications.resample.validate_resample_via_hz import (
     validate_resample_via_hz,
@@ -85,6 +89,26 @@ def main(argv: list[str] | None = None) -> int:
         "frequencies above HZ / 2; no delay, same length; HZ a whole number, 0 < HZ < 16000; "
         "never clips (full scale also for wav-float)",
     )
+    choice.add_argument(
+        "--codec",
+        dest="codec",
+        choices=CODECS,
+        help="write OUTPUT as an MP3 (.mp3, libmp3lame) or AAC (.m4a, ffmpeg's native "
+        "encoder) file, 16 kHz mono with the constant bitrate of --bitrate; the file is "
+        "exactly what the encoder writes (MP3 may add a few samples at the end); "
+        "--output-format is not allowed",
+    )
+
+    # option of --codec; default None, so it is known whether it was given
+    codec_options = parser.add_argument_group("options of --codec (required with --codec)")
+    codec_options.add_argument(
+        "--bitrate",
+        dest="bitrate_kbps",
+        metavar="KBPS",
+        type=parse_finite_float,
+        help=f"constant bitrate in kbps: mp3 one of {', '.join(map(str, MP3_BITRATES_KBPS))}; "
+        f"aac a whole number from {AAC_BITRATE_RANGE_KBPS[0]} to {AAC_BITRATE_RANGE_KBPS[1]}",
+    )
 
     # option of --lowpass; default None, so it is known whether it was given
     lowpass_options = parser.add_argument_group(
@@ -137,9 +161,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output-format",
         choices=OUTPUT_FORMAT_CHOICES,
-        default="original",
-        help="format of OUTPUT: original (same as INPUT; lossless input only), flac16, "
-        "flac24 or wav-float (default: original)",
+        default=None,
+        help="format of OUTPUT: original (same as INPUT; an MP3 INPUT is written as MP3 again, "
+        "with a warning), flac16, flac24 or wav-float (default: original; not allowed with "
+        "--codec)",
     )
     parser.add_argument("--overwrite", action="store_true", help="replace an existing OUTPUT")
     parser.add_argument(
@@ -159,6 +184,13 @@ def main(argv: list[str] | None = None) -> int:
         )
     if args.lowpass_design is not None and args.lowpass_hz is None:
         parser.error("--lowpass-design is only allowed with --lowpass")
+    if args.bitrate_kbps is not None and args.codec is None:
+        parser.error("--bitrate is only allowed with --codec")
+    if args.codec is not None and args.bitrate_kbps is None:
+        parser.error("--codec needs --bitrate")
+    if args.codec is not None and args.output_format is not None:
+        parser.error("--output-format is not allowed with --codec (the output is the codec file)")
+    output_format = "original" if args.output_format is None else args.output_format
 
     if args.gain_db is not None:
         modification, params = "gain", {"gain_db": args.gain_db}
@@ -174,6 +206,13 @@ def main(argv: list[str] | None = None) -> int:
         modification, params = "resample", {"resample_via_hz": args.resample_via_hz}
         try:
             validate_resample_via_hz(args.resample_via_hz, SAMPLE_RATE_HZ)
+        except ValueError as error:
+            parser.error(str(error))
+    elif args.codec is not None:
+        modification = "codec"
+        params = {"codec": args.codec, "bitrate_kbps": args.bitrate_kbps}
+        try:
+            validate_codec_params(args.codec, args.bitrate_kbps)
         except ValueError as error:
             parser.error(str(error))
     elif args.trim_position is not None:
@@ -193,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.output,
                 modification,
                 params=params,
-                output_format=args.output_format,
+                output_format=output_format,
                 overwrite=args.overwrite,
             )
         except (OSError, ValueError, RuntimeError) as error:
@@ -216,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
             modification,
             args.report,
             params=params,
-            output_format=args.output_format,
+            output_format=output_format,
             overwrite=args.overwrite,
         )
     except (OSError, ValueError, RuntimeError) as error:

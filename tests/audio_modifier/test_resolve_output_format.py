@@ -40,12 +40,19 @@ def test_resolve_output_format_explicit(output_format, output_name):
         assert resolve_output_format(header, output_format, output_name) == output_format
 
 
-@pytest.mark.parametrize(
-    ("file_format", "subtype"), [("MP3", "MPEG_LAYER_III"), ("OGG", "VORBIS"), ("OGG", "OPUS")]
-)
+@pytest.mark.parametrize(("file_format", "subtype"), [("OGG", "VORBIS"), ("OGG", "OPUS")])
 def test_resolve_output_format_original_lossy(file_format, subtype):
-    with pytest.raises(ValueError, match="--codec.*flac16, flac24 or wav-float"):
+    """A lossy input other than MP3 with original: refused (since 0.8.0 MP3 is written as MP3)."""
+    with pytest.raises(ValueError, match="only for MP3.*flac16, flac24 or wav-float"):
         resolve_output_format(make_header(file_format, subtype), "original", "out.flac")
+
+
+def test_resolve_output_format_original_mp3():
+    """An MP3 input with original is written as MP3 (since 0.8.0); the name must end in .mp3."""
+    header = make_header("MP3", "MPEG_LAYER_III")
+    assert resolve_output_format(header, "original", "out.mp3") == "mp3"
+    with pytest.raises(ValueError, match=r"must end with \.mp3"):
+        resolve_output_format(header, "original", "out.flac")
 
 
 @pytest.mark.parametrize(("file_format", "subtype"), [("WAV", "PCM_24"), ("AIFF", "PCM_16")])
