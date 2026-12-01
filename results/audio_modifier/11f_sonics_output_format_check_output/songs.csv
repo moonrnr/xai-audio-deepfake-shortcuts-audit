@@ -1,0 +1,7 @@
+file_id,path,group,peak
+fake_53732_udio_0,datasets/05_sonics/fake_songs/fake_songs_10/fake_53732_udio_0.mp3,peak < 1.0,0.48771432042121887
+fake_49513_suno_0,datasets/05_sonics/fake_songs/fake_songs_09/fake_49513_suno_0.mp3,peak < 1.0,0.4870893359184265
+fake_13514_udio_1,datasets/05_sonics/fake_songs/fake_songs_03/fake_13514_udio_1.mp3,peak < 1.0,0.5635450482368469
+fake_30657_suno_1,datasets/05_sonics/fake_songs/fake_songs_06/fake_30657_suno_1.mp3,peak > 1.0,1.071624994277954
+fake_51673_udio_1,datasets/05_sonics/fake_songs/fake_songs_10/fake_51673_udio_1.mp3,peak > 1.0,1.1455302238464355
+fake_45471_udio_1,datasets/05_sonics/fake_songs/fake_songs_09/fake_45471_udio_1.mp3,peak > 1.0,1.0018653869628906
