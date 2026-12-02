@@ -70,12 +70,11 @@ def test_cli_lowpass_argument_errors(tmp_path, capsys, args):
 
 
 @pytest.mark.parametrize(
-    ("name", "output_format"), [("out.flac", "flac16"), ("out.wav", "wav-float")]
+    ("name", "output_format"), [("out.flac", "flac16"), ("out.flac", "flac24")]
 )
 def test_lowpass_overshoot_clips(tmp_path, name, output_format):
-    """The filtered square wave goes above full scale: error, no file - also with wav-float
-    (full scale applies to every modification that changes sample values); features before
-    measured, after NOT_MEASURED."""
+    """The filtered square wave goes above the range of an integer format: error, no file;
+    features before measured, after NOT_MEASURED."""
     row = modify_file_with_report(
         square_wave(tmp_path / "in.wav"),
         tmp_path / name,
@@ -94,19 +93,52 @@ def test_lowpass_overshoot_clips(tmp_path, name, output_format):
     assert not (tmp_path / name).exists()
 
 
-def test_full_scale_only_for_value_changing(tmp_path):
-    """identity and trim only copy or cut samples: a WAV float input above 1 is written with
-    wav-float as before; gain keeps its own message."""
+def test_wav_float_no_range_check(tmp_path):
+    """wav-float has no range for any modification (since 0.9.0): a WAV float input with a
+    sample of 1.5 is written by identity, trim, gain 0 (peak stays 1.5), lowpass and resample."""
     samples = np.zeros(SAMPLE_RATE, dtype=np.float32)
     samples[4000:8000] = 0.5
     samples[5000] = 1.5
     sf.write(tmp_path / "in.wav", samples, SAMPLE_RATE, subtype="FLOAT")
 
-    modify_file(tmp_path / "in.wav", tmp_path / "identity.wav", "identity", None, "wav-float")
-    modify_file(
-        tmp_path / "in.wav", tmp_path / "trim.wav", "trim", {"trim_position": "both"}, "wav-float"
+    for modification, params in [
+        ("identity", None),
+        ("trim", {"trim_position": "both"}),
+        ("gain", {"gain_db": 0}),
+        ("lowpass", {"lowpass_hz": 3800}),
+        ("resample", {"resample_via_hz": 8000}),
+    ]:
+        output_path = tmp_path / f"{modification}.wav"
+        modify_file(tmp_path / "in.wav", output_path, modification, params, "wav-float")
+        assert output_path.exists(), modification
+    for modification in ["identity", "trim", "gain"]:
+        assert sf.read(tmp_path / f"{modification}.wav", dtype="float32")[0].max() == 1.5
+
+
+@pytest.mark.parametrize(
+    ("name", "output_format", "error"),
+    [
+        ("out.wav", "wav-float", None),
+        ("out.flac", "flac16", "flac16"),
+        ("out.flac", "flac24", "flac24"),
+    ],
+)
+def test_lowpass_above_one_by_format(tmp_path, name, output_format, error):
+    """Input peak 1.2: wav-float is written with a peak above 1; flac16 and flac24 give the range
+    error and no file."""
+    row = modify_file_with_report(
+        square_wave(tmp_path / "in.wav", peak=1.2),
+        tmp_path / name,
+        "lowpass",
+        tmp_path / "r.csv",
+        {"lowpass_hz": 3800},
+        output_format,
     )
-    assert sf.read(tmp_path / "identity.wav", dtype="float32")[0].max() == 1.5
-    assert sf.read(tmp_path / "trim.wav", dtype="float32")[0].max() == 1.5
-    with pytest.raises(ValueError, match=r"gain \+0.0 dB would clip \(wav-float\)"):
-        modify_file(tmp_path / "in.wav", tmp_path / "gain.wav", "gain", {"gain_db": 0}, "wav-float")
+
+    if error is None:
+        assert row["status"] == "ok"
+        assert np.abs(sf.read(tmp_path / name, dtype="float32")[0]).max() > 1
+    else:
+        assert row["status"] == "error"
+        assert f"outside the range of {error}" in row["error"]
+        assert not (tmp_path / name).exists()

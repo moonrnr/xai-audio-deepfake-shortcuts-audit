@@ -160,24 +160,26 @@ def test_codec_overshoot_is_not_an_error(tmp_path):
     assert np.abs(decode_audio(tmp_path / "out.mp3")).max() > 1
 
 
-def test_input_above_full_scale_is_an_error(tmp_path):
-    """A WAV float input above 1 cannot be written as MP3 (range of the format): error."""
+@pytest.mark.parametrize(("codec", "name"), [("mp3", "out.mp3"), ("aac", "out.m4a")])
+def test_input_above_full_scale_is_an_error(tmp_path, codec, name):
+    """A WAV float input above 1 cannot be written as MP3 or AAC (full scale before encoding,
+    unchanged in 0.9.0): error, no file."""
     samples = np.zeros(SAMPLE_RATE, dtype=np.float32)
     samples[4000:8000] = 0.5
     samples[5000] = 1.5
     input_path = write_input(tmp_path / "in.wav", samples, "FLOAT")
     row = modify_file_with_report(
         input_path,
-        tmp_path / "out.mp3",
+        tmp_path / name,
         "codec",
         tmp_path / "r.csv",
-        {"codec": "mp3", "bitrate_kbps": 32},
+        {"codec": codec, "bitrate_kbps": 32},
     )
 
     assert row["status"] == "error"
-    assert "outside the range of mp3" in row["error"]
+    assert f"outside the range of {codec}" in row["error"]
     assert row["bandwidth_hz_after"] == NOT_MEASURED
-    assert not (tmp_path / "out.mp3").exists()
+    assert not (tmp_path / name).exists()
 
 
 def test_same_input_twice_byte_identical(tmp_path, noise_file, capsys):

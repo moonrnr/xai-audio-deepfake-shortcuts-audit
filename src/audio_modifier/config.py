@@ -19,12 +19,10 @@ CHANNELS = 1
 PCM_16_RANGE = (-1.0, 32767 / 32768)
 PCM_24_RANGE = (-1.0, (2**23 - 1) / 2**23)
 
-# full scale: a modification that changes sample values (VALUE_CHANGING_MODIFICATIONS) must
-# keep them inside [-1, 1] also with float output (wav-float), so FLAC 16-bit and WAV float
-# inputs are treated the same way; identity and trim only copy or cut samples, so for them only
-# the range of the output format applies
+# full scale: the range of the lossy outputs (mp3, aac) before encoding; the integer formats
+# have their own range above, and wav-float has none (it stores any finite value, for every
+# modification, since 0.9.0)
 FULL_SCALE_RANGE = (-1.0, 1.0)
-VALUE_CHANGING_MODIFICATIONS = ["gain", "lowpass", "resample"]
 
 # output formats: file extension, ffmpeg muxer, ffmpeg codec, ffmpeg sample format, extra
 # ffmpeg options, the range of sample values the format stores without clipping (None: no
@@ -136,8 +134,8 @@ FILE_COLUMNS = [
     "sample_rate_hz",
 ]
 
-# --report: parameters of all planned modifications (also of the ones not added yet, so the
-# header stays the same); the keyword arguments of a modification are named after these columns
+# --report: parameters of all modifications (one header for every run); the keyword arguments
+# of a modification are named after these columns
 PARAMETER_COLUMNS = [
     "trim_position",
     "trim_keep_s",

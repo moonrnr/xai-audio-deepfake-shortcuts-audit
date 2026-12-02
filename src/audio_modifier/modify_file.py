@@ -12,11 +12,9 @@ from audio_modifier.checks.check_waveform import check_waveform
 from audio_modifier.checks.normalize_params import normalize_params
 from audio_modifier.config import (
     CHANNELS,
-    FULL_SCALE_RANGE,
     LOSSY_FORMATS,
     OUTPUT_FORMATS,
     SAMPLE_RATE_HZ,
-    VALUE_CHANGING_MODIFICATIONS,
 )
 from audio_modifier.modifications.codec.apply_codec import apply_codec
 from audio_modifier.modifications.gain.change_gain import change_gain
@@ -57,9 +55,9 @@ def modify_file(
     the output format and the extension must match, the output must not exist (unless
     overwrite) and must not be the input, the checks of the modification (MODIFICATION_CHECKS,
     e.g. that a gain does not clip) must pass, and the modified waveform must be finite and
-    inside the range the output format stores without clipping; a modification that changes
-    sample values (VALUE_CHANGING_MODIFICATIONS) must stay inside full scale [-1, 1] also for
-    float output.
+    inside the range the output format stores without clipping: the integer range for flac16,
+    flac24 and wav16, full scale [-1, 1] before encoding for mp3 and aac, and no range for
+    wav-float (it stores any finite value).
 
     :param input_path: Path of the input audio file.
     :param output_path: Path of the output file; missing parent folders are created.
@@ -112,11 +110,8 @@ def modify_file(
             f"{header['frames']}"
         )
 
-    # range of the output format; full scale also for float output when the modification
-    # changes sample values
+    # range of the output format; None for wav-float (only finite values are checked)
     value_range = OUTPUT_FORMATS[resolved_format]["range"]
-    if value_range is None and modification in VALUE_CHANGING_MODIFICATIONS:
-        value_range = FULL_SCALE_RANGE
     warnings = []
     if modification in MODIFICATION_CHECKS:
         warnings = MODIFICATION_CHECKS[modification](

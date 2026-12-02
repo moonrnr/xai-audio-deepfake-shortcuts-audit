@@ -44,7 +44,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--version", action="version", version=f"{PROGRAM} {__version__}")
     parser.add_argument("input", metavar="INPUT", help="input audio file (mono, 16 kHz)")
-    parser.add_argument("output", metavar="OUTPUT", help="output file (.flac or .wav)")
+    parser.add_argument(
+        "output", metavar="OUTPUT", help="output file (.flac or .wav; .mp3 or .m4a with --codec)"
+    )
 
     modifications = parser.add_argument_group("modification (choose exactly one)")
     choice = modifications.add_mutually_exclusive_group(required=True)
@@ -61,8 +63,8 @@ def main(argv: list[str] | None = None) -> int:
         metavar="DB",
         type=parse_finite_float,
         help="change the loudness by DB decibels, e.g. --gain -6 or --gain=-6; never clips: "
-        "the result must fit the output format (also [-1, 1] for wav-float), otherwise an error "
-        "names the largest gain without clipping",
+        "the result must fit the range of the output format (no limit for wav-float), "
+        "otherwise an error names the largest gain without clipping",
     )
     choice.add_argument(
         "--trim",
@@ -78,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
         type=parse_finite_float,
         help="low-pass filter without delay: from HZ up to half the sample rate the complete "
         "filter attenuates by at least the stopband attenuation of the design (see "
-        "--lowpass-design); 0 < HZ < 8000; never clips (full scale also for wav-float)",
+        "--lowpass-design); 0 < HZ < 8000; never clips (no range limit for wav-float)",
     )
     choice.add_argument(
         "--resample-via",
@@ -87,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
         type=parse_finite_float,
         help="resample 16 kHz -> HZ -> 16 kHz (librosa.resample, soxr_hq), which removes the "
         "frequencies above HZ / 2; no delay, same length; HZ a whole number, 0 < HZ < 16000; "
-        "never clips (full scale also for wav-float)",
+        "never clips (no range limit for wav-float)",
     )
     choice.add_argument(
         "--codec",

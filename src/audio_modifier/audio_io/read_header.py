@@ -22,8 +22,8 @@ def read_header(path: str | Path) -> dict[str, str | int]:
     except RuntimeError as error:
         if path.suffix.lower() in LOSSY_EXTENSIONS:
             raise ValueError(
-                f"cannot read the header of {path}: {path.suffix} input is not supported yet, "
-                "lossy input will be added with --codec"
+                f"cannot read the header of {path}: {path.suffix} input is not supported "
+                "(soundfile cannot read its header)"
             ) from error
         raise ValueError(f"cannot read the header of {path}: {error}") from error
 

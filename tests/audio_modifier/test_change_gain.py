@@ -122,8 +122,7 @@ def test_positive_gain_that_fits(tmp_path, output_format):
 
 
 @pytest.mark.parametrize(
-    ("output_format", "name"),
-    [("flac16", "out.flac"), ("flac24", "out.flac"), ("wav-float", "out.wav")],
+    ("output_format", "name"), [("flac16", "out.flac"), ("flac24", "out.flac")]
 )
 def test_positive_gain_that_clips(tmp_path, output_format, name):
     """+12 dB on peak 0.5: error with the input peak, the peak after and the largest gain."""
@@ -142,11 +141,7 @@ def test_positive_gain_that_clips(tmp_path, output_format, name):
 
 @pytest.mark.parametrize(
     ("output_format", "name", "subtype"),
-    [
-        ("flac16", "out.flac", "PCM_16"),
-        ("flac24", "out.flac", "PCM_24"),
-        ("wav-float", "out.wav", "FLOAT"),
-    ],
+    [("flac16", "out.flac", "PCM_16"), ("flac24", "out.flac", "PCM_24")],
 )
 @pytest.mark.parametrize("peak", [0.3, 0.7071])
 def test_gain_limit(tmp_path, output_format, name, subtype, peak):
@@ -162,6 +157,33 @@ def test_gain_limit(tmp_path, output_format, name, subtype, peak):
         )
     modify_file(tmp_path / "in.wav", tmp_path / name, "gain", {"gain_db": largest}, output_format)
     assert tmp_path.joinpath(name).exists()
+
+
+def test_positive_gain_wav_float_no_limit(tmp_path):
+    """wav-float has no range (since 0.9.0): +6 dB on peak 0.7 is written with a peak of about
+    1.4 (0.7 x 10**(6/20) = 1.3967)."""
+    written = write_tones(tmp_path / "in.wav", "FLOAT", peak=0.7)
+    output_path = tmp_path / "out.wav"
+
+    result = modify_file(tmp_path / "in.wav", output_path, "gain", {"gain_db": 6.0}, "wav-float")
+
+    assert result["warnings"] == []
+    after = sf.read(output_path, dtype="float32")[0]
+    assert np.array_equal(after, change_gain(written, 16000, 6.0))
+    assert 1.39 < np.max(np.abs(after)) < 1.40
+
+
+def test_gain_not_finite_wav_float(tmp_path):
+    """wav-float still refuses values that are not finite: +1000 dB overflows float32 to inf ->
+    error, no file."""
+    write_tones(tmp_path / "in.wav", "FLOAT")
+
+    with pytest.raises(ValueError, match="not finite"):
+        with np.errstate(over="ignore"):
+            modify_file(
+                tmp_path / "in.wav", tmp_path / "out.wav", "gain", {"gain_db": 1000.0}, "wav-float"
+            )
+    assert not (tmp_path / "out.wav").exists()
 
 
 def test_gain_already_over_full_scale(tmp_path):

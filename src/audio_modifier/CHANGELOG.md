@@ -8,6 +8,78 @@ Any change that can change an output file (a modification, a filter, a default v
 setting or an output format) needs a new version in `src/audio_modifier/__init__.py` and an
 entry in this file, so every output can be traced back to the version that wrote it.
 
+## [0.9.0] - 2026-12-02
+
+### Changed
+
+- **The output format alone decides the range; wav-float has none.** Since 0.5.0 every
+  modification that changes sample values (`gain`, `lowpass`, `resample`) had to stay inside
+  full scale [-1, 1] even with `--output-format wav-float`, which stores any value without
+  clipping. Real data does not fit this rule: SONICS songs decode with peaks up to 1.21 and
+  In-the-Wild files have peaks up to 1.16 in the original files, and ASVspoof (peak 1.0) goes
+  slightly above 1 after `--lowpass` / `--resample-via` (e.g. 1.0035 after `--lowpass 3800`).
+  In the main study every output is written as wav-float (also ASVspoof), with `--identity` in
+  wav-float as the reference, so these runs must not fail.
+  - wav-float: no range check for any modification; only the checks of `check_waveform`
+    remain (a non-empty 1-D float32 array, every value finite). `--gain` no longer raises a
+    clipping error for wav-float (`check_gain_clipping` returns no error and no warning when
+    `value_range` is None); a gain that overflows float32 (e.g. `--gain 1000`) is still refused
+    as "not finite".
+  - flac16, flac24, wav16: unchanged, the integer range of the format.
+  - mp3 and aac (`--codec`, and MP3 written by `original`): unchanged, [-1, 1] before encoding
+    (`FULL_SCALE_RANGE`). Whether the encoders keep values above 1 is not tested.
+  - Notebook 11f (6 SONICS songs, 66 runs) re-run: errors 17 -> 13. Variant B (wav-float)
+    `--lowpass 3000` and `--resample-via 8000` now succeed on the two songs with peak > 1.0 that
+    failed before (`fake_30657_suno_1`, peak 1.072: after 1.067 / 1.064; `fake_51673_udio_1`,
+    peak 1.146: after 1.112 / 1.055), so all 30 variant B runs are ok. Variant A (MP3 again) and
+    AAC 48 are unchanged (10 and 3 errors, same rows).
+- Removed `VALUE_CHANGING_MODIFICATIONS` from `config.py` (nothing uses it any more, also not in
+  `notebooks/` or `src/notebook_utils/`). `FULL_SCALE_RANGE` stays: it is the range of mp3 and
+  aac.
+
+### Fixed
+
+Stale texts (no behaviour change):
+
+- Help of OUTPUT: "(.flac or .wav; .mp3 or .m4a with --codec)" instead of "(.flac or .wav)".
+- Help of `--gain`, `--lowpass` and `--resample-via`: "no limit for wav-float" instead of
+  "[-1, 1] / full scale also for wav-float".
+- `read_header`: the error for an unreadable lossy header (e.g. `.m4a` input) says the input is
+  not supported (soundfile cannot read its header), without promising lossy input "with
+  --codec" (`--codec` is an output).
+- Docstrings and comments that stated the old rule: `modify_file`, `check_gain_clipping`,
+  `check_waveform`, `config.py` (also "parameters of the modifications not added yet": all
+  exist now) and `modifications/codec/__init__.py` (since 0.8.0 nothing is decoded back).
+
+### Proof that nothing else changed
+
+- `check_audio_modifier_outputs.py compare` against the 0.8.0 baseline (92 runs, unchanged
+  RUNS): exactly two runs differ, both former full-scale errors with wav-float, now ok:
+  `real_lowpass3800_wav-float_report` (was 1.0035 > 1) and
+  `square_lowpass3800_wav-float_report` (was 1.130 > 1): exit code 1 -> 0, stderr empty, an
+  output file, status ok and the features after measured. Every other run gives the same MD5,
+  exit code, stderr and report row (except `timestamp_utc` and `program_version`), including
+  all flac16 / flac24 / wav16 range errors and the wav16 gain clipping error.
+- New runs (since 0.9.0): `square_gain6_wav-float_report` (ok, peak about 1.9),
+  `error_square_gain6_flac16_report` (clipping error), `square_resample8000_wav-float_report`
+  and `real_resample8000_wav-float_report` (ok above 1), `error_gain_not_finite_wav-float_report`
+  (`--gain 1000`: "not finite"). New baseline: 97 runs.
+
+### Tests
+
+- Changed: `test_positive_gain_that_clips` and `test_gain_limit` (flac16 and flac24 only),
+  `test_cli_gain_clipping_report` (now `--output-format flac16`),
+  `test_lowpass_overshoot_clips` and `test_resample_overshoot_clips` (wav-float case replaced by
+  flac24), `test_full_scale_only_for_value_changing` -> `test_wav_float_no_range_check`
+  (identity, trim, gain 0, lowpass and resample on an input with 1.5 are all written),
+  `test_input_above_full_scale_is_an_error` (mp3 and aac), `test_read_header_m4a` (new message).
+- New: `test_positive_gain_wav_float_no_limit` (+6 dB on peak 0.7 -> written, peak about 1.397),
+  `test_gain_not_finite_wav_float` (+1000 dB -> "not finite", no file),
+  `test_lowpass_above_one_by_format` and `test_resample_above_one_by_format` (input peak 1.2:
+  wav-float written with a peak above 1; flac16 and flac24 give the range error and no file),
+  `test_check_gain_clipping.py` (`value_range` None: no error, no warning; with a range still an
+  error).
+
 ## [0.8.0] - 2026-11-22
 
 Tested with **ffmpeg 9.0** (imageio-ffmpeg 0.8.1, macOS arm64): MP3 and AAC files can depend on

@@ -5,8 +5,9 @@ def check_waveform(
     waveform: np.ndarray, value_range: tuple[float, float] | None, output_format: str
 ) -> None:
     """Check a modified waveform before it is encoded: a non-empty 1-D float32 array, all values
-    finite and, for an integer output format, inside the range the format stores without
-    clipping (ffmpeg would clip silently).
+    finite and, when value_range is given (integer formats; mp3 and aac: full scale), inside
+    the range the format stores without clipping (ffmpeg would clip silently); wav-float has
+    no range.
 
     :param waveform: Waveform returned by a modification.
     :param value_range: Lowest and highest value the output format stores, e.g. PCM_16_RANGE

@@ -67,25 +67,27 @@ def test_cli_gain_report(tmp_path, capsys):
 
 
 def test_cli_gain_clipping_report(tmp_path, capsys):
-    """Clipping with --report: exit 1, no file, error row with the message, features before
-    measured, features after NOT_MEASURED."""
+    """Clipping with --report (flac16; wav-float has no range since 0.9.0): exit 1, no file,
+    error row with the message, features before measured, features after NOT_MEASURED."""
     write_tones(tmp_path / "in.wav", "FLOAT", peak=0.5)
     report = tmp_path / "r.csv"
 
     code = main(
         [
             str(tmp_path / "in.wav"),
-            str(tmp_path / "out.wav"),
+            str(tmp_path / "out.flac"),
             "--gain",
             "+12",
+            "--output-format",
+            "flac16",
             "--report",
             str(report),
         ]
     )
 
     assert code == 1
-    assert "would clip (wav-float)" in capsys.readouterr().err
-    assert not (tmp_path / "out.wav").exists()
+    assert "would clip (flac16)" in capsys.readouterr().err
+    assert not (tmp_path / "out.flac").exists()
     _, rows = read_report(report)
     row = rows[0]
     assert row["status"] == "error"

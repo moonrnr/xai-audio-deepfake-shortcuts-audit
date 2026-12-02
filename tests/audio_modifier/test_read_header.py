@@ -27,11 +27,11 @@ def test_read_header_not_audio(tmp_path):
 
 
 def test_read_header_m4a(tmp_path):
-    """soundfile cannot read AAC/M4A headers: the error says lossy input comes with --codec."""
+    """soundfile cannot read AAC/M4A headers: the error says .m4a input is not supported."""
     path = tmp_path / "a.m4a"
     path.write_bytes(b"\x00\x00\x00\x20ftypM4A ")
 
-    with pytest.raises(ValueError, match="--codec"):
+    with pytest.raises(ValueError, match=r"\.m4a input is not supported \(soundfile"):
         read_header(path)
 
 
