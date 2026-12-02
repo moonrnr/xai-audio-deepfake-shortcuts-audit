@@ -19,15 +19,11 @@ CHANNELS = 1
 PCM_16_RANGE = (-1.0, 32767 / 32768)
 PCM_24_RANGE = (-1.0, (2**23 - 1) / 2**23)
 
-# full scale: the range of the lossy outputs (mp3, aac) before encoding; the integer formats
-# have their own range above, and wav-float has none (it stores any finite value, for every
-# modification, since 0.9.0)
-FULL_SCALE_RANGE = (-1.0, 1.0)
-
 # output formats: file extension, ffmpeg muxer, ffmpeg codec, ffmpeg sample format, extra
 # ffmpeg options, the range of sample values the format stores without clipping (None: no
-# limit, float output) and whether it is lossy (then encode_audio needs a bitrate); "wav16"
-# can only be reached with --output-format original (a WAV 16-bit PCM input), "mp3" with
+# limit for wav-float, mp3 and aac, which do not cut values above 1.0 (notebook 11g); the
+# integer formats would cut them) and whether it is lossy (then encode_audio needs a bitrate);
+# "wav16" can only be reached with --output-format original (a WAV 16-bit PCM input), "mp3" with
 # --codec mp3 or with original on an MP3 input, "aac" only with --codec aac
 OUTPUT_FORMATS = {
     "flac16": {
@@ -72,7 +68,7 @@ OUTPUT_FORMATS = {
         "codec": "libmp3lame",
         "sample_format": "fltp",
         "options": [],
-        "range": FULL_SCALE_RANGE,
+        "range": None,
         "lossy": True,
     },
     "aac": {
@@ -81,7 +77,7 @@ OUTPUT_FORMATS = {
         "codec": "aac",
         "sample_format": "fltp",
         "options": [],
-        "range": FULL_SCALE_RANGE,
+        "range": None,
         "lossy": True,
     },
 }

@@ -59,6 +59,21 @@ def test_mp3_input_original_writes_mp3(tmp_path, mp3_file, capsys, args):
     assert int(row["num_samples_after"]) == decode_audio(output).size
 
 
+def test_mp3_input_above_one_written_again(tmp_path, capsys):
+    """An MP3 input whose decoded peak is above 1 (from a sine with peak 1.2) is written as MP3
+    again with original: no range error since 0.10.0 (notebook 11g), the usual warning."""
+    time = np.arange(SAMPLE_RATE) / SAMPLE_RATE
+    sine = (1.2 * np.sin(2 * np.pi * 1000 * time)).astype(np.float32)
+    input_path = encode_audio(sine, SAMPLE_RATE, tmp_path / "in.mp3", "mp3", 80)
+    assert np.abs(decode_audio(input_path)).max() > 1
+
+    output = tmp_path / "out.mp3"
+    assert main([str(input_path), str(output), "--identity"]) == 0
+
+    assert "encoded as MP3 again" in capsys.readouterr().err
+    assert np.abs(decode_audio(output)).max() > 1
+
+
 def test_mp3_input_original_end_padding_recorded(tmp_path, capsys):
     """No length check (the same rule as --codec): an MP3 input with 12 samples in its last
     frame is written again with 35 extra samples at the end; the run is ok and the report

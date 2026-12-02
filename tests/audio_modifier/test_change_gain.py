@@ -136,6 +136,7 @@ def test_positive_gain_that_clips(tmp_path, output_format, name):
     assert "after gain 1.99" in message
     # peak 0.5 -> 20 * log10(2) = 6.02 dB (a hair less for the 16 and 24-bit ranges)
     assert largest_gain_from(message) in (6.01, 6.02)
+    assert message.endswith(" dB; or use --output-format wav-float")
     assert not (tmp_path / name).exists()
 
 

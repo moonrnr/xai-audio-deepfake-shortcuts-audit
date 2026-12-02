@@ -56,8 +56,8 @@ def modify_file(
     overwrite) and must not be the input, the checks of the modification (MODIFICATION_CHECKS,
     e.g. that a gain does not clip) must pass, and the modified waveform must be finite and
     inside the range the output format stores without clipping: the integer range for flac16,
-    flac24 and wav16, full scale [-1, 1] before encoding for mp3 and aac, and no range for
-    wav-float (it stores any finite value).
+    flac24 and wav16, and no range for wav-float, mp3 and aac, which do not cut values above
+    1.0 (notebook 11g).
 
     :param input_path: Path of the input audio file.
     :param output_path: Path of the output file; missing parent folders are created.
@@ -110,7 +110,7 @@ def modify_file(
             f"{header['frames']}"
         )
 
-    # range of the output format; None for wav-float (only finite values are checked)
+    # range of the output format; None for wav-float, mp3 and aac (only finite values)
     value_range = OUTPUT_FORMATS[resolved_format]["range"]
     warnings = []
     if modification in MODIFICATION_CHECKS:

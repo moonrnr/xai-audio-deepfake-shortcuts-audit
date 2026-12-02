@@ -3,7 +3,7 @@ import pytest
 import soundfile as sf
 
 from audio_modifier.checks.check_waveform import check_waveform
-from audio_modifier.config import PCM_16_RANGE, PCM_24_RANGE
+from audio_modifier.config import OUTPUT_FORMATS, PCM_16_RANGE, PCM_24_RANGE
 from audio_modifier.modify_file import MODIFICATIONS, modify_file
 
 
@@ -28,6 +28,30 @@ def test_check_waveform_outside_range(value, value_range, output_format):
 
     with pytest.raises(ValueError, match=f"range of {output_format}.*largest absolute value"):
         check_waveform(waveform, value_range, output_format)
+
+
+def test_range_error_message():
+    """The range error of an integer format says that the format would cut the values and
+    suggests wav-float."""
+    waveform = np.array([0.0, 1.5], dtype=np.float32)
+
+    with pytest.raises(ValueError) as error:
+        check_waveform(waveform, PCM_16_RANGE, "flac16")
+
+    assert str(error.value).endswith(
+        "(largest absolute value 1.5): flac16 would cut them; use --output-format wav-float"
+    )
+
+
+@pytest.mark.parametrize("output_format", ["wav-float", "mp3", "aac"])
+def test_formats_without_range(output_format):
+    """wav-float, mp3 and aac have no range (notebook 11g): 1.5 passes, NaN is still refused."""
+    value_range = OUTPUT_FORMATS[output_format]["range"]
+    assert value_range is None
+
+    check_waveform(np.array([0.0, 1.5, -1.5], dtype=np.float32), value_range, output_format)
+    with pytest.raises(ValueError, match="not finite"):
+        check_waveform(np.array([0.0, np.nan], dtype=np.float32), value_range, output_format)
 
 
 @pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf])

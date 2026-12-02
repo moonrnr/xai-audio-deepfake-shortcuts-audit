@@ -63,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
         metavar="DB",
         type=parse_finite_float,
         help="change the loudness by DB decibels, e.g. --gain -6 or --gain=-6; never clips: "
-        "the result must fit the range of the output format (no limit for wav-float), "
+        "the result must fit the range of the output format (no limit for wav-float and mp3), "
         "otherwise an error names the largest gain without clipping",
     )
     choice.add_argument(
@@ -80,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
         type=parse_finite_float,
         help="low-pass filter without delay: from HZ up to half the sample rate the complete "
         "filter attenuates by at least the stopband attenuation of the design (see "
-        "--lowpass-design); 0 < HZ < 8000; never clips (no range limit for wav-float)",
+        "--lowpass-design); 0 < HZ < 8000; never clips (no limit for wav-float and mp3)",
     )
     choice.add_argument(
         "--resample-via",
@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
         type=parse_finite_float,
         help="resample 16 kHz -> HZ -> 16 kHz (librosa.resample, soxr_hq), which removes the "
         "frequencies above HZ / 2; no delay, same length; HZ a whole number, 0 < HZ < 16000; "
-        "never clips (no range limit for wav-float)",
+        "never clips (no limit for wav-float and mp3)",
     )
     choice.add_argument(
         "--codec",

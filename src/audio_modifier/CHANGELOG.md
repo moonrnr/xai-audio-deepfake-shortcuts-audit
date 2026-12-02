@@ -8,6 +8,79 @@ Any change that can change an output file (a modification, a filter, a default v
 setting or an output format) needs a new version in `src/audio_modifier/__init__.py` and an
 entry in this file, so every output can be traced back to the version that wrote it.
 
+## [0.10.0] - 2026-12-02
+
+### Changed
+
+- **No range limit for MP3 and AAC.** `mp3` and `aac` outputs (`--codec`, and MP3 written again
+  with `--output-format original`) now follow the same rule as `wav-float`: only the finite
+  check of `check_waveform` remains. Evidence: notebook 11g
+  (`results/audio_modifier/11g_output_format_above_full_scale_check_output/clipping_check.csv`),
+  which writes signals above 1.0 with the program's own `encode_audio` and `decode_audio`,
+  without the range check. For a 1 kHz sine with peak 1.2:
+  - `flac16`, `flac24`, `wav16`: every value above 1.0 is cut to exactly 1.0, silently (no
+    error, no ffmpeg message), so these formats keep their range check (error, no file);
+  - `wav-float`: all values kept exactly;
+  - MP3 32/80/160: values above 1.0 kept (peak 1.149–1.164, about 0.96 times the input
+    level);
+  - AAC 24/48/96: the tops are not cut (peak 1.21–1.24 near the start).
+  In notebook 11g, AAC also lowered the loud parts of signals with a peak at or above about
+  0.95 (sine 1.2: peak 0.959 after 0.5 s at 48 and 96 kbps, 0.997 at 24 kbps); this is accepted
+  as a side effect of the codec.
+- `--gain` with an `mp3` or `aac` output no longer has a clipping limit (`check_gain_clipping`
+  gets no range, as for `wav-float`).
+- Error messages of `flac16`, `flac24` and `wav16` give the same hint:
+  - range error (`check_waveform`): `samples outside the range of flac16 [-1.0,
+    0.999969482421875] (largest absolute value 1.0034...): flac16 would cut them; use
+    --output-format wav-float` (was: `... would be clipped: largest absolute value ...; lower
+    the level`);
+  - gain clipping error (`check_gain_clipping`): `...; largest gain without clipping: +0.44 dB;
+    or use --output-format wav-float`.
+- Report: no column or placeholder changes. Runs that failed for MP3/AAC with values above 1.0
+  now write a file (status ok, features after measured); the `error` column of range and gain
+  clipping errors has the new text.
+- Help texts of `--gain`, `--lowpass` and `--resample-via` ("no limit for wav-float and mp3")
+  and the comments about the ranges ("do not cut values above 1.0") updated.
+
+### Removed
+
+- `FULL_SCALE_RANGE` from `config.py` (it was only the range of `mp3` and `aac`; nothing uses
+  it any more, also not in `notebooks/` or `src/notebook_utils/`).
+
+### Proof that nothing else changed
+
+- `check_audio_modifier_outputs.py compare` against the 0.9.0 baseline (97 runs, unchanged
+  runs and inputs): 14 runs differ, and only in stderr and the report `error` column (the new
+  message texts); every output MD5, exit code, status and every other report column is the
+  same. They are the 12 range errors of flac16 / flac24 / wav16
+  (`real_lowpass3800`, `real_lowpass3800_report`, `real_lowpass3800_flac16_report`,
+  `real_lowpass3800_flac24_report`, `real_resample8000`, `real_resample8000_report` and the six
+  same `square_*` runs) and the 2 gain clipping errors (`error_gain_clipping_report`,
+  `error_square_gain6_flac16_report`). No run of the old baseline failed for MP3/AAC above 1.0
+  (all its inputs have a peak at or below 1.0), so no output changed.
+- New inputs `loud.wav` (1 kHz sine, peak 1.2, WAV float, written by ffmpeg with bitexact: a
+  WAV float file written by soundfile differs between runs) and `loud.mp3` (MP3 80 kbps of it)
+  and 5 new runs: `loud_codec_mp3_32_report` and `loud_codec_aac_96_report` (ok; loudness
+  -1.43 -> -1.88 dBFS after MP3 and -3.26 dBFS after AAC), `loud_identity_report` (wav-float,
+  ok, unchanged), `error_loud_identity_flac16_report` (the new range message),
+  `loud_song_identity_report` (MP3 input above 1.0 written as MP3 again, ok, with the usual
+  warning). New baseline: 102 runs; `compare` against it: no differences.
+
+### Tests
+
+- Changed: `test_cli_codec.py::test_input_above_full_scale_is_an_error` ->
+  `test_input_above_one_is_written` (mp3 and aac: a WAV float input with 1.5 is written, status
+  ok); `test_cli_lowpass.py::test_lowpass_overshoot_clips` (new range message);
+  `test_cli_gain.py::test_cli_gain_clipping_report` and
+  `test_change_gain.py::test_positive_gain_that_clips` (the gain message ends with the
+  wav-float hint).
+- New: `test_check_waveform.py::test_range_error_message`,
+  `test_check_waveform.py::test_formats_without_range` (wav-float, mp3, aac: range None, 1.5
+  passes, NaN refused), `test_cli_codec.py::test_codec_keeps_values_above_one` (MP3 80 of a
+  sine with peak 1.2 decodes with a peak between 1.1 and 1.2),
+  `test_mp3_original.py::test_mp3_input_above_one_written_again` (MP3 input with decoded peak
+  above 1 written as MP3 again with `original`).
+
 ## [0.9.0] - 2026-12-02
 
 ### Changed

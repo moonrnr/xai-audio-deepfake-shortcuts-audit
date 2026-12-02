@@ -161,9 +161,9 @@ def test_codec_overshoot_is_not_an_error(tmp_path):
 
 
 @pytest.mark.parametrize(("codec", "name"), [("mp3", "out.mp3"), ("aac", "out.m4a")])
-def test_input_above_full_scale_is_an_error(tmp_path, codec, name):
-    """A WAV float input above 1 cannot be written as MP3 or AAC (full scale before encoding,
-    unchanged in 0.9.0): error, no file."""
+def test_input_above_one_is_written(tmp_path, codec, name):
+    """A WAV float input with a sample of 1.5 is written as MP3 or AAC (no range since 0.10.0,
+    notebook 11g): status ok, a file, the features after measured."""
     samples = np.zeros(SAMPLE_RATE, dtype=np.float32)
     samples[4000:8000] = 0.5
     samples[5000] = 1.5
@@ -176,10 +176,23 @@ def test_input_above_full_scale_is_an_error(tmp_path, codec, name):
         {"codec": codec, "bitrate_kbps": 32},
     )
 
-    assert row["status"] == "error"
-    assert f"outside the range of {codec}" in row["error"]
-    assert row["bandwidth_hz_after"] == NOT_MEASURED
-    assert not (tmp_path / name).exists()
+    assert (row["status"], row["error"]) == ("ok", "NONE")
+    assert row["bandwidth_hz_after"] != NOT_MEASURED
+    assert (tmp_path / name).exists()
+
+
+def test_codec_keeps_values_above_one(tmp_path):
+    """MP3 keeps values above 1.0 (notebook 11g): a 1 kHz sine with peak 1.2 decodes with a peak
+    above 1 (about 0.96 times the input level) in many samples."""
+    time = np.arange(SAMPLE_RATE) / SAMPLE_RATE
+    sine = (1.2 * np.sin(2 * np.pi * 1000 * time)).astype(np.float32)
+    input_path = write_input(tmp_path / "in.wav", sine, "FLOAT")
+    args = [str(input_path), str(tmp_path / "out.mp3"), "--codec", "mp3", "--bitrate", "80"]
+    assert main(args) == 0
+
+    decoded = decode_audio(tmp_path / "out.mp3")
+    assert 1.1 < np.abs(decoded).max() < 1.2
+    assert np.sum(np.abs(decoded) > 1) > 1000
 
 
 def test_same_input_twice_byte_identical(tmp_path, noise_file, capsys):

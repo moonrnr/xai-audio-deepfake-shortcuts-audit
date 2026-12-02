@@ -13,8 +13,8 @@ def check_gain_clipping(
     gain_db: float,
 ) -> list[str]:
     """Check before --gain is applied that the result stays inside the range of the output
-    format; the program never clips. wav-float has no range (value_range None): any gain is
-    accepted here, and check_waveform still refuses values that are not finite.
+    format; the program never clips. wav-float, mp3 and aac have no range (value_range None):
+    any gain is accepted here, and check_waveform still refuses values that are not finite.
 
     The error names the input peak, the peak after the gain and the largest gain that does
     not clip, rounded down to 0.01 dB (so that this gain really works).
@@ -53,5 +53,5 @@ def check_gain_clipping(
         f"gain {gain_db:+} dB would clip ({output_format}): "
         f"input peak {float(np.max(np.abs(waveform))):.4g}, "
         f"after gain {float(np.max(np.abs(after))):.4g}; "
-        f"largest gain without clipping: {largest_db:+.2f} dB"
+        f"largest gain without clipping: {largest_db:+.2f} dB; or use --output-format wav-float"
     )

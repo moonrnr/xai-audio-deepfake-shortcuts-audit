@@ -86,7 +86,7 @@ def test_lowpass_overshoot_clips(tmp_path, name, output_format):
 
     assert row["status"] == "error"
     assert f"outside the range of {output_format}" in row["error"]
-    assert "lower the level" in row["error"]
+    assert f"{output_format} would cut them; use --output-format wav-float" in row["error"]
     assert row["lowpass_hz"] == "3800.0"
     assert row["bandwidth_hz_before"] != NOT_MEASURED
     assert row["bandwidth_hz_after"] == NOT_MEASURED

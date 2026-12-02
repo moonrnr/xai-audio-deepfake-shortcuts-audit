@@ -91,7 +91,9 @@ def test_cli_gain_clipping_report(tmp_path, capsys):
     _, rows = read_report(report)
     row = rows[0]
     assert row["status"] == "error"
-    assert "largest gain without clipping: +6.02 dB" in row["error"]
+    assert row["error"].endswith(
+        "largest gain without clipping: +6.02 dB; or use --output-format wav-float"
+    )
     assert row["gain_db"] == "12.0"
     for name in FEATURE_NAMES:
         assert row[f"{name}_before"] != NOT_MEASURED, name
