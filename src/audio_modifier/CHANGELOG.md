@@ -8,6 +8,16 @@ Any change that can change an output file (a modification, a filter, a default v
 setting or an output format) needs a new version in `src/audio_modifier/__init__.py` and an
 entry in this file, so every output can be traced back to the version that wrote it.
 
+## [1.0.0] - 2026-12-09
+
+### Changed
+
+- **First stable version**, used in the main study (`docs/experiment_plan.md`). No change of
+  the program since 0.10.0 besides the version number: the same modifications, defaults, codec
+  settings, output formats, messages and report columns.
+- Only the `program_version` column of the report (and the output of `--version`) changes:
+  `0.10.0` -> `1.0.0`.
+
 ## [0.10.0] - 2026-12-02
 
 ### Changed
