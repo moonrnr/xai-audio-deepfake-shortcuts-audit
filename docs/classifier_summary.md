@@ -117,3 +117,23 @@ of each notebook (A – all recordings of ASVspoof 2019 LA train, B – equal cl
 ## Next step
 Modify the same recordings (silence, loudness, bandwidth, codecs) and compare
 the scores of the detectors before/after.
+
+## Possible issue: bandwidth and silence are not measured independently
+Found while building `audio_modifier` (step 4, `--trim`); not yet checked on the project data.
+
+- `measure_bandwidth` averages the spectrum over the whole recording, silence included
+  (`features/measure_bandwidth.py`). So noise in the silence can raise the measured bandwidth,
+  even if the speech itself does not reach these frequencies.
+- In a synthetic test (tones at 440 / 1000 / 3000 Hz with noise in the silence), trimming the
+  silence lowered the measured bandwidth from 7960 Hz to 3080 Hz when the noise was at
+  −45 dBFS. With quieter noise (−50, −60, −80 dBFS), or true zeros in the silence and a smooth
+  start of the sound, the bandwidth did not change. With true zeros and an abrupt start it moved
+  by up to 120 Hz (4440 Hz → 4320 or 4560 Hz), because the analysis frames shift with the new
+  first sample (`test_bandwidth_table` in `tests/audio_modifier/test_trim_silence.py`).
+- This may affect the findings above, because the two strongest features could partly measure
+  the same thing: bona fide recordings of 2019 LA train have a longer leading silence (median
+  0.955 s vs 0.440 s) and a higher bandwidth (8000 Hz vs 7760 Hz). If this silence contains
+  noise, part of the "bandwidth" difference may come from the silence and not from the speech.
+- To check later: measure the bandwidth only on the speech part (between the speech bounds of
+  `find_speech_bounds`) and compare it with the current value, per class and per dataset; and
+  look at how strongly leading silence and bandwidth are correlated in the training data.
