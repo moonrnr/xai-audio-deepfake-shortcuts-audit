@@ -1,7 +1,7 @@
 # Experiment plan – modified recordings for the main study
 
 The main study changes one feature of a recording at a time (loudness, silence, bandwidth,
-codec) with `audio-modifier` (version 0.10.0) and checks whether the decision of the detectors
+codec) with `audio-modifier` (version 1.0.0) and checks whether the decision of the detectors
 changes. The values below are the values of the main study.
 
 ## 1. Data
@@ -20,6 +20,11 @@ changes. The values below are the values of the main study.
 - Bona fide and spoof are drawn separately (`RANDOM_STATE = 4`), so both classes have the same
   number of recordings in every dataset.
 - SONICS has only fake songs as audio (docs/05_sonics.md), so only fake songs are used.
+- Some recordings are excluded from the pool before the draw (resample rule, section 3):
+  in 2021 LA the recordings whose codec group and bandwidth disagree (729 bona fide + 7,505
+  spoof, about 5 % of each class), in the other datasets every recording below 6000 Hz
+  (2019 LA 0.8 % / 1.4 %, 2021 DF 0.3 % / 3.0 %, In-the-Wild 10.9 % / 15.7 % of bona fide /
+  spoof, SONICS 0.6 %; notebook 12a).
 - The same recordings are used in every run, so each modified recording is compared with the
   same recording without a change (the identity run).
 - The list of drawn recordings is saved as a CSV file once, and every run (also runs added
@@ -103,9 +108,17 @@ recording loses half of its bandwidth:
 
 - The bandwidth before is `bandwidth_hz` from the feature tables of notebook 09 (the same
   measurement as in the report of `audio-modifier`).
-- 6000 Hz lies between the two groups (3840 and 8000 Hz), so no recording is a border case.
-- The rule is the same for every dataset; the runner chooses the value, and the report keeps it
-  in the column `resample_via_hz`, so the two groups can be analysed separately.
+- Only 2021 LA has both groups. In 2019 LA, 2021 DF, In-the-Wild and SONICS every recording
+  below 6000 Hz is excluded before the draw (section 1), so all their recordings get
+  `--resample-via 8000`. With the earlier draw only 1–36 recordings per dataset got 4000: such
+  small groups give no information and mix two different modifications inside one dataset.
+- In 2021 LA a recording is excluded before the draw when its codec group and its bandwidth
+  disagree (telephone codec with at least 6000 Hz, or wideband codec with less), so the value
+  of every drawn 2021 LA recording matches its codec (of the 300 drawn: 167 with 4000, 133 with
+  8000; notebook 12a).
+- 6000 Hz lies between the two groups (about 3840 and about 8000 Hz).
+- The runner takes the value from the list of recordings, and the report keeps it in the
+  column `resample_via_hz`, so the two groups of 2021 LA can be analysed separately.
 - In 2021 LA the conditions are the same for bona fide and spoof, so the rule favours no class.
 
 **Codec runs (6–11):** `audio-modifier` writes `.mp3` / `.m4a`. The runner then decodes each
