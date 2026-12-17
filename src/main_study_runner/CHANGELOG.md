@@ -9,6 +9,23 @@ decoding of codec files, a folder or file name) or a column or value of the repo
 logs needs a new version in `src/main_study_runner/__init__.py` and an entry in this file, so
 every output can be traced back to the version that wrote it.
 
+## [1.0.0] - 2026-12-17
+
+### Changed
+
+- **First stable version**, used for the full run of the main study
+  (`docs/experiment_plan.md`, section 3). No change of the program since 0.1.0 besides the
+  version number: the same runs, parameters, folders, file names, decoding of codec files,
+  resume, start checks, messages and runner log columns.
+- Only the `runner_version` column of the runner log (and the output of `--version`) changes:
+  `0.1.0` -> `1.0.0`. The reports of `audio-modifier` do not change.
+- Evidence: the trial run on real recordings (`--limit 3`, notebook 12b) worked without any
+  change: 288 runs and 153 decodes, all `ok`, 0 errors, 0 crashes, 43.5 s of steps in total;
+  the estimate of the full run from it (`trial_estimate.csv`) is about 42 min one dataset after
+  another and 19.1 GB. The synthetic check `check_main_study_runner_outputs.py compare` against
+  the baseline of 0.1.0 shows no differences (same counts, output MD5s and report/log rows; the
+  only difference without ignoring `runner_version` is that column).
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
