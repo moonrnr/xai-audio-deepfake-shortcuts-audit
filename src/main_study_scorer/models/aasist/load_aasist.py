@@ -2,10 +2,8 @@ import importlib.util
 import json
 from pathlib import Path
 
-from main_study_scorer.config import MODELS
 
-
-def load_aasist(repo: str | Path, device: str):
+def load_aasist(repo: str | Path, weights: str | Path, device: str):
     """Build AASIST from its repository and load the pretrained weights.
 
     The model code (models/AASIST.py) and its config (config/AASIST.conf, "model_config") come
@@ -14,6 +12,7 @@ def load_aasist(repo: str | Path, device: str):
     BatchNorm with its stored statistics).
 
     :param repo: Folder with the cloned AASIST repository.
+    :param weights: Weights file (weights_path; default <repo>/models/weights/AASIST.pth).
     :param device: "cuda" or "cpu".
     :returns: The model (torch.nn.Module) on device in evaluation mode.
     """
@@ -28,6 +27,6 @@ def load_aasist(repo: str | Path, device: str):
         config = json.load(file)["model_config"]
     model = module.Model(config).to(device)
     # weights_only=True: the file is read as tensors only, no other Python objects
-    weights = torch.load(repo / MODELS["aasist"]["weights"], map_location=device, weights_only=True)
-    model.load_state_dict(weights, strict=True)
+    state = torch.load(weights, map_location=device, weights_only=True)
+    model.load_state_dict(state, strict=True)
     return model.eval()

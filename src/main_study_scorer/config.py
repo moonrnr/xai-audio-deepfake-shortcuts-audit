@@ -15,18 +15,38 @@ MODES = ["original", "full"]
 # speech datasets (scored by the speech models); SONICS is scored only by the SONICS models
 SPEECH_DATASETS = [dataset for dataset in DATASETS if dataset != "05_sonics"]
 
-# models: datasets, modes, input length of mode "original", default folder of the authors'
-# repository on the pod, weights (relative to the repository) and the expected SHA-256 of the
-# weights and git commit of the repository (plan, section 2); the scorer stops on another one
+# models: folder of its score and log files (inside --scores-dir), datasets, modes, input
+# length of mode "original", default folder of the authors' repository on the pod, folder of
+# the model code inside the repository, default weights (relative = inside the repository,
+# absolute = as it is; --weights replaces it) and the expected SHA-256 of the weights and git
+# commit of the repository (plan, section 2); the scorer stops on another one, also with
+# --weights
 MODELS = {
     "aasist": {
+        "folder": "01_aasist",
         "datasets": SPEECH_DATASETS,
         "modes": MODES,
         "input_samples": 64600,  # AASIST input length (~4 s at 16 kHz), data_utils.py l. 89
         "default_repo": Path("/workspace/repos/aasist"),
+        "code_dir": Path("."),
         "weights": Path("models") / "weights" / "AASIST.pth",
         "weights_sha256": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
         "repo_commit": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+    },
+    # ASVspoof 2021 DF baseline (B04); DF/Baseline-RawNet2/model.py, data_utils.py and
+    # model_config_RawNet.yaml are symlinks to the same files in LA/Baseline-RawNet2/
+    "rawnet2": {
+        "folder": "02_rawnet2",
+        "datasets": SPEECH_DATASETS,
+        "modes": MODES,
+        "input_samples": 64600,  # self.cut, LA/Baseline-RawNet2/data_utils.py l. 90
+        "default_repo": Path("/workspace/repos/asvspoof2021"),
+        "code_dir": Path("DF") / "Baseline-RawNet2",
+        # outside the repository: unzipped from pre_trained_DF_RawNet2.zip (SHA-256 of the zip
+        # db0f3e4ba6fdba23752e6e57e1507cd5b3de344d6a36c9699d4439be142dfbf5, not checked here)
+        "weights": Path("/workspace/weights/rawnet2/unpacked/pre_trained_DF_RawNet2.pth"),
+        "weights_sha256": "52d8ad5f524a0f600c7c876d7a157a8f06c44a03504d0b2795c852f5e42c9127",
+        "repo_commit": "9b33f5eca887bd3bf629e3fb79428cd9bb7ac972",
     },
 }
 

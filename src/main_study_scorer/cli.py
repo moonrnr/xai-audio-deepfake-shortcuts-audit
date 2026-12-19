@@ -28,6 +28,7 @@ from main_study_scorer.processing.check_determinism import check_determinism
 from main_study_scorer.processing.score_dataset import score_dataset
 from main_study_scorer.provenance.git_commit import git_commit
 from main_study_scorer.provenance.sha256_file import sha256_file
+from main_study_scorer.provenance.weights_path import weights_path
 from xai_audio_deepfake_shortcuts_audit.utils.find_repo_root import find_repo_root
 
 PROGRAM = "main-study-scorer"
@@ -84,6 +85,14 @@ def main(argv: list[str] | None = None) -> int:
         + ")",
     )
     parser.add_argument(
+        "--weights",
+        metavar="PATH",
+        help="weights file of the model (default: "
+        + ", ".join(f"{name}: {weights_path(name, '<model-repo>')}" for name in MODELS)
+        + "); its SHA-256 must still be the value of the plan for this model, so this option "
+        "changes only where the file is, never which weights are used",
+    )
+    parser.add_argument(
         "--recordings",
         metavar="PATH.csv",
         default=DEFAULT_RECORDINGS_PATH,
@@ -98,7 +107,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--scores-dir",
         metavar="DIR",
-        help=f"folder of the score and log files (default: {DEFAULT_SCORES_DIR})",
+        help="folder of the score and log files; each model writes into its own subfolder "
+        f"(e.g. 01_aasist/) (default: {DEFAULT_SCORES_DIR})",
     )
     parser.add_argument(
         "--device", choices=["cuda", "cpu"], default="cuda", help="default: cuda (cpu: tests)"
@@ -134,6 +144,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--limit needs --scores-dir other than the default (a trial folder)")
     scores_dir = Path(args.scores_dir) if args.scores_dir is not None else DEFAULT_SCORES_DIR
     repo = Path(args.model_repo) if args.model_repo is not None else model_config["default_repo"]
+    weights = weights_path(args.model, repo, args.weights)
 
     # checks without torch, so a wrong setting stops the program before the model is loaded
     try:
@@ -163,11 +174,12 @@ def main(argv: list[str] | None = None) -> int:
                 f"{len(missing)} audio files not found in {args.audio_dir}, e.g. "
                 f"{local_audio_path(missing[0], args.audio_dir)}"
             )
-        weights_sha256 = sha256_file(repo / model_config["weights"])
+        # always the value of the plan, also for a file given with --weights
+        weights_sha256 = sha256_file(weights)
         if weights_sha256 != model_config["weights_sha256"]:
             raise ValueError(
-                f"SHA-256 of {repo / model_config['weights']} is {weights_sha256}, the plan "
-                f"expects {model_config['weights_sha256']}"
+                f"SHA-256 of {weights} is {weights_sha256}, the plan expects "
+                f"{model_config['weights_sha256']} for {args.model}"
             )
         commit = git_commit(repo)
         if commit == UNKNOWN_COMMIT:
@@ -190,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
         set_determinism()
         info = device_info(args.device)
         start = time.perf_counter()
-        model, predict = load_model(args.model, repo, args.device)
+        model, predict = load_model(args.model, repo, weights, args.device)
         print(
             f"{PROGRAM} {__version__}: {args.model} loaded in {time.perf_counter() - start:.1f} s "
             f"on {info['device']} (torch {info['torch_version']}, CUDA {info['cuda_version']}, "

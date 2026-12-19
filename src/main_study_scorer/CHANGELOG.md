@@ -9,6 +9,66 @@ determinism setting) or a column or value of the score files needs a new version
 `src/main_study_scorer/__init__.py` and an entry in this file, so every score can be traced back
 to the version that wrote it.
 
+## [0.3.0] - 2026-12-20
+
+### Changed
+
+- **One subfolder per model** for the score and log files: `<scores-dir>/<folder>/` with
+  the file names unchanged (`<model>_<dataset>.csv`, `<model>_<dataset>_scorer_log.csv`); the
+  folder is `config.MODELS[model]["folder"]`: `01_aasist`, `02_rawnet2`. Resume, the header
+  check at the start and `--limit` use these paths (`score_csv_path`, `log_csv_path`); the
+  folder is created with the first row. The columns of both files are unchanged.
+- **Weights path per model** (`provenance/weights_path.py`): `config.MODELS[model]["weights"]`,
+  inside `--model-repo` if relative (AASIST: `<model-repo>/models/weights/AASIST.pth`, as
+  before) or as it is if absolute (RawNet2), or the new `--weights PATH`. The SHA-256 is always
+  compared with the value of `config.MODELS` for the chosen model, also with `--weights`, so the
+  option changes only where the file is, never which weights are used (said in `--help`).
+- `load_model` and `load_aasist` take the weights path. AASIST is loaded and scored exactly as
+  in 0.2.0 (same code, config, weights file, modes, input preparation and determinism settings).
+- `--help`: `--model` has `aasist` and `rawnet2`; `--model-repo` lists the default of each
+  model; `--scores-dir` names the subfolders.
+
+### Added
+
+- **RawNet2**, the ASVspoof 2021 DF baseline (B04) of `asvspoof-challenge/2021` at commit
+  `9b33f5eca887bd3bf629e3fb79428cd9bb7ac972`, on the four speech datasets, modes `original` and
+  `full`:
+  - code: `<model-repo>/DF/Baseline-RawNet2/model.py` and `model_config_RawNet.yaml` (key
+    `model`); these files are symlinks to `LA/Baseline-RawNet2/`. Default `--model-repo`
+    `/workspace/repos/asvspoof2021`;
+  - built as in `DF/Baseline-RawNet2/main.py` l. 147-150, 184: `RawNet(config, device)`; the
+    yaml is read with `yaml.safe_load` (the authors' `yaml.load` without a `Loader` fails in
+    PyYAML 6; same result for this file); PyYAML is needed on the pod;
+  - weights: `/workspace/weights/rawnet2/unpacked/pre_trained_DF_RawNet2.pth`, SHA-256
+    `52d8ad5f524a0f600c7c876d7a157a8f06c44a03504d0b2795c852f5e42c9127` (unzipped from
+    `pre_trained_DF_RawNet2.zip`, SHA-256
+    `db0f3e4ba6fdba23752e6e57e1507cd5b3de344d6a36c9699d4439be142dfbf5`, for the docs only; the
+    scorer checks the `.pth`); loaded with `weights_only=True` and `strict=True`, without
+    removing a `module.` prefix, as `main.py` l. 192;
+  - mode `original`: the authors' `pad()` (`LA/Baseline-RawNet2/data_utils.py` l. 42-49, cut
+    64,600, l. 90) is the same code as the `pad()` of AASIST, so `fit_length` is reused with
+    `input_samples` 64,600 (test with a copy of the authors' function). Mode `full`: the whole
+    recording; the model accepts any length (`AdaptiveAvgPool1d` and the last step of the GRU,
+    `model.py` l. 169, 254-255) from 3,211 samples: the first layer has 1,025 taps
+    (`first_conv` 1024 made odd, l. 40-41, 156) and no padding (l. 26, 82), followed by 7
+    max-poolings of 3 (l. 209 and one in each of the 6 residual blocks, l. 121, 140), so
+    N - 1,024 >= 3^7 = 2,187; a shorter file is an error row (derived from the code, not run);
+  - audio: read with soundfile as for AASIST. The authors read with `librosa.load(sr=16000)`
+    (`LA/Baseline-RawNet2/data_utils.py` l. 92); our files are already 16 kHz mono WAV float,
+    so librosa would not resample them; this was not checked by running both readers;
+  - **scores:** `score_bonafide` / `score_spoof` = the output of `LogSoftmax` for class 1 (bona
+    fide) / class 0 (spoof) (`model.py` l. 199, 258), i.e. **log-probabilities (<= 0), not
+    logits** as for AASIST; the authors' score is class 1 (`main.py` l. 46-48); higher
+    `score_bonafide` = more likely real;
+  - same determinism settings and start checks (SHA-256, commit, determinism check) as AASIST.
+- New files: `provenance/weights_path.py`, `models/rawnet2/__init__.py`,
+  `models/rawnet2/load_rawnet2.py`, `models/rawnet2/predict_rawnet2.py`.
+- Checked on this computer without torch: tests (`tests/main_study_scorer/`, 66 tests); the
+  start checks for AASIST with the existing `01_aasist` files pass and stop at the import of
+  torch; RawNet2 stops on the missing default weights file and on wrong weights given with
+  `--weights` (SHA-256 of `AASIST.pth`); the local clone `external/asvspoof2021` is at the
+  plan's commit. RawNet2 has not been run yet (to do on the pod).
+
 ## [0.2.0] - 2026-12-20
 
 ### Changed
