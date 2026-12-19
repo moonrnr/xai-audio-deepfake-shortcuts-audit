@@ -12,19 +12,22 @@ from main_study_scorer.audio.read_audio import read_audio
 from main_study_scorer.config import (
     DEFAULT_RECORDINGS_PATH,
     DEFAULT_SCORES_DIR,
+    LOG_COLUMNS,
     MODELS,
     MODES,
+    SCORE_COLUMNS,
     UNKNOWN_COMMIT,
 )
 from main_study_scorer.inputs.build_input_list import build_input_list
 from main_study_scorer.inputs.local_audio_path import local_audio_path
+from main_study_scorer.log.log_csv_path import log_csv_path
+from main_study_scorer.output.check_csv_header import check_csv_header
 from main_study_scorer.output.format_summary import format_summary
 from main_study_scorer.output.score_csv_path import score_csv_path
 from main_study_scorer.processing.check_determinism import check_determinism
 from main_study_scorer.processing.score_dataset import score_dataset
 from main_study_scorer.provenance.git_commit import git_commit
 from main_study_scorer.provenance.sha256_file import sha256_file
-from main_study_scorer.resume.read_done_keys import read_done_keys
 from xai_audio_deepfake_shortcuts_audit.utils.find_repo_root import find_repo_root
 
 PROGRAM = "main-study-scorer"
@@ -43,9 +46,11 @@ def main(argv: list[str] | None = None) -> int:
         prog="python -m main_study_scorer",
         description="Score the modified files of the main study (docs/experiment_plan.md, "
         "section 7, step 2) with one detector: one score file per model and dataset, one row "
-        "per file and mode. Run it from the repo root. No EER or other analysis.",
-        epilog="A (model, mode, path) that already has an 'ok' row is skipped, so the same "
-        "command continues an interrupted run; error rows are scored again.",
+        "per file and mode, and next to it a log file with one row per dataset and run of the "
+        "scorer. Run it from the repo root. No EER or other analysis.",
+        epilog="A (mode, run, file_id) that already has an 'ok' row in the score file is "
+        "skipped, so the same command continues an interrupted run; error rows are scored "
+        "again. A score or log file with another header (an older format) stops the program.",
     )
     parser.add_argument("--version", action="version", version=f"{PROGRAM} {__version__}")
     parser.add_argument("--model", required=True, choices=list(MODELS), help="model to run")
@@ -93,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--scores-dir",
         metavar="DIR",
-        help=f"folder of the score files (default: {DEFAULT_SCORES_DIR})",
+        help=f"folder of the score and log files (default: {DEFAULT_SCORES_DIR})",
     )
     parser.add_argument(
         "--device", choices=["cuda", "cpu"], default="cuda", help="default: cuda (cpu: tests)"
@@ -144,7 +149,9 @@ def main(argv: list[str] | None = None) -> int:
             )
             keep = set(selected.loc[selected["dataset"] == dataset, "file_id"])
             inputs[dataset] = rows[rows["file_id"].isin(keep)].reset_index(drop=True)
-            read_done_keys(score_csv_path(scores_dir, args.model, dataset))  # header check
+            # no mixing of formats: an existing score or log file must have today's header
+            check_csv_header(score_csv_path(scores_dir, args.model, dataset), SCORE_COLUMNS)
+            check_csv_header(log_csv_path(scores_dir, args.model, dataset), LOG_COLUMNS)
         missing = [
             path
             for rows in inputs.values()
@@ -205,11 +212,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{PROGRAM}: error: {error}", file=sys.stderr)
         return 1
 
-    fixed = {
+    run_info = {
         "scorer_version": __version__,
         **info,
         "weights_sha256": weights_sha256,
         "model_repo_commit": commit,
+        "determinism_check": "ok",  # a failed check stopped the program above
     }
     print(
         f"Scoring {sum(len(rows) for rows in inputs.values())} files of {len(datasets)} "
@@ -222,12 +230,14 @@ def main(argv: list[str] | None = None) -> int:
         counts[dataset] = score_dataset(
             inputs[dataset],
             args.model,
+            dataset,
             modes,
             model,
             predict,
             args.audio_dir,
             score_csv_path(scores_dir, args.model, dataset),
-            fixed,
+            log_csv_path(scores_dir, args.model, dataset),
+            run_info,
             args.device,
         )
     print(format_summary(counts, time.perf_counter() - start))

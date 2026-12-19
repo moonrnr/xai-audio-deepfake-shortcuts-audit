@@ -1,6 +1,7 @@
 def device_info(device: str) -> dict[str, str]:
-    """Versions and device written into every row, because the same input can give scores that
-    differ in the last digits on another GPU or with another torch / CUDA / cuDNN version.
+    """Versions and device written into the log row of every dataset, because the same input
+    can give scores that differ in the last digits on another GPU or with another torch / CUDA /
+    cuDNN version.
 
     :param device: "cuda" or "cpu".
     :returns: {"torch_version", "cuda_version", "cudnn_version", "device"}; the device is the

@@ -2,6 +2,7 @@ import csv
 from pathlib import Path
 
 from main_study_scorer.config import SCORE_COLUMNS
+from main_study_scorer.output.check_csv_header import check_csv_header
 
 
 def append_score_row(csv_path: str | Path, row: dict[str, str]) -> None:
@@ -15,12 +16,8 @@ def append_score_row(csv_path: str | Path, row: dict[str, str]) -> None:
     :raises ValueError: If the file exists with another header.
     """
     csv_path = Path(csv_path)
+    check_csv_header(csv_path, SCORE_COLUMNS)
     is_new = not csv_path.is_file() or csv_path.stat().st_size == 0
-    if not is_new:
-        with open(csv_path, encoding="utf-8", newline="") as file:
-            header = next(csv.reader(file), [])
-        if header != SCORE_COLUMNS:
-            raise ValueError(f"{csv_path}: the header differs from SCORE_COLUMNS")
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     with open(csv_path, "a", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=SCORE_COLUMNS)

@@ -7,20 +7,21 @@ import pandas as pd
 import pytest
 import soundfile as sf
 
-from main_study_scorer.config import SCORE_COLUMNS
+from main_study_scorer.config import LOG_COLUMNS, SCORE_COLUMNS
 from main_study_scorer.processing.check_determinism import check_determinism
 from main_study_scorer.processing.score_dataset import score_dataset
 from main_study_scorer.resume.read_done_keys import read_done_keys
 
 PREFIX = "outputs/main_study/modified_files/01_asvspoof_2019/identity"
-FIXED = {
-    "scorer_version": "0.1.0",
+RUN_INFO = {
+    "scorer_version": "0.2.0",
     "torch_version": "t",
     "cuda_version": "c",
     "cudnn_version": "d",
     "device": "cpu",
     "weights_sha256": "w",
     "model_repo_commit": "g",
+    "determinism_check": "ok",
 }
 
 
@@ -46,19 +47,24 @@ def test_read_done_keys_only_ok_rows(tmp_path):
     write_csv(
         path,
         [
-            {"model": "aasist", "mode": "original", "path": "a.wav", "status": "ok"},
-            {"model": "aasist", "mode": "full", "path": "a.wav", "status": "error"},
-            {"model": "aasist", "mode": "full", "path": "b.wav", "status": "ok"},
+            {"mode": "original", "run": "identity", "file_id": "A", "status": "ok"},
+            {"mode": "full", "run": "identity", "file_id": "A", "status": "error"},
+            {"mode": "full", "run": "identity", "file_id": "B", "status": "ok"},
+            {"mode": "full", "run": "gain_-6", "file_id": "A", "status": "ok"},
         ],
     )
 
-    assert read_done_keys(path) == {("aasist", "original", "a.wav"), ("aasist", "full", "b.wav")}
+    assert read_done_keys(path) == {
+        ("original", "identity", "A"),
+        ("full", "identity", "B"),
+        ("full", "gain_-6", "A"),
+    }
 
 
 def test_read_done_keys_missing_file_and_columns(tmp_path):
     assert read_done_keys(tmp_path / "missing.csv") == set()
     path = tmp_path / "scores.csv"
-    write_csv(path, [{"model": "aasist", "path": "a.wav"}])
+    write_csv(path, [{"model": "aasist", "mode": "full", "path": "a.wav", "status": "ok"}])
     with pytest.raises(ValueError, match="missing columns"):
         read_done_keys(path)
 
@@ -83,9 +89,23 @@ def setup(tmp_path):
     return inputs, audio_dir, tmp_path / "scores" / "aasist_01_asvspoof_2019.csv"
 
 
-def run(inputs, audio_dir, csv_path, modes=("original", "full")):
+def log_path_of(csv_path):
+    return csv_path.with_name("aasist_01_asvspoof_2019_scorer_log.csv")
+
+
+def run(inputs, audio_dir, csv_path, modes=("original", "full"), predict=fake_predict):
     return score_dataset(
-        inputs, "aasist", list(modes), None, fake_predict, audio_dir, csv_path, FIXED, "cpu"
+        inputs,
+        "aasist",
+        "01_asvspoof_2019",
+        list(modes),
+        None,
+        predict,
+        audio_dir,
+        csv_path,
+        log_path_of(csv_path),
+        RUN_INFO,
+        "cpu",
     )
 
 
@@ -107,16 +127,37 @@ def test_score_dataset_rows_and_errors(setup):
         ("C", "full", "error"),
     ]
     a_original, a_full, b_original = rows[0], rows[1], rows[2]
-    assert a_original["input_samples"] == "64600"  # cut to the first 64,600 samples
-    assert a_full["input_samples"] == "48000"  # whole recording
-    assert b_original["input_samples"] == "64600"  # repeated
+    # the fake model returns the input length: the length handling of the modes is unchanged
+    assert a_original["score_bonafide"] == "64600.0"  # cut to the first 64,600 samples
+    assert a_full["score_bonafide"] == "48000.0"  # whole recording
+    assert b_original["score_bonafide"] == "64600.0"  # repeated
     assert a_original["num_samples"] == "48000"
-    assert a_original["duration_s"] == "3.0"
-    assert a_original["score_bonafide"] == "64600.0"
     assert a_original["score_spoof"] == "0.5"
-    assert a_original["weights_sha256"] == "w"
+    assert (a_original["run"], a_original["label"]) == ("identity", "bonafide")
     assert "C.wav" in rows[4]["error"]
     assert rows[4]["score_bonafide"] == ""
+    assert rows[4]["num_samples"] == ""
+
+
+def test_score_dataset_log_row(setup):
+    """One log row per run of the dataset, with the run values and the counts of both modes."""
+    inputs, audio_dir, csv_path = setup
+
+    run(inputs, audio_dir, csv_path)
+
+    logs = read_rows(log_path_of(csv_path))
+    assert len(logs) == 1
+    assert list(logs[0]) == LOG_COLUMNS
+    log = logs[0]
+    assert (log["model"], log["dataset"], log["modes"]) == (
+        "aasist",
+        "01_asvspoof_2019",
+        "original full",
+    )
+    assert (log["n_scored"], log["n_skipped"], log["n_errors"]) == ("4", "0", "2")
+    assert (log["weights_sha256"], log["device"], log["determinism_check"]) == ("w", "cpu", "ok")
+    assert log["started_utc"].endswith("+00:00")
+    assert log["started_utc"] <= log["finished_utc"]
 
 
 def test_score_dataset_resume(setup):
@@ -136,7 +177,55 @@ def test_score_dataset_resume(setup):
     assert counts["full"] == {"skipped": 2, "scored": 1}
     rows = read_rows(csv_path)
     assert len(rows) == 8
-    assert [(row["file_id"], row["status"]) for row in rows[6:]] == [("C", "ok"), ("C", "ok")]
+    # the error rows stay; the new ok rows of C are appended after them
+    assert [(row["file_id"], row["status"]) for row in rows[4:]] == [
+        ("C", "error"),
+        ("C", "error"),
+        ("C", "ok"),
+        ("C", "ok"),
+    ]
+    logs = read_rows(log_path_of(csv_path))
+    assert [(log["n_scored"], log["n_skipped"], log["n_errors"]) for log in logs] == [
+        ("4", "0", "2"),
+        ("2", "4", "0"),
+    ]
+
+
+def test_score_dataset_same_file_id_in_two_runs(setup):
+    """The resume key has the run: file A of run gain_-6 is not skipped after run identity."""
+    inputs, audio_dir, csv_path = setup
+    run(inputs.iloc[:1], audio_dir, csv_path)
+    other_run = inputs.iloc[:1].assign(run="gain_-6")
+
+    counts = run(other_run, audio_dir, csv_path)
+
+    assert counts["original"] == {"scored": 1}
+    assert counts["full"] == {"scored": 1}
+
+
+def test_score_dataset_interrupted_writes_log_row(setup):
+    """Ctrl+C during the second file: the rows written so far stay and the log row is written
+    with the counts until then."""
+    inputs, audio_dir, csv_path = setup
+    calls = []
+
+    def interrupted_predict(model, model_input, device):
+        calls.append(1)
+        if len(calls) == 3:  # first mode of the second file
+            raise KeyboardInterrupt
+        return fake_predict(model, model_input, device)
+
+    with pytest.raises(KeyboardInterrupt):
+        run(inputs, audio_dir, csv_path, predict=interrupted_predict)
+
+    assert [(row["file_id"], row["mode"]) for row in read_rows(csv_path)] == [
+        ("A", "original"),
+        ("A", "full"),
+    ]
+    logs = read_rows(log_path_of(csv_path))
+    assert [(log["n_scored"], log["n_skipped"], log["n_errors"]) for log in logs] == [
+        ("2", "0", "0")
+    ]
 
 
 def test_score_dataset_one_mode_then_the_other(setup):

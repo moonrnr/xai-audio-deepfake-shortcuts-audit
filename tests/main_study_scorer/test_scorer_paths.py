@@ -4,6 +4,7 @@ import pytest
 
 from main_study_scorer.config import MODELS, SPEECH_DATASETS
 from main_study_scorer.inputs.local_audio_path import local_audio_path
+from main_study_scorer.log.log_csv_path import log_csv_path
 from main_study_scorer.output.score_csv_path import score_csv_path
 
 
@@ -31,6 +32,12 @@ def test_local_audio_path_other_prefix_raises():
 def test_score_csv_path():
     assert score_csv_path("scores", "aasist", "01_asvspoof_2019") == Path(
         "scores/aasist_01_asvspoof_2019.csv"
+    )
+
+
+def test_log_csv_path():
+    assert log_csv_path("scores", "aasist", "01_asvspoof_2019") == Path(
+        "scores/aasist_01_asvspoof_2019_scorer_log.csv"
     )
 
 

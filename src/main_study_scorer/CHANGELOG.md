@@ -9,6 +9,55 @@ determinism setting) or a column or value of the score files needs a new version
 `src/main_study_scorer/__init__.py` and an entry in this file, so every score can be traced back
 to the version that wrote it.
 
+## [0.2.0] - 2026-12-20
+
+### Changed
+
+- **Output format of the score files** (`<scores-dir>/<model>_<dataset>.csv`, name
+  unchanged): exactly 9 columns, `mode, run, file_id, label, status, error, num_samples,
+  score_bonafide, score_spoof` (`SCORE_COLUMNS` of `config.py`). Removed: `timestamp_utc`,
+  `scorer_version`, `model`, `dataset`, `path`, `seconds`, `duration_s`, `input_samples`,
+  `torch_version`, `cuda_version`, `cudnn_version`, `device`, `weights_sha256`,
+  `model_repo_commit`. The model and the dataset are in the file name, the values that are the
+  same for a whole run are in the new log file, and `duration_s` (`num_samples` / 16,000) and
+  `input_samples` (64,600 in mode `original`, `num_samples` in mode `full`) follow from other
+  columns. The time per file (`seconds`) is no longer written. Scores are still raw, without
+  rounding and without a decision column.
+- **Resume key:** `(mode, run, file_id)` in the score file of one model and dataset, in place
+  of `(model, mode, path)`. The rule is the same: a key with an `ok` row is skipped, error rows
+  are scored again; the new row is appended after the old error row, which stays in the file.
+- **Old format:** a score or log file with another header (e.g. a score file of 0.1.0) stops
+  the program at the start, before the model is loaded (`check_csv_header`), so two formats are
+  never mixed in one file.
+- `--help`: the epilog names the new resume key and the header check; `--scores-dir` holds
+  the score and log files.
+
+### Added
+
+- **Log file** per model and dataset next to the score file,
+  `<scores-dir>/<model>_<dataset>_scorer_log.csv` (`LOG_COLUMNS` of `config.py`): one row per
+  dataset every time the scorer is run, with `started_utc`, `finished_utc` (UTC, ISO 8601,
+  seconds), `scorer_version`, `model`, `dataset`, `modes` (e.g. `original full`),
+  `torch_version`, `cuda_version`, `cudnn_version`, `device`, `weights_sha256`,
+  `model_repo_commit`, `determinism_check` (`ok`; a failed check stops the program as before)
+  and `n_scored`, `n_skipped`, `n_errors` (rows of this dataset in this run, the sum over the
+  modes of the console summary). A resumed run adds a second row.
+- The log row is written also when the scoring of a dataset stops early (an exception or
+  Ctrl+C), with `finished_utc` = the time of the stop and the counts until then; such a row is
+  recognised by `n_scored + n_skipped + n_errors` smaller than the rows of the run (number of
+  files x number of modes).
+- New functions: `output/check_csv_header.py`, `log/log_csv_path.py`, `log/build_log_row.py`,
+  `log/append_log_row.py`.
+
+### Unchanged
+
+- The scoring itself: models, modes, input preparation (`read_audio`, `fit_length`),
+  determinism settings and check, and the checks at the start (repo root, inputs, audio files,
+  SHA-256 of the weights, commit of the model repository).
+- Checked on this computer without torch: tests (`tests/main_study_scorer/`, 54 tests); an
+  old-format score file and a log file with another header stop the program at the start. The
+  model has not been run with this version yet (to do on the pod).
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

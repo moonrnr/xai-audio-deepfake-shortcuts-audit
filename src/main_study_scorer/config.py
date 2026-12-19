@@ -34,7 +34,7 @@ MODELS = {
 UNKNOWN_COMMIT = "unknown"
 
 # default folders and files, relative to the repo root: the list of recordings of notebook 12a
-# (labels) and the score files (committed); the audio folder and the runner reports are the
+# (labels) and the score and log files (committed); the audio folder and the runner reports are the
 # defaults of main_study_runner (DEFAULT_OUTPUT_DIR, DEFAULT_REPORTS_DIR)
 DEFAULT_RECORDINGS_PATH = (
     Path("results")
@@ -44,37 +44,46 @@ DEFAULT_RECORDINGS_PATH = (
 )
 DEFAULT_SCORES_DIR = Path("results") / "main_study" / "main_study_scorer_output"
 
-# name of the score file of one model and dataset
+# names of the score file and of the log file of one model and dataset (same folder)
 SCORES_NAME = "{model}_{dataset}.csv"
+LOG_NAME = "{model}_{dataset}_scorer_log.csv"
 
 # status of a row: ok, or an error of this file and mode (written down, the scorer goes on)
 SCORE_STATUSES = ["ok", "error"]
 
-# columns of the score files, one row per file and mode
+# columns of the score files, one row per file and mode; the model and the dataset are in the
+# file name, the values that are the same for a whole run are in the log file
 SCORE_COLUMNS = [
-    "timestamp_utc",
-    "scorer_version",
-    "model",
     "mode",
-    "dataset",
     "run",
     "file_id",
     "label",
-    "path",
     "status",
     "error",
     "num_samples",
-    "duration_s",
-    "input_samples",
     "score_bonafide",
     "score_spoof",
-    "seconds",
+]
+
+# columns of the log files, one row per dataset every time the scorer is run (also when the run
+# is interrupted: then the counts are the ones until the interruption)
+LOG_COLUMNS = [
+    "started_utc",
+    "finished_utc",
+    "scorer_version",
+    "model",
+    "dataset",
+    "modes",
     "torch_version",
     "cuda_version",
     "cudnn_version",
     "device",
     "weights_sha256",
     "model_repo_commit",
+    "determinism_check",
+    "n_scored",
+    "n_skipped",
+    "n_errors",
 ]
 
 # a progress line is printed after every PROGRESS_EVERY files of a dataset

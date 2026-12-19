@@ -5,9 +5,12 @@ from collections import Counter
 
 import pytest
 
-from main_study_scorer.config import SCORE_COLUMNS, UNKNOWN_COMMIT
+from main_study_scorer.config import LOG_COLUMNS, SCORE_COLUMNS, UNKNOWN_COMMIT
+from main_study_scorer.log.append_log_row import append_log_row
+from main_study_scorer.log.build_log_row import build_log_row
 from main_study_scorer.output.append_score_row import append_score_row
 from main_study_scorer.output.build_score_row import build_score_row
+from main_study_scorer.output.check_csv_header import check_csv_header
 from main_study_scorer.output.format_summary import format_summary
 from main_study_scorer.provenance.git_commit import git_commit
 from main_study_scorer.provenance.sha256_file import sha256_file
@@ -31,11 +34,13 @@ def test_build_score_row_order_and_text():
 
 def test_build_score_row_missing_or_unknown_column_raises():
     incomplete = values()
-    del incomplete["seconds"]
+    del incomplete["num_samples"]
     with pytest.raises(ValueError, match="missing columns"):
         build_score_row(incomplete)
     with pytest.raises(ValueError, match="unknown columns"):
         build_score_row(values(decision="spoof"))
+    with pytest.raises(ValueError, match="unknown columns"):
+        build_score_row(values(path="a.wav"))  # a column of version 0.1.0
 
 
 def test_build_score_row_wrong_status_raises():
@@ -61,6 +66,79 @@ def test_append_score_row_other_header_raises(tmp_path):
 
     with pytest.raises(ValueError, match="header"):
         append_score_row(path, build_score_row(values()))
+
+
+def test_score_columns():
+    """The 9 columns of version 0.2.0, in this order."""
+    assert SCORE_COLUMNS == [
+        "mode",
+        "run",
+        "file_id",
+        "label",
+        "status",
+        "error",
+        "num_samples",
+        "score_bonafide",
+        "score_spoof",
+    ]
+
+
+def test_check_csv_header(tmp_path):
+    """A missing or empty file and the right header pass; another header (e.g. the score file
+    of version 0.1.0) raises."""
+    check_csv_header(tmp_path / "missing.csv", SCORE_COLUMNS)
+    empty = tmp_path / "empty.csv"
+    empty.write_text("", encoding="utf-8")
+    check_csv_header(empty, SCORE_COLUMNS)
+    right = tmp_path / "right.csv"
+    right.write_text(",".join(SCORE_COLUMNS) + "\n", encoding="utf-8")
+    check_csv_header(right, SCORE_COLUMNS)
+    old = tmp_path / "old.csv"
+    old.write_text(
+        "timestamp_utc,scorer_version,model,mode,dataset,run,file_id\n", encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="another header"):
+        check_csv_header(old, SCORE_COLUMNS)
+
+
+def log_values(**changes):
+    row = {column: f"v_{column}" for column in LOG_COLUMNS}
+    row.update({"n_scored": 6600, "n_skipped": 0, "n_errors": 0, "cudnn_version": None})
+    row.update(changes)
+    return row
+
+
+def test_build_log_row_order_and_text():
+    row = build_log_row(log_values())
+
+    assert list(row) == LOG_COLUMNS
+    assert row["n_scored"] == "6600"
+    assert row["cudnn_version"] == ""
+
+
+def test_build_log_row_missing_or_unknown_column_raises():
+    incomplete = log_values()
+    del incomplete["determinism_check"]
+    with pytest.raises(ValueError, match="missing columns"):
+        build_log_row(incomplete)
+    with pytest.raises(ValueError, match="unknown columns"):
+        build_log_row(log_values(path="a.wav"))
+
+
+def test_append_log_row_header_once_and_other_header(tmp_path):
+    path = tmp_path / "scores" / "aasist_01_asvspoof_2019_scorer_log.csv"
+
+    append_log_row(path, build_log_row(log_values(n_scored=10)))
+    append_log_row(path, build_log_row(log_values(n_scored=0, n_skipped=10)))
+
+    with open(path, encoding="utf-8", newline="") as file:
+        rows = list(csv.reader(file))
+    assert rows[0] == LOG_COLUMNS
+    assert [row[LOG_COLUMNS.index("n_scored")] for row in rows[1:]] == ["10", "0"]
+    other = tmp_path / "other_log.csv"
+    other.write_text("started_utc,model\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="another header"):
+        append_log_row(other, build_log_row(log_values()))
 
 
 def test_sha256_file(tmp_path):
