@@ -83,10 +83,10 @@ itself (notebook 11f).
 | 1 | identity | `--identity` | none | reference for all other runs                                                              |
 | 2 | gain | `--gain -6` | loudness | only lowering, because ASVspoof recordings already have a peak of 1.0 (peak check) −6 dB halves every sample, so the highest peak (1.21, SONICS; peak check) becomes about 0.61       |
 | 3 | trim | `--trim both` | leading and trailing silence, duration | all silence at both ends removed (keep 0)                                                 |
-| 4 | lowpass | `--lowpass 3000` | bandwidth | below the median bandwidth of every dataset (lowest: 3840 Hz, 2021 LA eval; notebook 10c) |
+| 4 | lowpass | `--lowpass 3000` | bandwidth | below the median bandwidth of every dataset (lowest: 3840 Hz, 2021 LA eval; notebook 10c); also lowers the loudness a little: median −0.05 to −0.09 dB per dataset, largest decrease −7.17 dB (In-the-Wild) (notebook 12c, step 5, `12c_summary.csv`) |
 | 5 | resample | `--resample-via 8000` or `--resample-via 4000` | bandwidth | half of the bandwidth of each recording (rule below)                                      |
-| 6–8 | MP3 | `--codec mp3 --bitrate 32 / 80 / 160` | codec | also about −0.45 dB loudness (notebook 11e)                                               |
-| 9–11 | AAC | `--codec aac --bitrate 24 / 48 / 96` | codec | also lowers loud parts to a peak of about 0.96 (notebook 11g)                             |
+| 6–8 | MP3 | `--codec mp3 --bitrate 32 / 80 / 160` | codec | also lowers the loudness: about −0.45 dB at 80 and 160 kbps (median −0.45 dB in every dataset, range −0.64 to −0.44 dB); at 32 kbps more spread (median −0.43 to −0.44 dB, range −0.75 to −0.21 dB) (notebook 12c, step 7, `12c_summary.csv`; first measured in notebook 11e) |
+| 9–11 | AAC | `--codec aac --bitrate 24 / 48 / 96` | codec | also lowers loud parts to a peak of about 0.96 (notebook 11g); at 24 and 48 kbps some recordings get louder: largest increase +0.91 dB at 24 kbps and +0.28 dB at 48 kbps (at 96 kbps at most +0.06 dB) (notebook 12c, step 7, `12c_summary.csv`) |
 
 Every command is `audio-modifier INPUT OUTPUT <run> --report REPORT.csv`, with
 `--output-format wav-float` for runs 1–5 (one report per dataset).
@@ -104,7 +104,7 @@ recording loses half of its bandwidth:
 | bandwidth before | run | expected bandwidth after |
 |---|---|---|
 | ≥ 6000 Hz (about 8000 Hz) | `--resample-via 8000` | about 3800–3840 Hz (notebook 11d) |
-| < 6000 Hz (about 4000 Hz) | `--resample-via 4000` | about 2000 Hz (expected, not measured yet) |
+| < 6000 Hz (about 4000 Hz) | `--resample-via 4000` | 1880–2000 Hz, median 1960 Hz (measured in the 167 recordings of 2021 LA; notebook 12c, step 6, `12c_summary.csv`) |
 
 - The bandwidth before is `bandwidth_hz` from the feature tables of notebook 09 (the same
   measurement as in the report of `audio-modifier`).
@@ -148,7 +148,10 @@ can include this effect.
 
 **Unchanged recordings:** after each run, the report shows whether a recording really changed
 (features before and after; a trim of a recording without silence gives a "no-op" warning).
-Their number is given with the results.
+Their number is given with the results. In trim, 107 of the 1,500 recordings had no silence at
+either end, so trim did not change them ("no-op" on both sides): ASVspoof 2019 LA 0, ASVspoof
+2021 LA 0, ASVspoof 2021 DF 1, In-the-Wild 27, SONICS 79 (notebook 12c, step 4,
+`12c_summary.csv`, column `info_count`). The trim results are analysed with this number given.
 
 ## 5. Number of runs and disk space
 
@@ -164,9 +167,10 @@ Their number is given with the results.
 Each speech file is scored by 4 models (AASIST, RawNet2, wav2vec 2.0 + AASIST LA and DF), each
 SONICS file by 2: 13,200 × 4 + 2,400 × 2 = 57,600 scores.
 
-**Disk space (estimate).** WAV float, mono, 16 kHz takes 16,000 samples × 4 bytes = 64 kB per
-second. Every run gives one WAV float file; a codec run also gives the small `.mp3` / `.m4a`
-file (MP3 32 + 80 + 160 and AAC 24 + 48 + 96 kbps together: about 55 kB per second of audio).
+**Disk space (first estimate, before the trial run).** WAV float, mono, 16 kHz takes 16,000
+samples × 4 bytes = 64 kB per second. Every run gives one WAV float file; a codec run also gives
+the small `.mp3` / `.m4a` file (MP3 32 + 80 + 160 and AAC 24 + 48 + 96 kbps together: about
+55 kB per second of audio).
 
 | dataset | mean duration | WAV float files | codec files | total |
 |---|---|---|---|---|
@@ -186,6 +190,18 @@ file (MP3 32 + 80 + 160 and AAC 24 + 48 + 96 kbps together: about 55 kB per seco
 - If space is short, the WAV files of a dataset can be deleted after the models have scored
   them: the report keeps the program version and all parameters, so every file can be written
   again with the same command.
+
+**Disk space and time (estimate from the trial run).** Notebook 12b (step 2,
+`trial_estimate.csv`) ran 3 recordings per label of every dataset (288 runs) and scaled the time
+and size per second of audio to the durations of all 1,500 drawn recordings:
+
+- disk space: about 19 GB (SONICS 16.0 GB, about 84 %; each speech dataset 0.65–1.0 GB);
+- time: about 42 min when the datasets run one after another.
+
+This is less than the first estimate (about 26–27 GB) mainly because the drawn SONICS test songs
+are shorter than the mean of all fake songs: mean 100.9 s (300 songs; `trial_estimate.csv`,
+`full_audio_s` / 300) instead of about 145 s. The drawn speech recordings have a mean of
+2.9–4.5 s.
 
 ## 6. Results and analysis
 
