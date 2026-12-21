@@ -48,7 +48,7 @@ needs no extra disk space, only GPU time.
 | 6 | `sonics-spectttra-alpha-120s` (SpecTTTra-α, 120 s) | SONICS | `awsaf49/sonics` (code); Hugging Face `awsaf49/sonics-spectttra-alpha-120s` (weights) | code `9156ffad151f797c71556923c4a02fa01fa8fc91`; weights revision `094b32a5545098a71c113f6ae9d5c55310564268` | `pytorch_model.bin`, `config.json` | https://huggingface.co/awsaf49/sonics-spectttra-alpha-120s | `pytorch_model.bin` `082df7e387041b654315656efb891c07f831dcb01f9c047b74d33b2777a8373b`; `config.json` `3d89514e687194691661af57a9df0077f60d46a92480ad91840375e8ba2315b9` |
 
 Sources: commits and links from docs/models_summary.md (table at the top and section 2); the
-local clones in `external/` are at these commits without local changes. SHA-256 values: computed
+local clones in `external/` are at these commits without local changes (docs/external_clones.md). SHA-256 values: computed
 on the pod with `sha256sum` and written in `src/main_study_scorer/config.py`. The scorer computes
 them again at every start and stops on another value (`src/main_study_scorer/CHANGELOG.md`,
 0.3.0–0.5.0). `AASIST.pth` was also checked on the local clone (2026-12-02). The Hugging Face
