@@ -2,7 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from main_study_scorer.config import MODELS, SPEECH_DATASETS
+from main_study_scorer.cli import main
+from main_study_scorer.config import FAIRSEQ_DIR, MODELS, SPEECH_DATASETS
 from main_study_scorer.inputs.local_audio_path import local_audio_path
 from main_study_scorer.log.log_csv_path import log_csv_path
 from main_study_scorer.output.score_csv_path import score_csv_path
@@ -37,6 +38,12 @@ def test_score_csv_path():
     )
     assert score_csv_path("scores", "rawnet2", "04_in_the_wild") == Path(
         "scores/02_rawnet2/rawnet2_04_in_the_wild.csv"
+    )
+    assert score_csv_path("scores", "wav2vec_la", "01_asvspoof_2019") == Path(
+        "scores/03_wav2vec_la/wav2vec_la_01_asvspoof_2019.csv"
+    )
+    assert log_csv_path("scores", "wav2vec_df", "04_in_the_wild") == Path(
+        "scores/04_wav2vec_df/wav2vec_df_04_in_the_wild_scorer_log.csv"
     )
 
 
@@ -74,7 +81,12 @@ def test_weights_path_override():
 
 def test_model_folders():
     """One folder per model, in the order of the plan, all different."""
-    assert [model["folder"] for model in MODELS.values()] == ["01_aasist", "02_rawnet2"]
+    assert [model["folder"] for model in MODELS.values()] == [
+        "01_aasist",
+        "02_rawnet2",
+        "03_wav2vec_la",
+        "04_wav2vec_df",
+    ]
 
 
 def test_aasist_settings_unchanged():
@@ -99,3 +111,58 @@ def test_rawnet2_settings():
         "52d8ad5f524a0f600c7c876d7a157a8f06c44a03504d0b2795c852f5e42c9127"
     )
     assert rawnet2["repo_commit"] == "9b33f5eca887bd3bf629e3fb79428cd9bb7ac972"
+
+
+@pytest.mark.parametrize(
+    ("name", "weights", "weights_sha256"),
+    [
+        (
+            "wav2vec_la",
+            "/workspace/weights/ssl_anti_spoofing/LA_model.pth",
+            "bd6f36097259fe54e7004eb983651e5304d807be81156dbd04faccb70d91e10c",
+        ),
+        (
+            "wav2vec_df",
+            "/workspace/weights/ssl_anti_spoofing/Best_LA_model_for_DF.pth",
+            "1cf904f1d84c867c278cd42161df5367939d61cc28bfefd239bc995af59c2804",
+        ),
+    ],
+)
+def test_wav2vec_settings(name, weights, weights_sha256):
+    model = MODELS[name]
+    assert model["datasets"] == SPEECH_DATASETS
+    assert model["modes"] == ["original", "full"]
+    assert model["input_samples"] == 64600
+    assert model["default_repo"] == Path("/workspace/repos/SSL_Anti-spoofing")
+    assert weights_path(name, model["default_repo"]) == Path(weights)
+    assert model["weights_sha256"] == weights_sha256
+    assert model["xlsr"] == Path("xlsr2_300m.pt")
+    assert model["xlsr_sha256"] == (
+        "b08927597f2c9eb2ebd7dcc3ac78ee4b5f6021cbac4b3a6c5a9deec445d80ed9"
+    )
+    assert model["repo_commit"] == "4acaa61dcef5f7610f43aa4d0b29c4559b970cd2"
+    assert model["weights_option"] is False
+    assert model["patched_files"] == [
+        f"{FAIRSEQ_DIR}/{relative}"
+        for relative in [
+            "checkpoint_utils.py",
+            "data/data_utils.py",
+            "data/indexed_dataset.py",
+            "modules/dynamic_crf_layer.py",
+        ]
+    ]
+
+
+def test_other_models_have_no_xlsr_and_no_patches():
+    """AASIST and RawNet2 are checked as before: --weights allowed, git_commit, no XLS-R."""
+    for name in ["aasist", "rawnet2"]:
+        assert not {"xlsr", "patched_files", "patch_checks", "weights_option"} & set(MODELS[name])
+
+
+@pytest.mark.parametrize("name", ["wav2vec_la", "wav2vec_df"])
+def test_weights_option_refused_for_wav2vec(name, capsys):
+    with pytest.raises(SystemExit) as stop:
+        main(["--model", name, "--dataset", "all", "--weights", "/data/x.pth"])
+
+    assert stop.value.code == 2
+    assert f"--weights is not available for {name}" in capsys.readouterr().err

@@ -29,4 +29,10 @@ def load_model(
         from main_study_scorer.models.rawnet2.predict_rawnet2 import predict_rawnet2
 
         return load_rawnet2(repo, weights, device), predict_rawnet2
+    # the same model code for both; only the fine-tuned weights file differs (config.MODELS)
+    if name in ("wav2vec_la", "wav2vec_df"):
+        from main_study_scorer.models.wav2vec.load_wav2vec import load_wav2vec
+        from main_study_scorer.models.wav2vec.predict_wav2vec import predict_wav2vec
+
+        return load_wav2vec(repo, weights, device), predict_wav2vec
     raise ValueError(f"unknown model: {name}")

@@ -26,6 +26,7 @@ from main_study_scorer.output.format_summary import format_summary
 from main_study_scorer.output.score_csv_path import score_csv_path
 from main_study_scorer.processing.check_determinism import check_determinism
 from main_study_scorer.processing.score_dataset import score_dataset
+from main_study_scorer.provenance.check_patched_repo import check_patched_repo
 from main_study_scorer.provenance.git_commit import git_commit
 from main_study_scorer.provenance.sha256_file import sha256_file
 from main_study_scorer.provenance.weights_path import weights_path
@@ -88,9 +89,15 @@ def main(argv: list[str] | None = None) -> int:
         "--weights",
         metavar="PATH",
         help="weights file of the model (default: "
-        + ", ".join(f"{name}: {weights_path(name, '<model-repo>')}" for name in MODELS)
+        + ", ".join(
+            f"{name}: {weights_path(name, '<model-repo>')}"
+            for name, model in MODELS.items()
+            if model.get("weights_option", True)
+        )
         + "); its SHA-256 must still be the value of the plan for this model, so this option "
-        "changes only where the file is, never which weights are used",
+        "changes only where the file is, never which weights are used; not available for "
+        + ", ".join(name for name, model in MODELS.items() if not model.get("weights_option", True))
+        + " (the XLS-R file is loaded by the authors' code from <model-repo>/xlsr2_300m.pt)",
     )
     parser.add_argument(
         "--recordings",
@@ -123,6 +130,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     model_config = MODELS[args.model]
+    if args.weights is not None and not model_config.get("weights_option", True):
+        parser.error(
+            f"--weights is not available for {args.model}: the weights are "
+            f"{model_config['weights']} and the authors' code loads XLS-R from "
+            f"<model-repo>/{model_config['xlsr']}"
+        )
     modes = [mode for mode in MODES if mode in args.mode]
     wrong_modes = [mode for mode in modes if mode not in model_config["modes"]]
     if wrong_modes:
@@ -181,14 +194,32 @@ def main(argv: list[str] | None = None) -> int:
                 f"SHA-256 of {weights} is {weights_sha256}, the plan expects "
                 f"{model_config['weights_sha256']} for {args.model}"
             )
-        commit = git_commit(repo)
-        if commit == UNKNOWN_COMMIT:
-            print(f"{PROGRAM}: warning: {repo} has no git, the commit is not checked", flush=True)
-        elif commit != model_config["repo_commit"]:
-            raise ValueError(
-                f"{repo} is at {commit}, the plan expects {model_config['repo_commit']} "
-                "without local changes"
-            )
+        # wav2vec models: also XLS-R, the file the authors' code opens (through the symlink);
+        # in the log both values, "<fine-tuned model>+<XLS-R>"
+        if "xlsr" in model_config:
+            xlsr_sha256 = sha256_file(repo / model_config["xlsr"])
+            if xlsr_sha256 != model_config["xlsr_sha256"]:
+                raise ValueError(
+                    f"SHA-256 of {repo / model_config['xlsr']} is {xlsr_sha256}, the plan "
+                    f"expects {model_config['xlsr_sha256']} (XLS-R 300M)"
+                )
+            weights_sha256 = f"{weights_sha256}+{xlsr_sha256}"
+        if "patched_files" in model_config:
+            # patched on purpose (bundled fairseq): commit, list of modified files and their
+            # content; no git stops the program; in the log "<commit>+patch"
+            commit = check_patched_repo(repo, model_config)
+        else:
+            commit = git_commit(repo)
+            if commit == UNKNOWN_COMMIT:
+                print(
+                    f"{PROGRAM}: warning: {repo} has no git, the commit is not checked",
+                    flush=True,
+                )
+            elif commit != model_config["repo_commit"]:
+                raise ValueError(
+                    f"{repo} is at {commit}, the plan expects {model_config['repo_commit']} "
+                    "without local changes"
+                )
     except (OSError, ValueError) as error:
         print(f"{PROGRAM}: error: {error}", file=sys.stderr)
         return 1

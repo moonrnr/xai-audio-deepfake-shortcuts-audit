@@ -9,6 +9,89 @@ determinism setting) or a column or value of the score files needs a new version
 `src/main_study_scorer/__init__.py` and an entry in this file, so every score can be traced back
 to the version that wrote it.
 
+## [0.4.0] - 2026-12-21
+
+### Added
+
+- **wav2vec 2.0 + AASIST** of `TakHemlata/SSL_Anti-spoofing` (Tak et al.) at commit
+  `4acaa61dcef5f7610f43aa4d0b29c4559b970cd2`, in two variants with the same model code and
+  different fine-tuned weights: `wav2vec_la` (folder `03_wav2vec_la`) and `wav2vec_df` (folder
+  `04_wav2vec_df`); the four speech datasets, modes `original` and `full`; default
+  `--model-repo` `/workspace/repos/SSL_Anti-spoofing` for both:
+  - weights (SHA-256 checked on the pod): `wav2vec_la`
+    `/workspace/weights/ssl_anti_spoofing/LA_model.pth`, SHA-256
+    `bd6f36097259fe54e7004eb983651e5304d807be81156dbd04faccb70d91e10c`; `wav2vec_df`
+    `/workspace/weights/ssl_anti_spoofing/Best_LA_model_for_DF.pth`, SHA-256
+    `1cf904f1d84c867c278cd42161df5367939d61cc28bfefd239bc995af59c2804`;
+  - **XLS-R 300M**, shared: the authors' `model.py` l. 24 loads `xlsr2_300m.pt` from the current
+    folder, so the scorer checks the SHA-256 of `<model-repo>/xlsr2_300m.pt` (the file the code
+    opens; on the pod a symlink to `/workspace/weights/xlsr/xlsr2_300m.pt`, made by
+    `setup_runpod.sh`), `b08927597f2c9eb2ebd7dcc3ac78ee4b5f6021cbac4b3a6c5a9deec445d80ed9`;
+    both files are checked at the start, a mismatch stops the program;
+  - `--weights` is refused for these models (argparse error, exit 2): the XLS-R path is fixed
+    by the authors' code, so the option could move only half of the weights;
+  - built as in `main_SSL_LA.py` l. 240-249 / `main_SSL_DF.py` l. 238-247: `Model(None, device)`
+    (the args are not used, `model.py` l. 433-504) with the **current folder temporarily set to
+    the repository** (switched back in `finally`, also on an error); nothing else depends on the
+    current folder (the prediction reads no file; the smoke test `test_models.py` scores after
+    switching back). The authors' code is not changed. `fairseq` is imported normally (editable
+    install of the bundled copy on the pod), no `sys.path` change;
+  - moved to the device right after it is built; fine-tuned weights loaded with
+    `weights_only=True` and `strict=True`; a `module.` prefix (DF training with
+    `nn.DataParallel`, `main_SSL_DF.py` l. 240) is removed only if every key has it, as in the
+    smoke test; evaluation mode;
+  - **training-mode trap**: `extract_feat` (`model.py` l. 34-37) moves the wav2vec 2.0 part and
+    switches it to training mode (dropout on) if the input has another device or dtype. The
+    input is a float32 tensor on the device of the model; before the model runs the scorer
+    checks that its device and dtype equal those of the wav2vec 2.0 part, and after it runs
+    that this part is still in evaluation mode; otherwise `RuntimeError` (in the determinism
+    check this stops the program). Not covered by a test (needs torch);
+  - mode `original`: the authors' `pad()` (`data_utils_SSL.py` l. 47-54, cut 64,600, l. 92) is
+    the same code as the `pad()` of AASIST, so `fit_length` is reused (test with a copy of the
+    authors' function). RawBoost is used only in training (`Dataset_ASVspoof2019_train`, l. 77;
+    not in `Dataset_ASVspoof2021_eval`, l. 98-104). Mode `full`: the whole recording; the AASIST
+    back-end keeps 42 frequency rows for any length (`pos_S`, l. 473; no pooling in
+    `Residual_block`, l. 428 commented out), so the limit is >= 3 XLS-R frames, i.e. **1,040
+    samples** with the standard wav2vec 2.0 convolution layers (derived, not run; the layers
+    of `xlsr2_300m.pt` were not read). The shortest recording has 7,040 samples;
+  - **scores**: `score_bonafide` / `score_spoof` = the **raw logits** (`nn.Linear` without
+    softmax, `model.py` l. 504, 595-597) of class 1 (bona fide) / class 0 (spoof); the authors'
+    score is class 1 (`main_SSL_LA.py` / `main_SSL_DF.py` l. 61; bona fide = 1,
+    `data_utils_SSL.py` l. 29); higher `score_bonafide` = more likely real. The authors score
+    batches of 10 (LA) / 14 (DF) without `no_grad`; the scorer uses one file and `no_grad`;
+  - GPU memory in mode `full` (estimate, not run): longest recording 352,512 samples (22.0 s,
+    `04_in_the_wild`; 01-03 at most 134,749); XLS-R attention about 78 MB per layer, the
+    temporal graph about 34 MB, far below 24 GB. A CUDA out-of-memory error stays an error row
+    and the scoring goes on (unchanged);
+  - same determinism settings and start checks (including the determinism check) as AASIST.
+- **Check of the patched repository** (these two models only, `provenance/check_patched_repo.py`):
+  the bundled fairseq is patched on the pod by `setup_runpod.sh` (torch >= 2.6:
+  `weights_only=False`; NumPy >= 1.24: `np.float` / `np.int`). (a) the commit with git;
+  (b) `git status --porcelain --untracked-files=no` must list exactly the four files of
+  `config.SSL_MODEL["patched_files"]` with status M (another file, a missing or deleted one
+  stops the program); (c) without git, the content: per file plain texts that must be present
+  and texts that must not be present (`provenance/check_patches.py`); the scorer stops with
+  the file and the text. A folder without git stops the program (for the other models it is a
+  warning). The texts were checked on the unpatched local clone (tests).
+- Log values of these models (columns unchanged): `weights_sha256` =
+  `"<fine-tuned model SHA-256>+<XLS-R SHA-256>"`, `model_repo_commit` =
+  `"4acaa61dcef5f7610f43aa4d0b29c4559b970cd2+patch"`.
+- New files: `provenance/git_modified_files.py`, `provenance/check_patches.py`,
+  `provenance/check_patched_repo.py`, `models/wav2vec/__init__.py`,
+  `models/wav2vec/load_wav2vec.py`, `models/wav2vec/predict_wav2vec.py`,
+  `tests/main_study_scorer/test_patches.py`.
+
+### Changed
+
+- AASIST and RawNet2: scored exactly as in 0.3.0 (same code path, git check, `--weights`); only
+  `--help` of `--weights` names the models where it is not available. `fit_length`: docstring
+  only.
+- Checked on this computer without torch: tests (`tests/main_study_scorer/`, 93 tests); both
+  wav2vec models stop on the missing default weights file; the patched-repository check stops
+  on the unpatched local clone (no modified files); AASIST still stops at the import of torch;
+  RawNet2 with wrong `--weights` stops on the SHA-256. The wav2vec models have not been run
+  yet (to do on the pod).
+
 ## [0.3.0] - 2026-12-20
 
 ### Changed

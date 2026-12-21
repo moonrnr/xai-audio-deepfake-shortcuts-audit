@@ -4,8 +4,10 @@ import numpy as np
 def fit_length(waveform: np.ndarray, mode: str, input_samples: int) -> np.ndarray:
     """Model input of one mode.
 
-    - "original": the authors' pad() (aasist data_utils.py l. 39-46): the first input_samples
-      samples of a long recording, a short one repeated and cut to input_samples;
+    - "original": the authors' pad() (aasist data_utils.py l. 39-46; the same code in RawNet2,
+      LA/Baseline-RawNet2/data_utils.py l. 42-49, and in SSL_Anti-spoofing, data_utils_SSL.py
+      l. 47-54): the first input_samples samples of a long recording, a short one repeated and
+      cut to input_samples;
     - "full": the whole recording, no cut, no repeat.
 
     :param waveform: 1-D array of the samples.

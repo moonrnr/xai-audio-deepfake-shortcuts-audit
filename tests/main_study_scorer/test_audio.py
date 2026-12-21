@@ -30,6 +30,29 @@ def rawnet2_pad(x, max_len=64600):
     return padded_x
 
 
+def ssl_pad(x, max_len=64600):
+    """pad() of TakHemlata/SSL_Anti-spoofing data_utils_SSL.py l. 47-54, copied without change
+    of the code (only the trailing tab removed and spaces added by ruff format)."""
+    x_len = x.shape[0]
+    if x_len >= max_len:
+        return x[:max_len]
+    # need to pad
+    num_repeats = int(max_len / x_len) + 1
+    padded_x = np.tile(x, (1, num_repeats))[:, :max_len][0]
+    return padded_x
+
+
+@pytest.mark.parametrize("length", [1, 7, 1040, 16000, 32300, 64599, 64600, 200000])
+def test_original_equals_ssl_pad(length):
+    """wav2vec 2.0 + AASIST uses the same pad() as AASIST, so fit_length is reused (input_samples
+    64,600, data_utils_SSL.py l. 92)."""
+    waveform = np.arange(1, length + 1, dtype=np.float32)
+
+    result = fit_length(waveform, "original", 64600)
+
+    np.testing.assert_array_equal(result, ssl_pad(waveform))
+
+
 @pytest.mark.parametrize("length", [1, 7, 16000, 32300, 64599, 64600, 200000])
 def test_original_equals_rawnet2_pad(length):
     """RawNet2 uses the same pad() as AASIST, so fit_length is reused (input_samples 64,600)."""
