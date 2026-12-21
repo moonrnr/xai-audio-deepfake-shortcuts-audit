@@ -242,7 +242,7 @@ def test_score_dataset_one_mode_then_the_other(setup):
 def test_check_determinism_ok():
     waveform = np.linspace(-1, 1, 1000, dtype=np.float32)
 
-    scores = check_determinism(None, fake_predict, waveform, ["original", "full"], 64600, "cpu")
+    scores = check_determinism(None, fake_predict, waveform, ["original", "full"], "aasist", "cpu")
 
     assert scores == {"original": (64600.0, -1.0), "full": (1000.0, -1.0)}
 
@@ -256,5 +256,55 @@ def test_check_determinism_fails():
 
     with pytest.raises(RuntimeError, match="determinism check failed"):
         check_determinism(
-            None, changing_predict, np.zeros(10, np.float32), ["original"], 64600, "cpu"
+            None, changing_predict, np.zeros(10, np.float32), ["original"], "aasist", "cpu"
         )
+
+
+def sonics_like_predict(model, model_input, device):
+    """Like predict_sonics: no score_bonafide, one logit in score_spoof."""
+    return None, float(model_input.size)
+
+
+def test_check_determinism_without_score_bonafide():
+    waveform = np.linspace(-1, 1, 1000, dtype=np.float32)
+
+    scores = check_determinism(
+        None, sonics_like_predict, waveform, ["original"], "sonics_5s", "cpu"
+    )
+
+    assert scores == {"original": (None, 80000.0)}
+
+
+def test_score_dataset_empty_score_bonafide_and_resume(setup):
+    """SONICS rows: empty score_bonafide, the logit in score_spoof; a second run skips them."""
+    inputs, audio_dir, csv_path = setup
+    inputs = inputs.iloc[:2]
+
+    def run_sonics():
+        return score_dataset(
+            inputs,
+            "sonics_5s",
+            "01_asvspoof_2019",
+            ["original"],
+            None,
+            sonics_like_predict,
+            audio_dir,
+            csv_path,
+            log_path_of(csv_path),
+            RUN_INFO,
+            "cpu",
+        )
+
+    counts = run_sonics()
+    rows = read_rows(csv_path)
+
+    assert counts["original"]["scored"] == 2
+    assert [row["score_bonafide"] for row in rows] == ["", ""]
+    assert [row["score_spoof"] for row in rows] == ["80000.0", "80000.0"]
+    assert [row["status"] for row in rows] == ["ok", "ok"]
+
+    counts = run_sonics()
+
+    assert counts["original"]["skipped"] == 2
+    assert counts["original"]["scored"] == 0
+    assert len(read_rows(csv_path)) == 2

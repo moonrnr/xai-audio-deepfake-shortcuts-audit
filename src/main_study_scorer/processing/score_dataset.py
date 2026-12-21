@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from main_study_scorer.audio.fit_length import fit_length
+from main_study_scorer.audio.prepare_input import prepare_input
 from main_study_scorer.audio.read_audio import read_audio
-from main_study_scorer.config import MODELS, PROGRESS_EVERY
+from main_study_scorer.config import PROGRESS_EVERY
 from main_study_scorer.inputs.local_audio_path import local_audio_path
 from main_study_scorer.log.append_log_row import append_log_row
 from main_study_scorer.log.build_log_row import build_log_row
@@ -57,7 +57,6 @@ def score_dataset(
     """
     done = read_done_keys(csv_path)
     counts = {mode: Counter() for mode in modes}
-    input_samples = MODELS[model_name]["input_samples"]
     started_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
     start = time.perf_counter()
 
@@ -88,7 +87,7 @@ def score_dataset(
                     try:
                         if read_error is not None:
                             raise read_error
-                        model_input = fit_length(waveform, mode, input_samples)
+                        model_input = prepare_input(waveform, mode, model_name)
                         score_bonafide, score_spoof = predict(model, model_input, device)
                         values.update(
                             {

@@ -1,6 +1,8 @@
 from collections.abc import Callable
 from pathlib import Path
 
+from main_study_scorer.config import MODELS
+
 
 def load_model(
     name: str, repo: str | Path, weights: str | Path, device: str
@@ -16,7 +18,7 @@ def load_model(
     :param weights: Weights file of the model (weights_path).
     :param device: "cuda" or "cpu".
     :returns: (model, predict), where predict(model, model_input, device) returns
-        (score_bonafide, score_spoof).
+        (score_bonafide, score_spoof); SONICS has no score_bonafide (None).
     :raises ValueError: If the model is unknown.
     """
     if name == "aasist":
@@ -35,4 +37,14 @@ def load_model(
         from main_study_scorer.models.wav2vec.predict_wav2vec import predict_wav2vec
 
         return load_wav2vec(repo, weights, device), predict_wav2vec
+    # the same model code for both; the checkpoint (config.json and weights) differs
+    if name in ("sonics_5s", "sonics_120s"):
+        from main_study_scorer.models.sonics.load_sonics import load_sonics
+        from main_study_scorer.models.sonics.predict_sonics import predict_sonics
+
+        model = MODELS[name]
+        return (
+            load_sonics(repo, weights, model["hf_config"], model["input_samples"], device),
+            predict_sonics,
+        )
     raise ValueError(f"unknown model: {name}")

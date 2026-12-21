@@ -23,6 +23,7 @@ FAIRSEQ_DIR = "fairseq-a54021305d6b3c4c5959ac9395135f63202db8f1/fairseq"
 #   folder, so <model-repo>/xlsr2_300m.pt (a symlink to /workspace/weights/xlsr/xlsr2_300m.pt,
 #   setup_runpod.sh); the SHA-256 is computed on the file opened through that path;
 # - weights_option: False = --weights is refused (the XLS-R path is fixed by the authors' code);
+#   weights_note: the reason, printed with the refusal;
 # - patched_files: the files of the bundled fairseq patched by setup_runpod.sh (torch >= 2.6,
 #   NumPy >= 1.24); `git status --porcelain --untracked-files=no` must list exactly these, each
 #   as modified, and no other file;
@@ -33,6 +34,7 @@ SSL_MODEL = {
     "xlsr": Path("xlsr2_300m.pt"),
     "xlsr_sha256": "b08927597f2c9eb2ebd7dcc3ac78ee4b5f6021cbac4b3a6c5a9deec445d80ed9",
     "weights_option": False,
+    "weights_note": "the authors' code loads XLS-R from <model-repo>/xlsr2_300m.pt",
     "patched_files": [
         f"{FAIRSEQ_DIR}/checkpoint_utils.py",
         f"{FAIRSEQ_DIR}/data/data_utils.py",
@@ -61,6 +63,36 @@ SSL_MODEL = {
             "absent": ['np.float("inf")'],
         },
     },
+}
+
+# folder of the SONICS weights on the pod: one folder per Hugging Face checkpoint (config.json and
+# pytorch_model.bin), downloaded by setup_runpod.sh (l. 254-268) at fixed revisions
+SONICS_WEIGHTS_DIR = Path("/workspace/weights/sonics")
+
+# shared settings of the two SONICS models (SpecTTTra-alpha of awsaf49/sonics; unpacked into
+# their entries in MODELS):
+# - datasets / modes: only 05_sonics, only "original" (the model always sees one window of
+#   max_time seconds; mode_note is printed when --mode full is refused);
+# - input: "sonics" = the authors' crop_or_pad (random_sampling=False) and std division
+#   (sonics/utils/dataset.py l. 38-60, 75-76) instead of fit_length (audio/prepare_input.py);
+# - the code is the installed package `sonics` (editable install of the repository, so
+#   load_sonics checks that it is imported from --model-repo); normal git commit check;
+# - weights_option: False = --weights is refused (two files from one folder);
+# - hf_config: the config.json of the checkpoint, read by the model; its SHA-256 is checked as
+#   well, and the log gets "<pytorch_model.bin SHA-256>+<config.json SHA-256>";
+# - hf_repo / hf_revision: where the files come from (documentation only, not checked)
+SONICS_MODEL = {
+    "datasets": ["05_sonics"],
+    "modes": ["original"],
+    "mode_note": "SONICS always sees one window of max_time seconds (the authors' "
+    "crop_or_pad); there is no full mode",
+    "input": "sonics",
+    "default_repo": Path("/workspace/repos/sonics"),
+    "code_dir": Path("."),
+    "repo_commit": "9156ffad151f797c71556923c4a02fa01fa8fc91",
+    "weights_option": False,
+    "weights_note": "its config.json is read from the same folder (both SHA-256 values are "
+    "checked)",
 }
 
 # models: folder of its score and log files (inside --scores-dir), datasets, modes, input
@@ -121,6 +153,31 @@ MODELS = {
         "weights_sha256": "1cf904f1d84c867c278cd42161df5367939d61cc28bfefd239bc995af59c2804",
         "repo_commit": "4acaa61dcef5f7610f43aa4d0b29c4559b970cd2",
         **SSL_MODEL,
+    },
+    # SONICS SpecTTTra-alpha, 5 s and 120 s checkpoints; shared settings in SONICS_MODEL above;
+    # input_samples = max_len of config.json (max_time * sample_rate, sonics/utils/config.py
+    # l. 12), checked against the loaded config by load_sonics
+    "sonics_5s": {
+        "folder": "05_sonics_5s",
+        "input_samples": 80000,  # 5 s at 16 kHz
+        "weights": SONICS_WEIGHTS_DIR / "sonics-spectttra-alpha-5s" / "pytorch_model.bin",
+        "weights_sha256": "bc816c92de53936a0de519e88f54337ef3a6df13731b17d69c84a85f95f4db2e",
+        "hf_config": SONICS_WEIGHTS_DIR / "sonics-spectttra-alpha-5s" / "config.json",
+        "hf_config_sha256": "92d133b34b6de96988fb6f516883b7f08adb0456a4d0676598fb1b996d25e828",
+        "hf_repo": "awsaf49/sonics-spectttra-alpha-5s",
+        "hf_revision": "d30e3553a5ab08a171bdffdbbd2d792ac7970d65",
+        **SONICS_MODEL,
+    },
+    "sonics_120s": {
+        "folder": "06_sonics_120s",
+        "input_samples": 1920000,  # 120 s at 16 kHz
+        "weights": SONICS_WEIGHTS_DIR / "sonics-spectttra-alpha-120s" / "pytorch_model.bin",
+        "weights_sha256": "082df7e387041b654315656efb891c07f831dcb01f9c047b74d33b2777a8373b",
+        "hf_config": SONICS_WEIGHTS_DIR / "sonics-spectttra-alpha-120s" / "config.json",
+        "hf_config_sha256": "3d89514e687194691661af57a9df0077f60d46a92480ad91840375e8ba2315b9",
+        "hf_repo": "awsaf49/sonics-spectttra-alpha-120s",
+        "hf_revision": "094b32a5545098a71c113f6ae9d5c55310564268",
+        **SONICS_MODEL,
     },
 }
 

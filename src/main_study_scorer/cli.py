@@ -60,9 +60,9 @@ def main(argv: list[str] | None = None) -> int:
         "--mode",
         nargs="+",
         choices=MODES,
-        default=MODES,
-        help="mode(s): original (the authors' cut / repeat) and / or full (whole recording); "
-        "default: both",
+        help="mode(s): original (the authors' input: cut / repeat, for SONICS the authors' "
+        "window) and / or full (whole recording); default: every mode of the model (speech "
+        "models: both; SONICS: original, it has no full mode)",
     )
     parser.add_argument(
         "--dataset",
@@ -96,8 +96,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         + "); its SHA-256 must still be the value of the plan for this model, so this option "
         "changes only where the file is, never which weights are used; not available for "
-        + ", ".join(name for name, model in MODELS.items() if not model.get("weights_option", True))
-        + " (the XLS-R file is loaded by the authors' code from <model-repo>/xlsr2_300m.pt)",
+        + "; ".join(
+            f"{name} ({model['weights_note']})"
+            for name, model in MODELS.items()
+            if not model.get("weights_option", True)
+        ),
     )
     parser.add_argument(
         "--recordings",
@@ -133,13 +136,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.weights is not None and not model_config.get("weights_option", True):
         parser.error(
             f"--weights is not available for {args.model}: the weights are "
-            f"{model_config['weights']} and the authors' code loads XLS-R from "
-            f"<model-repo>/{model_config['xlsr']}"
+            f"{model_config['weights']} and {model_config['weights_note']}"
         )
-    modes = [mode for mode in MODES if mode in args.mode]
+    # default: every mode of the model (speech models: original and full; SONICS: original)
+    chosen_modes = args.mode if args.mode is not None else model_config["modes"]
+    modes = [mode for mode in MODES if mode in chosen_modes]
     wrong_modes = [mode for mode in modes if mode not in model_config["modes"]]
     if wrong_modes:
-        parser.error(f"{args.model} has no mode(s) {wrong_modes}")
+        note = f": {model_config['mode_note']}" if "mode_note" in model_config else ""
+        parser.error(f"{args.model} has no mode(s) {wrong_modes}{note}")
     if "all" in args.dataset:
         datasets = model_config["datasets"]
     else:
@@ -204,6 +209,16 @@ def main(argv: list[str] | None = None) -> int:
                     f"expects {model_config['xlsr_sha256']} (XLS-R 300M)"
                 )
             weights_sha256 = f"{weights_sha256}+{xlsr_sha256}"
+        # SONICS models: also config.json of the checkpoint, read by the model; in the log both
+        # values, "<pytorch_model.bin>+<config.json>"
+        if "hf_config" in model_config:
+            hf_config_sha256 = sha256_file(model_config["hf_config"])
+            if hf_config_sha256 != model_config["hf_config_sha256"]:
+                raise ValueError(
+                    f"SHA-256 of {model_config['hf_config']} is {hf_config_sha256}, the plan "
+                    f"expects {model_config['hf_config_sha256']} for {args.model}"
+                )
+            weights_sha256 = f"{weights_sha256}+{hf_config_sha256}"
         if "patched_files" in model_config:
             # patched on purpose (bundled fairseq): commit, list of modified files and their
             # content; no git stops the program; in the log "<commit>+patch"
@@ -247,7 +262,7 @@ def main(argv: list[str] | None = None) -> int:
             predict,
             read_audio(first_path),
             modes,
-            model_config["input_samples"],
+            args.model,
             args.device,
         )
         print(f"Determinism check: ok ({first_path.name}, two equal scores per mode: {scores})")

@@ -9,6 +9,93 @@ determinism setting) or a column or value of the score files needs a new version
 `src/main_study_scorer/__init__.py` and an entry in this file, so every score can be traced back
 to the version that wrote it.
 
+## [0.5.0] - 2026-12-21
+
+### Added
+
+- **SONICS SpecTTTra-α** of `awsaf49/sonics` (Rahman et al.) at commit
+  `9156ffad151f797c71556923c4a02fa01fa8fc91`, in two variants with the same code and different
+  Hugging Face checkpoints: `sonics_5s` (folder `05_sonics_5s`) and `sonics_120s` (folder
+  `06_sonics_120s`); dataset `05_sonics` only (300 fake songs, label `fake` in the 12a list,
+  8 runs of the runner reports); default `--model-repo` `/workspace/repos/sonics`; normal git
+  commit check as for AASIST / RawNet2 (no patches):
+  - checkpoints (downloaded by `setup_runpod.sh` l. 254-268; the revisions are in the config
+    for documentation, not checked): `sonics_5s`
+    `/workspace/weights/sonics/sonics-spectttra-alpha-5s/` (HF
+    `awsaf49/sonics-spectttra-alpha-5s`, revision `d30e3553a5ab08a171bdffdbbd2d792ac7970d65`),
+    `pytorch_model.bin` SHA-256
+    `bc816c92de53936a0de519e88f54337ef3a6df13731b17d69c84a85f95f4db2e`, `config.json` SHA-256
+    `92d133b34b6de96988fb6f516883b7f08adb0456a4d0676598fb1b996d25e828`; `sonics_120s`
+    `/workspace/weights/sonics/sonics-spectttra-alpha-120s/` (HF
+    `awsaf49/sonics-spectttra-alpha-120s`, revision `094b32a5545098a71c113f6ae9d5c55310564268`),
+    `pytorch_model.bin` SHA-256
+    `082df7e387041b654315656efb891c07f831dcb01f9c047b74d33b2777a8373b`, `config.json` SHA-256
+    `3d89514e687194691661af57a9df0077f60d46a92480ad91840375e8ba2315b9`; both files are checked
+    at the start, a mismatch stops the program; `--weights` is refused (exit 2);
+  - only mode `original` (the model always sees one window); `--mode full` is refused (exit 2)
+    with the reason; `--dataset all` means `05_sonics`; a speech dataset is refused;
+  - **input** as the authors at evaluation (`AudioDataset.crop_or_pad` with
+    `random_sampling=False`, `sonics/utils/dataset.py` l. 38-60, `test.py` l. 88; then
+    `normalize="std"`, l. 75-76), copied as pure functions (`audio/sonics_crop_or_pad.py`,
+    `audio/sonics_std_normalize.py`, tested bit for bit against a copy of the authors' code):
+    longer recordings give **one window of `max_len` samples starting at
+    `int((len - max_len) / 4 * 3)`** (at 3/4 of the surplus, not the first `max_len` samples),
+    shorter ones are **zero-padded at the end**; then division by `max(std, 1e-6)`. `skip_time`
+    is off (`config.json`), not applied. `max_len` = 80,000 / 1,920,000 (`config.json`;
+    `max_time * sample_rate`, `sonics/utils/config.py` l. 12), also checked against the loaded
+    config. The authors divide in place; the scorer returns a new array (same values), so the
+    recording read by the scorer is never changed (the crop can return a view of it);
+  - audio read with soundfile as float32, as for the other models. The authors use
+    `librosa.load(path, sr=None)` (`dataset.py` l. 64), which does not resample; our files are
+    16 kHz mono WAV float, the rate of the config, so there is no resampling in either case
+    (not checked by running both readers);
+  - **the window depends on the length of the recording**: in the trim run the 5 s model hears a
+    slightly different part of the song, and for the 120 s model some recordings change from
+    "cropped / exactly 120 s" to "zero-padded" (from the runner report, column
+    `num_samples_after`: 147 of 300 recordings are shorter than 120 s in the other runs, 175 in
+    `trim_both`, i.e. 28 recordings of exactly 120 s become shorter). This is the authors'
+    method and is kept on purpose;
+  - loaded as `HFAudioClassifier.from_pretrained` does for a local folder (`hf_model.py`
+    l. 31-44): `HFAudioClassifier(config.json)`, `torch.load(..., weights_only=True)` (explicit;
+    `from_pretrained` leaves it to the torch default), **`load_state_dict(strict=False)` as the
+    authors**; `missing_keys` and `unexpected_keys` are printed in the start output, the scorer
+    does not stop on them (on the pod both were empty for both checkpoints). The package
+    `sonics` (editable install) must be imported from `--model-repo`, otherwise the program
+    stops (the checked commit must be the code that runs);
+  - **float32, no autocast**: the authors evaluate with mixed precision
+    (`environment.mixed_precision` true in `config.json`; `train.py` l. 161-163; the mel
+    spectrogram is float32 there too, `feature.py` l. 65-70); the scorer keeps float32 like the
+    other models. Small numerical difference, not a different method;
+  - one file at a time, `no_grad`, evaluation mode; after the forward pass every submodule must
+    still be in evaluation mode and the output must have shape (1, 1), otherwise
+    `RuntimeError` (in the determinism check this stops the program). `TIMM_FUSED_ATTN` is not
+    set: timm's fused attention may change the last digits; repeatability is covered by the
+    determinism check at the start;
+  - **scores**: one raw logit of class "fake" (`num_classes` 1; fake = 1, `data_split.py`
+    l. 10-14; the authors apply a sigmoid and threshold 0.5, `train.py` l. 171-177) in
+    **`score_spoof`**; **`score_bonafide` is empty**. Higher `score_spoof` = more likely
+    AI-generated, the **opposite direction** to `score_bonafide` of the speech models. The
+    determinism check compares both values (the empty one too); resume and the summary do not
+    read scores;
+  - log values (columns unchanged): `weights_sha256` =
+    `"<pytorch_model.bin SHA-256>+<config.json SHA-256>"`, `model_repo_commit` = the commit.
+- `audio/prepare_input.py`: the input of each model; SONICS as above, the other models
+  `fit_length` with the same arguments as before.
+- New files: `audio/prepare_input.py`, `audio/sonics_crop_or_pad.py`,
+  `audio/sonics_std_normalize.py`, `models/sonics/__init__.py`, `models/sonics/load_sonics.py`,
+  `models/sonics/predict_sonics.py`.
+
+### Changed
+
+- `--mode`: the default is every mode of the model (speech models: `original full` as before;
+  SONICS: `original`). `--weights`: the refusal and `--help` give the reason per model
+  (`weights_note` in the config; the wav2vec message is unchanged).
+- `check_determinism` takes the model name instead of the input length; it and `score_dataset`
+  call `prepare_input` instead of `fit_length`. AASIST, RawNet2, `wav2vec_la` and `wav2vec_df`
+  are scored exactly as in 0.4.0 (same function, same arguments, same checks).
+- Checked on this computer without torch: tests (`tests/main_study_scorer/`, 168 tests); the SONICS models
+  have not been run yet (to do on the pod).
+
 ## [0.4.0] - 2026-12-21
 
 ### Added

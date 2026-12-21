@@ -86,6 +86,8 @@ def test_model_folders():
         "02_rawnet2",
         "03_wav2vec_la",
         "04_wav2vec_df",
+        "05_sonics_5s",
+        "06_sonics_120s",
     ]
 
 
@@ -159,10 +161,99 @@ def test_other_models_have_no_xlsr_and_no_patches():
         assert not {"xlsr", "patched_files", "patch_checks", "weights_option"} & set(MODELS[name])
 
 
+def test_speech_models_keep_their_input():
+    """No "input" key: the speech models get fit_length (prepare_input), no config.json."""
+    for name in ["aasist", "rawnet2", "wav2vec_la", "wav2vec_df"]:
+        assert not {"input", "hf_config", "mode_note"} & set(MODELS[name])
+
+
 @pytest.mark.parametrize("name", ["wav2vec_la", "wav2vec_df"])
 def test_weights_option_refused_for_wav2vec(name, capsys):
     with pytest.raises(SystemExit) as stop:
         main(["--model", name, "--dataset", "all", "--weights", "/data/x.pth"])
 
     assert stop.value.code == 2
-    assert f"--weights is not available for {name}" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert f"--weights is not available for {name}" in err
+    # the message of 0.4.0, unchanged
+    assert "and the authors' code loads XLS-R from <model-repo>/xlsr2_300m.pt" in err
+
+
+@pytest.mark.parametrize(
+    ("name", "folder", "max_len", "weights_sha256", "config_sha256", "revision"),
+    [
+        (
+            "sonics_5s",
+            "sonics-spectttra-alpha-5s",
+            80000,
+            "bc816c92de53936a0de519e88f54337ef3a6df13731b17d69c84a85f95f4db2e",
+            "92d133b34b6de96988fb6f516883b7f08adb0456a4d0676598fb1b996d25e828",
+            "d30e3553a5ab08a171bdffdbbd2d792ac7970d65",
+        ),
+        (
+            "sonics_120s",
+            "sonics-spectttra-alpha-120s",
+            1920000,
+            "082df7e387041b654315656efb891c07f831dcb01f9c047b74d33b2777a8373b",
+            "3d89514e687194691661af57a9df0077f60d46a92480ad91840375e8ba2315b9",
+            "094b32a5545098a71c113f6ae9d5c55310564268",
+        ),
+    ],
+)
+def test_sonics_settings(name, folder, max_len, weights_sha256, config_sha256, revision):
+    model = MODELS[name]
+    checkpoint = Path("/workspace/weights/sonics") / folder
+    assert model["datasets"] == ["05_sonics"]
+    assert model["modes"] == ["original"]
+    assert model["input"] == "sonics"
+    assert model["input_samples"] == max_len
+    assert model["default_repo"] == Path("/workspace/repos/sonics")
+    assert weights_path(name, model["default_repo"]) == checkpoint / "pytorch_model.bin"
+    assert model["weights_sha256"] == weights_sha256
+    assert model["hf_config"] == checkpoint / "config.json"
+    assert model["hf_config_sha256"] == config_sha256
+    assert model["hf_repo"] == f"awsaf49/{folder}"
+    assert model["hf_revision"] == revision
+    assert model["repo_commit"] == "9156ffad151f797c71556923c4a02fa01fa8fc91"
+    assert model["weights_option"] is False
+    assert "patched_files" not in model  # normal git commit check
+
+
+@pytest.mark.parametrize("name", ["sonics_5s", "sonics_120s"])
+def test_weights_option_refused_for_sonics(name, capsys):
+    with pytest.raises(SystemExit) as stop:
+        main(["--model", name, "--dataset", "all", "--weights", "/data/x.bin"])
+
+    assert stop.value.code == 2
+    err = capsys.readouterr().err
+    assert f"--weights is not available for {name}" in err
+    assert "config.json is read from the same folder" in err
+
+
+@pytest.mark.parametrize("name", ["sonics_5s", "sonics_120s"])
+def test_full_mode_refused_for_sonics(name, capsys):
+    with pytest.raises(SystemExit) as stop:
+        main(["--model", name, "--dataset", "all", "--mode", "full"])
+
+    assert stop.value.code == 2
+    err = capsys.readouterr().err
+    assert f"{name} has no mode(s) ['full']" in err
+    assert "there is no full mode" in err
+
+
+@pytest.mark.parametrize("name", ["sonics_5s", "sonics_120s"])
+def test_speech_dataset_refused_for_sonics(name, capsys):
+    with pytest.raises(SystemExit) as stop:
+        main(["--model", name, "--dataset", "01_asvspoof_2019"])
+
+    assert stop.value.code == 2
+    assert f"{name} does not score ['01_asvspoof_2019']" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", ["aasist", "rawnet2", "wav2vec_la", "wav2vec_df"])
+def test_sonics_dataset_refused_for_speech_models(name, capsys):
+    with pytest.raises(SystemExit) as stop:
+        main(["--model", name, "--dataset", "05_sonics"])
+
+    assert stop.value.code == 2
+    assert f"{name} does not score ['05_sonics']" in capsys.readouterr().err
