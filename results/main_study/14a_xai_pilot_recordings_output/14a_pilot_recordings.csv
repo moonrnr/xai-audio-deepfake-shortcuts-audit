@@ -1,0 +1,11 @@
+dataset,subset,file_id,label,path,attack_id,speaker_id,codec,transmission,source,vocoder,trim,fake_type,bandwidth_hz,resample_via_hz
+01_asvspoof_2019,eval,LA_E_8983191,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_8983191.flac,bonafide,LA_0019,,,,,,,8000.0,8000
+01_asvspoof_2019,eval,LA_E_8889087,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_8889087.flac,A13,LA_0006,,,,,,,8000.0,8000
+02_asvspoof_2021_la,eval,LA_E_8537500,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_8537500.flac,bonafide,LA_0014,opus,loc_tx,,,notrim,,7960.0,8000
+02_asvspoof_2021_la,eval,LA_E_8710362,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_8710362.flac,A18,LA_0042,alaw,sin_tx,,,notrim,,3760.0,4000
+03_asvspoof_2021_df,eval,DF_E_4632356,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4632356.flac,bonafide,TMF1,oggm4a,,vcc2020,bonafide,notrim,,8000.0,8000
+03_asvspoof_2021_df,eval,DF_E_4667002,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4667002.flac,Task2-team19,TMF1,high_mp3,,vcc2020,neural_vocoder_nonautoregressive,notrim,,7160.0,8000
+04_in_the_wild,all,6017,bonafide,datasets/04_in_the_wild/release_in_the_wild/6017.wav,bonafide,Bill Clinton,,,,,,,7640.0,8000
+04_in_the_wild,all,6339,spoof,datasets/04_in_the_wild/release_in_the_wild/6339.wav,,Bill Clinton,,,,,,,7560.0,8000
+05_sonics,test,fake_53681_udio_1,fake,datasets/05_sonics/fake_songs/fake_songs_10/fake_53681_udio_1.mp3,udio-120s,,,,,,,full fake,7280.0,8000
+05_sonics,test,fake_31261_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_06/fake_31261_udio_0.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000

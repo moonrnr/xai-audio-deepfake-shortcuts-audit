@@ -100,7 +100,7 @@ if [ -n "$REQS" ]; then
   uv pip install -r "$REQS"
 else
   echo "   WARNING: requirements-gpu.txt not found, installing without pinned versions"
-  uv pip install numpy soundfile pyyaml torchcontrib tensorboard
+  uv pip install numpy soundfile pyyaml torchcontrib tensorboard captum==0.9.0
 fi
 
 mkdir -p "$WS/repos" "$WS/weights" "$WS/data" "$WS/outputs" "$WS/scripts"
@@ -309,6 +309,12 @@ print("GPU:", torch.cuda.get_device_name(0), "| compute capability:", cc)
 # 8.9 = RTX 4090 (Ada), 12.0 = RTX 5090 / RTX PRO 4500 / RTX PRO 6000 (Blackwell)
 if cc not in [(8, 9), (12, 0)]:
     print("   WARNING: unusual GPU, check that the results are comparable")
+# captum (explanation maps) is part of the base environment, so it is always checked
+try:
+    import captum
+    print("captum:", captum.__version__)
+except Exception as e:
+    print("   ERROR: captum does not import:", e); ok = False
 if os.environ.get("DO_W2V2") == "1":
     try:
         import fairseq
