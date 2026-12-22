@@ -9,6 +9,72 @@ Any change that can change a map (the STFT, the grid, a background, a method, th
 column or value of the map files needs a new version in `src/main_study_explainer/__init__.py`
 and an entry in this file, so every map can be traced back to the version that wrote it.
 
+## [0.2.0] - 2026-12-22
+
+### Added
+
+- **Command line** `python -m main_study_explainer` (`cli.py`, `__main__.py`): one model per
+  run; `--model`, `--method` (occlusion, ig, grad_cam, all), `--background` (zeros, noise, all),
+  `--grid` (main, fine), `--mode` (original, full; SONICS only original), `--recordings`
+  (default: the 10 pilot recordings of notebook 14a), `--audio-dir`
+  (`<audio-dir>/<dataset>/identity/<file_id>.wav`), `--model-repo` and `--scores-dir` (defaults
+  as in the scorer), `--output-dir`, `--save-raw`, `--check-stft`, `--limit`, `--device`.
+  torch and captum are imported only inside the functions that need them (`--help` and the
+  tests work without them). The model is loaded with the scorer's `load_model`,
+  `weights_path`, `set_determinism` and `device_info`; the scorer's SHA-256 and git checks are
+  not repeated (`--check-stft` compares the scores with the scorer's results).
+- **Input of the methods**: `read_audio` -> `prepare_input` -> `compute_stft` (librosa) -> tensor
+  (1, 257, frames, 2) float64 (`torch_model/stft_tensor.py`). One common forward function
+  (`torch_model/stft_forward.py`, `make_forward.py`): complex -> `torch.istft` (same settings as
+  `config.py`; length = model input) -> float32 -> model -> explained score (`model_score.py`):
+  speech models logit bona fide - logit spoof (RawNet2: difference of the log-probabilities,
+  equal to the difference of its logits), SONICS its logit "fake".
+- **Occlusion** (`methods/occlusion_map.py`): `captum.attr.Occlusion`, window = one grid cell
+  (bins, frames, 2), strides the same, baselines = background (zeros = captum's default 0,
+  noise = STFT of `make_background`). **Known, very small difference:** captum steps the
+  window from the start, so the Nyquist bin (256) is a window of its own (extra row) and for
+  SONICS the frame after the last full step is one too (extra column); both are dropped, so the
+  last band of the map covers bins 240-255 and the last SONICS column its first full step.
+- **Integrated Gradients** (`methods/integrated_gradients_map.py`):
+  `captum.attr.IntegratedGradients` with its defaults (50 steps), baselines = background,
+  `return_convergence_delta=True`, only `internal_batch_size=1` (GPU memory of the 120 s songs);
+  raw result = real + imaginary part (257, frames), map = `map_to_grid`.
+- **Grad-CAM** (`methods/grad_cam_map.py`, `grad_cam_edges.py`): `captum.attr.LayerGradCam`
+  with its defaults (signs kept), no background, computed once per recording; layers
+  (`config.GRAD_CAM_LAYERS`, checked in the authors' code): aasist `encoder.5` (64 x 23 x 29,
+  frequency rows = sinc filters 3r..3r+2 with edges `model.conv_time.mel`, up to 7,692 Hz),
+  rawnet2 `block5` (time), wav2vec `encoder.5` (64 x 42 x 67, averaged over the 42 rows of
+  learned features -> time), SONICS the temporal and spectral tokenizer convolutions (two maps
+  `grad_cam_time` and `grad_cam_frequency`; mel bands with `grid/mel_band_edges.py`, HTK scale);
+  time axis in equal steps over the model input. `grid/coarse_to_grid.py` gives every grid cell
+  the value of the coarse cell that contains its middle; outside the coarse cells NaN (empty
+  field in the CSV; later code must use `nansum` / `nanmean`).
+- **Gradients**: cuDNN off for RawNet2 (GRU without cuDNN backward in evaluation mode) during IG
+  and Grad-CAM, the other cuDNN flags kept (`torch_model/gradient_context.py`); wav2vec
+  `feature_grad_mult` set to 1.0 after loading, the old value printed
+  (`torch_model/prepare_for_gradients.py`); the wav2vec 2.0 part is checked not to switch to
+  training mode.
+- **Files**: one CSV per map in
+  `results/main_study/main_study_explainer_output/<model folder>/<map>_<background>_<grid>_<mode>/<file_id>.csv`
+  (Grad-CAM without background; first column `hz` = lower band edge, other columns = start of
+  the time step in seconds); with `--save-raw` the raw result as float32 `.npz`
+  (`np.savez_compressed`) with its axes in `outputs/main_study/main_study_explainer_raw/` (same
+  subfolders); log `<model>_explainer_log.csv` with one row per map (`config.LOG_COLUMNS`,
+  `map_sum` ignores NaN). A map file that exists is skipped (the raw file is written first), so
+  the same command continues an interrupted run; an error of one map (also out of GPU memory)
+  is logged with its message, the memory is freed and the run goes on; exit code 1 if there
+  were errors.
+- **`--check-stft`** (plan step 1.5, `check/`): only checks and stops. For every recording the
+  explained score from the scorer's CSV (run identity; a warning and an empty column if it is
+  missing), of the plain input (the scorer's predict function) and after STFT and back (the
+  common forward function); OK = every difference <= 0.001 and the same decision. For the first
+  recording captum Occlusion (noise, main grid) against `replace_cell` -> `invert_stft` ->
+  predict for three cells where both cover the same bins and frames (first, middle, last but
+  one row and column). Both tables are printed and saved as CSV in the folder of the model;
+  last line `ALL OK` or the list of problems; exit code 1 if something is not OK.
+- Tests (without torch): `coarse_to_grid`, `mel_band_edges`, map CSV written and read back, map
+  paths, choice of recordings, scores of the scorer, `--help` without torch.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
