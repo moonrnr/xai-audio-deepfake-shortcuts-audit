@@ -5,8 +5,9 @@ import pytest
 import soundfile as sf
 
 from xai_audio_deepfake_shortcuts_audit.audio.load_audio import load_audio
+from xai_audio_deepfake_shortcuts_audit.utils.find_repo_root import find_repo_root
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = find_repo_root(Path(__file__).resolve().parent)
 ASVSPOOF_FILE = (
     REPO_ROOT
     / "datasets"
