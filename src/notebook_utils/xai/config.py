@@ -1,0 +1,40 @@
+"""Colours and limits of the figures of the XAI notebooks (14b-14e)."""
+
+from main_study_explainer.config import SAMPLE_RATE_HZ
+
+# maps: diverging colour map centred at 0 (red = plus, blue = minus); empty cells (NaN, e.g.
+# Grad-CAM outside its layer) in light grey
+MAP_CMAP = "RdBu_r"
+NAN_COLOR = "lightgrey"
+
+# spectrogram of the model input: dB relative to its loudest value (0 dB), floor DB_RANGE below
+SPECTROGRAM_CMAP = "viridis"
+DB_RANGE = 80.0
+
+# colour limit of the maps: this percentile of the absolute values (larger values get the end
+# colour and an arrow on the colour bar)
+COLOUR_PERCENTILE = 99.0
+
+# highest frequency of every panel (Nyquist frequency at 16 kHz)
+MAX_HZ = SAMPLE_RATE_HZ / 2
+
+# resolution of the saved figures (the same as save_figure)
+FIGURE_DPI = 200
+
+# zeros and noise background in every chart (Okabe-Ito: bluish green and orange, so they are not
+# mixed up with the red and blue of the maps); the same colours in all XAI notebooks
+BACKGROUND_COLORS = {"zeros": "#009E73", "noise": "#E69F00"}
+
+# boxes around the strongest cells: the red and blue ends of MAP_CMAP (plus, minus)
+BOX_COLORS = {"plus": "#B2182B", "minus": "#2166AC"}
+
+# number of strongest cells with a box, and the grey spectrogram under the boxes (loud = dark)
+N_STRONGEST = 10
+GREY_CMAP = "gray_r"
+
+# silence outside the speech bounds in the charts (light grey) and the silence bar of chart 4
+SILENCE_COLOR = "0.88"
+SILENCE_BAR_COLOR = "0.55"
+
+# labels of the recordings as written in titles
+LABEL_TEXT = {"bonafide": "bona fide", "spoof": "spoof", "fake": "fake", "real": "real"}
