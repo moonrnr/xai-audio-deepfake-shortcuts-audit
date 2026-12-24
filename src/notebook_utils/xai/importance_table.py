@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from notebook_utils.xai.importance_shares import importance_shares
+from notebook_utils.xai.random_grid_map import random_grid_map
 from notebook_utils.xai.read_map import read_map
 from notebook_utils.xai.read_model_input import read_model_input
 from notebook_utils.xai.silence_columns import silence_columns
@@ -28,7 +29,8 @@ def importance_table(
     :param recordings: pilot_recordings (dataset, file_id, label).
     :param model_names: Models that explained these recordings.
     :param maps_dir: Folder of the maps (main_study_explainer_output).
-    :param map_name: "occlusion", "ig", "grad_cam", "grad_cam_time" or "grad_cam_frequency".
+    :param map_name: "occlusion", "ig", "grad_cam", "grad_cam_time", "grad_cam_frequency" or
+        "random" (random_grid_map with the file_id, not read from a file; backgrounds [None]).
     :param backgrounds: e.g. ["zeros", "noise"]; [None] for Grad-CAM.
     :param audio_dir: Folder with the dataset folders for the speech bounds; None = no silence
         columns (songs get NaN).
@@ -45,7 +47,12 @@ def importance_table(
                 )
                 bound_times = speech_bound_times(waveform, len(model_input))
             for background in backgrounds:
-                one_map = read_map(maps_dir, model_name, map_name, background, recording.file_id)
+                if map_name == "random":
+                    one_map = random_grid_map(model_name, recording.file_id)
+                else:
+                    one_map = read_map(
+                        maps_dir, model_name, map_name, background, recording.file_id
+                    )
                 if audio_dir is not None:
                     silence = silence_columns(one_map["s_edges"], bound_times)
                 shares = importance_shares(one_map["values"], "time")

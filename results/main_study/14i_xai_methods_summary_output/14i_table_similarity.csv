@@ -1,0 +1,69 @@
+model,dataset,file_id,label,pair,axis,background,spearman,n_cells,chance_low,chance_high,inside_band
+aasist,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – IG,time + frequency,zeros,0.8610106890100026,656,-0.0749888992795265,0.07827816210826206,False
+aasist,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – IG,time + frequency,noise,0.5546369244367875,656,-0.07516972756915115,0.07122899716509848,False
+aasist,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – IG,time + frequency,zeros,0.7678776964591896,656,-0.0724555069881608,0.08008012229411235,False
+aasist,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – IG,time + frequency,noise,0.6209177685424658,656,-0.07562569478677435,0.0761052361440549,False
+rawnet2,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – IG,time + frequency,zeros,0.9019031930454627,656,-0.07551021168319275,0.07909665867597572,False
+rawnet2,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – IG,time + frequency,noise,0.6909101377653685,656,-0.07625911027617358,0.07397985432909886,False
+rawnet2,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – IG,time + frequency,zeros,0.762012793470717,656,-0.07679174950462185,0.08263128808985652,False
+rawnet2,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – IG,time + frequency,noise,0.6090570516477116,656,-0.07513286943766663,0.07915107056337685,False
+wav2vec_la,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – IG,time + frequency,zeros,0.614547104436217,656,-0.08241221788823754,0.07361970913995435,False
+wav2vec_la,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – IG,time + frequency,noise,0.2661233718370855,656,-0.07471824630669187,0.07777584826852135,False
+wav2vec_la,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – IG,time + frequency,zeros,0.4665874600478126,656,-0.07895331747501347,0.07606161240588878,False
+wav2vec_la,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – IG,time + frequency,noise,0.38102171961787507,656,-0.08381039881166391,0.0760982125741983,False
+wav2vec_df,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – IG,time + frequency,zeros,0.22544607036074263,656,-0.07628084226277332,0.07248498794850118,False
+wav2vec_df,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – IG,time + frequency,noise,0.033155417834330715,656,-0.0740936067795599,0.07629220812792456,True
+wav2vec_df,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – IG,time + frequency,zeros,0.5021967676060081,656,-0.07390676046676738,0.07757473925385443,False
+wav2vec_df,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – IG,time + frequency,noise,0.20853873826728844,656,-0.07605281835693589,0.07545506744332703,False
+aasist,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – Grad-CAM,time + frequency,zeros,0.3953158336840693,615,-0.0779142420803092,0.07649411035449939,False
+aasist,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – Grad-CAM,time + frequency,noise,0.17081267720339552,615,-0.0779142420803092,0.07649411035449939,False
+aasist,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – Grad-CAM,time + frequency,zeros,0.009329212845447672,615,-0.07500913770195831,0.07764339143725353,True
+aasist,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – Grad-CAM,time + frequency,noise,0.046347535283106665,615,-0.07500913770195831,0.07764339143725353,True
+rawnet2,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – Grad-CAM,time,zeros,0.5361731787829067,41,-0.30219086225798586,0.30760921672107233,False
+rawnet2,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – Grad-CAM,time,noise,0.4947950699410089,41,-0.30219086225798586,0.30760921672107233,False
+rawnet2,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – Grad-CAM,time,zeros,-0.0006968944647056465,41,-0.3137462436008865,0.321538394834376,True
+rawnet2,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – Grad-CAM,time,noise,0.048695500721307045,41,-0.3137462436008865,0.321538394834376,True
+wav2vec_la,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – Grad-CAM,time,zeros,-0.3266550522648084,41,-0.29270470383275266,0.31918118466898965,False
+wav2vec_la,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – Grad-CAM,time,noise,0.3742160278745645,41,-0.29270470383275266,0.31918118466898965,False
+wav2vec_la,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – Grad-CAM,time,zeros,-0.318815331010453,41,-0.3069991289198607,0.2912761324041811,False
+wav2vec_la,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – Grad-CAM,time,noise,0.05104529616724739,41,-0.3069991289198607,0.2912761324041811,True
+wav2vec_df,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – Grad-CAM,time,zeros,0.12299651567944254,41,-0.3079224738675959,0.32429442508710804,True
+wav2vec_df,01_asvspoof_2019,LA_E_8983191,bonafide,occlusion – Grad-CAM,time,noise,0.11620209059233452,41,-0.3079224738675959,0.32429442508710804,True
+wav2vec_df,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – Grad-CAM,time,zeros,0.1088850174216028,41,-0.30575348432055754,0.31461672473867586,True
+wav2vec_df,01_asvspoof_2019,LA_E_8889087,spoof,occlusion – Grad-CAM,time,noise,0.25940766550522654,41,-0.30575348432055754,0.31461672473867586,True
+aasist,01_asvspoof_2019,LA_E_8983191,bonafide,IG – Grad-CAM,time + frequency,zeros,0.40359427798522807,615,-0.0779142420803092,0.07649411035449939,False
+aasist,01_asvspoof_2019,LA_E_8983191,bonafide,IG – Grad-CAM,time + frequency,noise,0.3071380890293639,615,-0.0779142420803092,0.07649411035449939,False
+aasist,01_asvspoof_2019,LA_E_8889087,spoof,IG – Grad-CAM,time + frequency,zeros,0.02954419594968088,615,-0.07500913770195831,0.07764339143725353,True
+aasist,01_asvspoof_2019,LA_E_8889087,spoof,IG – Grad-CAM,time + frequency,noise,0.01768262048811324,615,-0.07500913770195831,0.07764339143725353,True
+rawnet2,01_asvspoof_2019,LA_E_8983191,bonafide,IG – Grad-CAM,time,zeros,0.4116904050248606,41,-0.30219086225798586,0.30760921672107233,False
+rawnet2,01_asvspoof_2019,LA_E_8983191,bonafide,IG – Grad-CAM,time,noise,0.4334683570469121,41,-0.30219086225798586,0.30760921672107233,False
+rawnet2,01_asvspoof_2019,LA_E_8889087,spoof,IG – Grad-CAM,time,zeros,-0.04765015902424857,41,-0.3137462436008865,0.321538394834376,True
+rawnet2,01_asvspoof_2019,LA_E_8889087,spoof,IG – Grad-CAM,time,noise,-0.19234287225875843,41,-0.3137462436008865,0.321538394834376,True
+wav2vec_la,01_asvspoof_2019,LA_E_8983191,bonafide,IG – Grad-CAM,time,zeros,-0.26498257839721256,41,-0.29270470383275266,0.31918118466898965,True
+wav2vec_la,01_asvspoof_2019,LA_E_8983191,bonafide,IG – Grad-CAM,time,noise,-0.25557491289198614,41,-0.29270470383275266,0.31918118466898965,True
+wav2vec_la,01_asvspoof_2019,LA_E_8889087,spoof,IG – Grad-CAM,time,zeros,-0.41986062717770045,41,-0.3069991289198607,0.2912761324041811,False
+wav2vec_la,01_asvspoof_2019,LA_E_8889087,spoof,IG – Grad-CAM,time,noise,0.04198606271777005,41,-0.3069991289198607,0.2912761324041811,True
+wav2vec_df,01_asvspoof_2019,LA_E_8983191,bonafide,IG – Grad-CAM,time,zeros,-0.01777003484320558,41,-0.3079224738675959,0.32429442508710804,True
+wav2vec_df,01_asvspoof_2019,LA_E_8983191,bonafide,IG – Grad-CAM,time,noise,0.052090592334494784,41,-0.3079224738675959,0.32429442508710804,True
+wav2vec_df,01_asvspoof_2019,LA_E_8889087,spoof,IG – Grad-CAM,time,zeros,-0.34843205574912894,41,-0.30575348432055754,0.31461672473867586,False
+wav2vec_df,01_asvspoof_2019,LA_E_8889087,spoof,IG – Grad-CAM,time,noise,-0.2557491289198607,41,-0.30575348432055754,0.31461672473867586,True
+sonics_5s,05_sonics,fake_53681_udio_1,fake,occlusion – IG,time + frequency,zeros,0.7628689270395426,800,-0.06785252063736924,0.07014283485212483,False
+sonics_5s,05_sonics,fake_53681_udio_1,fake,occlusion – IG,time + frequency,noise,0.4651911502813812,800,-0.06852226236121772,0.07356181736489216,False
+sonics_120s,05_sonics,fake_53681_udio_1,fake,occlusion – IG,time + frequency,zeros,0.5957610875707396,1920,-0.042106462356386064,0.04725032239596748,False
+sonics_120s,05_sonics,fake_53681_udio_1,fake,occlusion – IG,time + frequency,noise,0.5199850792229191,1920,-0.04509287035847679,0.045304806011123265,False
+sonics_5s,05_sonics,fake_53681_udio_1,fake,occlusion – Grad-CAM,time,zeros,-0.002929171668667467,50,-0.28819687875150063,0.2779087635054021,True
+sonics_5s,05_sonics,fake_53681_udio_1,fake,occlusion – Grad-CAM,time,noise,0.2266986794717887,50,-0.28819687875150063,0.2779087635054021,True
+sonics_120s,05_sonics,fake_53681_udio_1,fake,occlusion – Grad-CAM,time,zeros,0.15458712410584063,120,-0.1868216542815473,0.17864834363497462,True
+sonics_120s,05_sonics,fake_53681_udio_1,fake,occlusion – Grad-CAM,time,noise,0.12932842558511004,120,-0.1868216542815473,0.17864834363497462,True
+sonics_5s,05_sonics,fake_53681_udio_1,fake,occlusion – Grad-CAM,frequency,zeros,-0.4705882352941176,16,-0.4795588235294118,0.5001470588235293,True
+sonics_5s,05_sonics,fake_53681_udio_1,fake,occlusion – Grad-CAM,frequency,noise,-0.7058823529411764,16,-0.4795588235294118,0.5001470588235293,False
+sonics_120s,05_sonics,fake_53681_udio_1,fake,occlusion – Grad-CAM,frequency,zeros,0.3852941176470588,16,-0.5148529411764706,0.5147794117647059,True
+sonics_120s,05_sonics,fake_53681_udio_1,fake,occlusion – Grad-CAM,frequency,noise,0.7352941176470589,16,-0.5148529411764706,0.5147794117647059,False
+sonics_5s,05_sonics,fake_53681_udio_1,fake,IG – Grad-CAM,time,zeros,0.042785114045618244,50,-0.28819687875150063,0.2779087635054021,True
+sonics_5s,05_sonics,fake_53681_udio_1,fake,IG – Grad-CAM,time,noise,0.19154861944777912,50,-0.28819687875150063,0.2779087635054021,True
+sonics_120s,05_sonics,fake_53681_udio_1,fake,IG – Grad-CAM,time,zeros,-0.13293978748524204,120,-0.1868216542815473,0.17864834363497462,True
+sonics_120s,05_sonics,fake_53681_udio_1,fake,IG – Grad-CAM,time,noise,0.04992013334259323,120,-0.1868216542815473,0.17864834363497462,True
+sonics_5s,05_sonics,fake_53681_udio_1,fake,IG – Grad-CAM,frequency,zeros,-0.3323529411764706,16,-0.4795588235294118,0.5001470588235293,True
+sonics_5s,05_sonics,fake_53681_udio_1,fake,IG – Grad-CAM,frequency,noise,-0.7411764705882353,16,-0.4795588235294118,0.5001470588235293,False
+sonics_120s,05_sonics,fake_53681_udio_1,fake,IG – Grad-CAM,frequency,zeros,0.411764705882353,16,-0.5148529411764706,0.5147794117647059,True
+sonics_120s,05_sonics,fake_53681_udio_1,fake,IG – Grad-CAM,frequency,noise,0.7352941176470589,16,-0.5148529411764706,0.5147794117647059,False

@@ -17,12 +17,15 @@ def plot_xai_figure(
     bound_times: dict | None = None,
     panel_width: float = 6.0,
     show: bool = True,
+    colorbar_per_map: bool = False,
 ) -> None:
     """Draw the spectrogram of the model input above every column and the maps below it, and
     save the figure.
 
     All panels have the same axes: time of the model input (0 to its end) and 0-MAX_HZ. Each
     map row has its own colour bar (its limit), with arrows for values beyond the limit.
+    With colorbar_per_map=True every map has its own colour bar instead; a row with "limits"
+    (one per map) then gives every map its own limit (e.g. Grad-CAM next to a random map).
 
     :param spectrogram: spectrogram_db of the model input.
     :param rows: figure_rows (the same number of maps in every row = number of columns).
@@ -33,6 +36,7 @@ def plot_xai_figure(
     :param panel_width: Width of one column in inches.
     :param show: True = save and show in the notebook (save_figure); False = only save, at the
         same resolution (e.g. a large version that is not shown).
+    :param colorbar_per_map: True = one colour bar per map (row["limits"] or row["limit"]).
     """
     n_columns = len(rows[0]["maps"])
     fig, axes = plt.subplots(
@@ -58,14 +62,20 @@ def plot_xai_figure(
             draw_speech_bounds(ax, bound_times, "white")
     fig.colorbar(mesh, ax=axes[0, :], label="level [dB]", pad=0.01)
     for row, row_axes in zip(rows, axes[1:], strict=True):
-        for ax, one_map, map_title in zip(row_axes, row["maps"], row["titles"], strict=True):
+        limits = row["limits"] if "limits" in row else [row["limit"]] * len(row["maps"])
+        for ax, one_map, map_title, limit in zip(
+            row_axes, row["maps"], row["titles"], limits, strict=True
+        ):
             mesh = plot_map(
-                ax, one_map["values"], one_map["hz_edges"], one_map["s_edges"], row["limit"], x_end
+                ax, one_map["values"], one_map["hz_edges"], one_map["s_edges"], limit, x_end
             )
             ax.set_title(map_title, fontsize=10)
             if bound_times is not None:
                 draw_speech_bounds(ax, bound_times, "black")
-        fig.colorbar(mesh, ax=row_axes, label=colorbar_label, extend="both", pad=0.01)
+            if colorbar_per_map:
+                fig.colorbar(mesh, ax=ax, label=colorbar_label, extend="both", pad=0.01)
+        if not colorbar_per_map:
+            fig.colorbar(mesh, ax=row_axes, label=colorbar_label, extend="both", pad=0.01)
     for ax in axes[:, 0]:
         ax.set_ylabel("frequency [Hz]")
     for ax in axes[-1]:

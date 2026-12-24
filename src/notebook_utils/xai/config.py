@@ -1,4 +1,4 @@
-"""Colours and limits of the figures of the XAI notebooks (14b-14h)."""
+"""Colours and limits of the figures of the XAI notebooks (14b-14i)."""
 
 from main_study_explainer.config import SAMPLE_RATE_HZ
 
@@ -44,6 +44,14 @@ GREY_CMAP = "gray_r"
 # silence outside the speech bounds in the charts (light grey) and the silence bar of chart 4
 SILENCE_COLOR = "0.88"
 SILENCE_BAR_COLOR = "0.55"
+
+# notebook 14i: the random map (bars) and the range of similarity by chance (band behind the
+# bars), in the greys of the silence
+RANDOM_COLOR = SILENCE_BAR_COLOR
+CHANCE_COLOR = SILENCE_COLOR
+
+# names of the maps as written in the charts of notebook 14i
+METHOD_TEXT = {"occlusion": "occlusion", "ig": "IG", "grad_cam": "Grad-CAM", "random": "random map"}
 
 # labels of the recordings as written in titles
 LABEL_TEXT = {"bonafide": "bona fide", "spoof": "spoof", "fake": "fake", "real": "real"}
