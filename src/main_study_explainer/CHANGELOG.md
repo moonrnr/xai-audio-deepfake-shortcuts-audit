@@ -9,6 +9,41 @@ Any change that can change a map (the STFT, the grid, a background, a method, th
 column or value of the map files needs a new version in `src/main_study_explainer/__init__.py`
 and an entry in this file, so every map can be traced back to the version that wrote it.
 
+## [0.3.0] - 2026-12-23
+
+### Changed
+
+- **Grad-CAM on the common grid** (`grid/coarse_to_grid.py`): a grid cell is now the mean of
+  all coarse cells that overlap it, weighted by the length of the overlap in Hz and in seconds
+  (before: the value of the coarse cell that contains the middle of the grid cell). The old
+  rule dropped most values of a coarse map that is finer than the grid (SONICS frequency used
+  16 of 128 mel bands, sonics_120s time 120 of 1,248 tokens, wav2vec time 41 of 67 steps,
+  aasist frequency 13 of 23 rows) and counted some values twice where the coarse map is coarser
+  (aasist and rawnet2 time 29 -> 41). A grid cell covered by less than half
+  (`config.GRID_MIN_COVERAGE = 0.5`) stays NaN, so aasist 7,500-8,000 Hz stays empty (covered
+  by 38 %, its layer ends at 7,692 Hz). Occlusion and Integrated Gradients do not use this
+  function; their maps do not change.
+
+### Added
+
+- `grid/raw_to_coarse.py`: a saved raw Grad-CAM result (`.npz` of `--save-raw`) as the coarse
+  map with its edges (the same as `grad_cam_edges`, without the model), so the grid can be made
+  again on the Mac without torch.
+- Tests of `coarse_to_grid` (finer raw = mean, coarser raw = weighted overlap, constant raw =
+  constant grid, less than half covered = NaN) and of `raw_to_coarse`; the two tests of the
+  middle rule are replaced.
+
+### Pilot maps made again
+
+- The 12 Grad-CAM maps of the pilot run (4 speech models x 2 recordings, 2 SONICS models x
+  time and frequency) in `results/main_study/main_study_explainer_output/` were written again on
+  the Mac from the raw `.npz` files of the 0.2.0 run (`raw_to_coarse` -> `coarse_to_grid` ->
+  `write_map_csv`), without the pod and without torch. Before that, the old rule applied to the
+  same `.npz` files gave the old 12 CSV files byte for byte. No other file in the folder
+  changed (SHA-256 of all 70 files before and after).
+- The logs were not changed: they record the run on the pod. `explainer_version` of these rows
+  stays 0.2.0, and their `map_sum` belongs to the old maps of 0.2.0 (no chart uses this value).
+
 ## [0.2.0] - 2026-12-22
 
 ### Added

@@ -33,6 +33,10 @@ GRIDS = {
 # (main 1 s, fine 0.5 s); the other models have factor 1
 TIME_FACTOR = {"sonics_120s": 10}
 
+# a coarse map (Grad-CAM) on the grid: a grid cell that its coarse cells cover by less than this
+# share of its area stays empty (NaN), e.g. AASIST in 7,500-8,000 Hz (its layer ends at 7,692 Hz)
+GRID_MIN_COVERAGE = 0.5
+
 # level of the noise background in dB relative to the loudest 25 ms frame of the recording:
 # 10 dB below the silence threshold of trim (now -40 dB)
 NOISE_LEVEL_DB = THRESHOLD_DB - 10
