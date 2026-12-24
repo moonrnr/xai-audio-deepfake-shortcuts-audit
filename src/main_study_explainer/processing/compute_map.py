@@ -2,6 +2,7 @@ import numpy as np
 
 from main_study_explainer.config import GRAD_CAM_LAYERS, HOP_LENGTH, N_FFT, SAMPLE_RATE_HZ
 from main_study_explainer.grid.coarse_to_grid import coarse_to_grid
+from main_study_explainer.methods.feature_ablation_map import feature_ablation_map
 from main_study_explainer.methods.grad_cam_edges import grad_cam_edges
 from main_study_explainer.methods.grad_cam_map import grad_cam_map
 from main_study_explainer.methods.integrated_gradients_map import integrated_gradients_map
@@ -12,11 +13,12 @@ from main_study_explainer.torch_model.gradient_context import gradient_context
 def compute_map(method: str, map_name: str, background: str | None, context: dict) -> dict:
     """Compute one map of one recording with one method.
 
-    :param method: "occlusion", "ig" or "grad_cam".
-    :param map_name: The method, or for Grad-CAM a key of config.GRAD_CAM_LAYERS.
-    :param background: "zeros" or "noise" (occlusion, ig); None for Grad-CAM.
+    :param method: "occlusion", "ig", "grad_cam" or "feature_ablation".
+    :param map_name: The method (IG: ig_map_name, e.g. "ig_200"), or for Grad-CAM a key of
+        config.GRAD_CAM_LAYERS.
+    :param background: "zeros" or "noise" (occlusion, ig, feature_ablation); None for Grad-CAM.
     :param context: Values of the recording (explain_recording): model, model_name, grid,
-        inputs, baselines, forward, input_samples.
+        inputs, baselines, forward, input_samples, ig_steps.
     :returns: {"map", "hz_edges", "s_edges" (edges of the rows and columns of the map), "raw",
         "axes" (for the .npz file), "delta" (IG, otherwise None)}.
     """
@@ -41,7 +43,7 @@ def compute_map(method: str, map_name: str, background: str | None, context: dic
     if method == "ig":
         with gradient_context(context["model_name"]):
             result = integrated_gradients_map(
-                forward, inputs, context["baselines"][background], grid
+                forward, inputs, context["baselines"][background], grid, context["ig_steps"]
             )
         n_bins, n_frames = result["raw"].shape
         axes = {
@@ -49,6 +51,20 @@ def compute_map(method: str, map_name: str, background: str | None, context: dic
             "frame_s": np.arange(n_frames) * HOP_LENGTH / SAMPLE_RATE_HZ,
         }
         return {**result, "hz_edges": grid["hz_edges"], "s_edges": grid["s_edges"], "axes": axes}
+    if method == "feature_ablation":
+        result = feature_ablation_map(forward, inputs, context["baselines"][background], grid)
+        n_bins, n_frames = result["raw"].shape
+        axes = {
+            "bin_hz": np.arange(n_bins) * SAMPLE_RATE_HZ / N_FFT,
+            "frame_s": np.arange(n_frames) * HOP_LENGTH / SAMPLE_RATE_HZ,
+        }
+        return {
+            **result,
+            "hz_edges": grid["hz_edges"],
+            "s_edges": grid["s_edges"],
+            "axes": axes,
+            "delta": None,
+        }
     layer = context["model"].get_submodule(GRAD_CAM_LAYERS[context["model_name"]][map_name])
     with gradient_context(context["model_name"]):
         raw = grad_cam_map(forward, inputs, layer)

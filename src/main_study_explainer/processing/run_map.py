@@ -33,7 +33,9 @@ def run_map(job: tuple, csv_path: Path, context: dict, args) -> bool:
     row = {
         **context["base_row"],
         "started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "method": method,
+        # IG with another number of steps is its own method in the log (e.g. "ig_200"); with
+        # 50 steps the map name is "ig", so the row is as before
+        "method": map_name if method == "ig" else method,
         "map": map_name,
         "background": background or "",
         "score_recording": context["score_recording"],

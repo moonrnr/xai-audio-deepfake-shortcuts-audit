@@ -9,6 +9,47 @@ Any change that can change a map (the STFT, the grid, a background, a method, th
 column or value of the map files needs a new version in `src/main_study_explainer/__init__.py`
 and an entry in this file, so every map can be traced back to the version that wrote it.
 
+## [0.4.0] - 2026-12-24
+
+Three additions before the main run. The old commands give the same maps, file names and log
+rows as before (same options, same jobs; `LOG_COLUMNS` unchanged); no map of the pilot changes.
+
+### Added
+
+- **Method `feature_ablation`** (`methods/feature_ablation_map.py`, `grid/cell_mask.py`):
+  captum `FeatureAblation` with its defaults; `feature_mask` = the number of the grid cell of
+  every bin and frame (the same for the real and the imaginary part), `baselines` = the
+  background as in occlusion. Unlike `Occlusion` (fixed windows) nothing is dropped: the
+  Nyquist bin (256) belongs to the last band and the last SONICS frame (5 s: 500, 120 s: 12000)
+  to the last column. One model run per cell (656 for speech, 800 for sonics_5s, 1,920 for
+  sonics_120s) plus one. Own map name, so its own folders and files; the raw result
+  (`--save-raw`) is the attribution of the real part (257 x frames) as captum gives it.
+  `config.EXTRA_METHODS`: not part of `--method all`, which stays occlusion, ig, grad_cam
+  (`config.METHODS` unchanged).
+- **Several methods in one command**: `--method feature_ablation ig grad_cam`. One method and
+  `all` work as before; `all` together with another method is an error.
+- **`--ig-steps N`** (default 50 = `config.IG_DEFAULT_STEPS`, captum's default): sets `n_steps`
+  of `IntegratedGradients`; the method of the integral stays Gauss-Legendre. With 50 steps the
+  map name is `ig` as before; another number gets its own name (`methods/ig_map_name.py`, e.g.
+  `ig_200`) in the folders, the raw files and the log (columns `method` and `map`), so it never
+  replaces or skips the maps of 50 steps. `--ig-steps` other than 50 without the method `ig` is
+  an error.
+- **`--check-path`** (`check/check_path.py`): like `--check-stft` it only checks, saves one
+  table (`<model>_check_path_<mode>.csv` in the folder of the model) and stops. For every
+  recording and both backgrounds: the score of background + a * (recording - background) for
+  a in `config.PATH_ALPHAS` (0, 0.001, 0.01, 0.1, 0.25, 0.5, 1), with the common forward
+  function and the backgrounds of the methods. With zeros this is a quieter copy of the
+  recording. Only numbers, no OK / problem.
+- Tests (without torch): the mask (every bin and frame has a cell, bin 256 in the last band,
+  656 / 800 / 1,920 cells, last frame in the last column), the IG map names, the command line
+  (old commands give the same methods and jobs, several methods, wrong combinations).
+
+### Changed
+
+- The command line options moved unchanged from `cli.py` to `parse_arguments.py`, and the list
+  of maps of a recording moved unchanged from `explain_recording` to `processing/map_jobs.py`,
+  so both can be tested without torch.
+
 ## [0.3.0] - 2026-12-23
 
 ### Changed

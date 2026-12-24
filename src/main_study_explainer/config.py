@@ -50,6 +50,18 @@ RANDOM_STATE = 4
 METHODS = ["occlusion", "ig", "grad_cam"]
 BACKGROUNDS = ["zeros", "noise"]
 
+# methods that --method all does not run (0.4.0): feature_ablation = occlusion with a mask of the
+# grid cells, so the Nyquist bin and the last SONICS frame belong to the last band and column
+EXTRA_METHODS = ["feature_ablation"]
+
+# Integrated Gradients: number of steps (--ig-steps); 50 = captum's default, map name "ig"; any
+# other number gets its own map name, e.g. "ig_200" (ig_map_name)
+IG_DEFAULT_STEPS = 50
+
+# --check-path: score of background + a * (recording - background) for these a (the path of IG;
+# with zeros a quieter copy of the recording)
+PATH_ALPHAS = [0, 0.001, 0.01, 0.1, 0.25, 0.5, 1.0]
+
 # Grad-CAM: the maps of every model and the layer of each map (a name for model.get_submodule);
 # checked against the authors' code in external/ (shapes for 64,600 samples / 5 s):
 # - aasist: last block of the encoder, (64, 23, 29) = channels x frequency x time;
@@ -81,10 +93,12 @@ DEFAULT_RECORDINGS_PATH = (
 DEFAULT_OUTPUT_DIR = Path("results") / "main_study" / "main_study_explainer_output"
 DEFAULT_RAW_DIR = Path("outputs") / "main_study" / "main_study_explainer_raw"
 
-# names of the log file and of the two tables of --check-stft, in the folder of the model
+# names of the log file, of the two tables of --check-stft and of the table of --check-path, in
+# the folder of the model
 LOG_NAME = "{model}_explainer_log.csv"
 CHECK_SCORES_NAME = "{model}_check_stft_scores_{mode}.csv"
 CHECK_CELLS_NAME = "{model}_check_stft_occlusion_cells_{mode}.csv"
+CHECK_PATH_NAME = "{model}_check_path_{mode}.csv"
 
 # --check-stft: largest allowed difference between two scores of the same input
 CHECK_TOLERANCE = 0.001

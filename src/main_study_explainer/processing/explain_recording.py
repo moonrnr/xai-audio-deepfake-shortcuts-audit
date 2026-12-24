@@ -2,11 +2,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from main_study_explainer.background.make_background import make_background
-from main_study_explainer.config import GRAD_CAM_LAYERS, LOG_NAME, MODELS
+from main_study_explainer.config import LOG_NAME, MODELS
 from main_study_explainer.grid.make_grid import make_grid
 from main_study_explainer.inputs.audio_file_path import audio_file_path
 from main_study_explainer.output.append_explainer_log_row import append_explainer_log_row
 from main_study_explainer.output.map_path import map_path
+from main_study_explainer.processing.map_jobs import map_jobs
 from main_study_explainer.processing.run_map import run_map
 from main_study_explainer.spectrogram.compute_stft import compute_stft
 from main_study_explainer.torch_model.make_forward import make_forward
@@ -16,13 +17,14 @@ from main_study_scorer.audio.read_audio import read_audio
 
 
 def explain_recording(recording, model, model_name: str, args, run_info: dict) -> int:
-    """All maps of one recording: occlusion and IG once per background, Grad-CAM once (no
-    background; SONICS: two maps). Maps whose file exists are skipped.
+    """All maps of one recording (map_jobs): occlusion, IG and feature ablation once per
+    background, Grad-CAM once (no background; SONICS: two maps). Maps whose file exists are
+    skipped.
 
     :param recording: Row of recordings_for_model (dataset, file_id, label).
     :param model: Loaded model (prepare_for_gradients already applied).
     :param model_name: Key of config.MODELS.
-    :param args: Command line arguments (methods, backgrounds, grid, mode, audio_dir,
+    :param args: Command line arguments (methods, backgrounds, ig_steps, grid, mode, audio_dir,
         output_dir, device, save_raw).
     :param run_info: explainer_version, torch_version, captum_version, device for the log.
     :returns: Number of errors.
@@ -30,12 +32,7 @@ def explain_recording(recording, model, model_name: str, args, run_info: dict) -
     # imported only here: torch is needed only where a model runs
     import torch
 
-    jobs = []
-    for method in args.methods:
-        if method == "grad_cam":
-            jobs += [(method, name, None) for name in GRAD_CAM_LAYERS[model_name]]
-        else:
-            jobs += [(method, method, background) for background in args.backgrounds]
+    jobs = map_jobs(args.methods, args.backgrounds, model_name, args.ig_steps)
     paths = {
         job: map_path(
             args.output_dir,
@@ -109,6 +106,7 @@ def explain_recording(recording, model, model_name: str, args, run_info: dict) -
         "baselines": baselines,
         "forward": forward,
         "input_samples": len(model_input),
+        "ig_steps": args.ig_steps,
         "score_recording": score_recording,
         "score_background": score_background,
         "base_row": base_row,
