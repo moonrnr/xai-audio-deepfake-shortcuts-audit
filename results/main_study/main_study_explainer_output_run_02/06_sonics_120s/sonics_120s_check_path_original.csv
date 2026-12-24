@@ -1,0 +1,15 @@
+dataset,file_id,label,background,alpha,score
+05_sonics,fake_53681_udio_1,fake,zeros,0.0,1.4699333906173706
+05_sonics,fake_53681_udio_1,fake,zeros,0.001,2.3613033294677734
+05_sonics,fake_53681_udio_1,fake,zeros,0.01,2.361302375793457
+05_sonics,fake_53681_udio_1,fake,zeros,0.1,2.361302614212036
+05_sonics,fake_53681_udio_1,fake,zeros,0.25,2.361302614212036
+05_sonics,fake_53681_udio_1,fake,zeros,0.5,2.3613028526306152
+05_sonics,fake_53681_udio_1,fake,zeros,1.0,2.3613033294677734
+05_sonics,fake_53681_udio_1,fake,noise,0.0,2.2885942459106445
+05_sonics,fake_53681_udio_1,fake,noise,0.001,2.2880029678344727
+05_sonics,fake_53681_udio_1,fake,noise,0.01,2.633096218109131
+05_sonics,fake_53681_udio_1,fake,noise,0.1,2.9243063926696777
+05_sonics,fake_53681_udio_1,fake,noise,0.25,2.8095710277557373
+05_sonics,fake_53681_udio_1,fake,noise,0.5,2.3619184494018555
+05_sonics,fake_53681_udio_1,fake,noise,1.0,2.3613033294677734
