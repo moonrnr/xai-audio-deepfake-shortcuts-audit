@@ -1,0 +1,10 @@
+model,map,axis,raw_values,grid_cells,old_rule_uses,old_rule_uses_twice,new_rule_uses
+aasist,grad_cam,frequency,23,16,13,2,23
+aasist,grad_cam,time,29,41,29,12,29
+rawnet2,grad_cam,time,29,41,29,12,29
+wav2vec_la,grad_cam,time,67,41,41,0,67
+wav2vec_df,grad_cam,time,67,41,41,0,67
+sonics_5s,grad_cam_time,time,42,50,42,8,42
+sonics_5s,grad_cam_frequency,frequency,128,16,16,0,128
+sonics_120s,grad_cam_time,time,1248,120,120,0,1248
+sonics_120s,grad_cam_frequency,frequency,128,16,16,0,128

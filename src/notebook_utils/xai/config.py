@@ -1,4 +1,4 @@
-"""Colours and limits of the figures of the XAI notebooks (14b-14e)."""
+"""Colours and limits of the figures of the XAI notebooks (14b-14h)."""
 
 from main_study_explainer.config import SAMPLE_RATE_HZ
 
@@ -24,6 +24,15 @@ FIGURE_DPI = 200
 # zeros and noise background in every chart (Okabe-Ito: bluish green and orange, so they are not
 # mixed up with the red and blue of the maps); the same colours in all XAI notebooks
 BACKGROUND_COLORS = {"zeros": "#009E73", "noise": "#E69F00"}
+
+# Grad-CAM has no background: one colour for its bars in the charts (Okabe-Ito reddish purple,
+# not the green and orange of the backgrounds, not the red and blue of the maps)
+GRAD_CAM_COLOR = "#CC79A7"
+
+# notebook 14g (old and new grid rule): raw result light grey, old rule dark grey, new rule
+# GRAD_CAM_COLOR
+RAW_COLOR = "0.75"
+OLD_RULE_COLOR = "0.3"
 
 # boxes around the strongest cells: the red and blue ends of MAP_CMAP (plus, minus)
 BOX_COLORS = {"plus": "#B2182B", "minus": "#2166AC"}

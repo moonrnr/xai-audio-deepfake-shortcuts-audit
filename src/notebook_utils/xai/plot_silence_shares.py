@@ -14,6 +14,7 @@ def plot_silence_shares(
     title: str,
     path: str | Path,
     legend_text: str = "hidden with",
+    colors: dict | None = None,
 ) -> None:
     """For every model of one recording: the share of the time steps that are silence (grey)
     next to the share of the importance in the silence, one bar per background.
@@ -23,15 +24,18 @@ def plot_silence_shares(
     :param title: Title of the figure (one short line).
     :param path: Path of the PNG file.
     :param legend_text: Words before the background in the legend ("hidden with zeros").
+    :param colors: Background -> colour of its bars; None = BACKGROUND_COLORS (e.g.
+        {"": GRAD_CAM_COLOR} for Grad-CAM, which has no background).
     """
+    colors = BACKGROUND_COLORS if colors is None else colors
     rows = table[table["file_id"] == file_id]
     models = list(dict.fromkeys(rows["model"]))
     backgrounds = list(dict.fromkeys(rows["background"]))
     bars = [("silence (share of the time steps)", SILENCE_BAR_COLOR, "silence_time_share", None)]
     bars += [
         (
-            f"importance in silence, {legend_text} {background}",
-            BACKGROUND_COLORS[background],
+            f"importance in silence, {legend_text} {background}".strip(),
+            colors[background],
             "silence_importance_share",
             background,
         )

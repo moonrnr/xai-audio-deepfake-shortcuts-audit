@@ -1,0 +1,13 @@
+model,dataset,file_id,label,background,abs_sum,silence_time_share,silence_importance_share,map
+aasist,01_asvspoof_2019,LA_E_8983191,bonafide,,2.5374985233549894,48.78048780487805,21.704210895845808,grad_cam
+aasist,01_asvspoof_2019,LA_E_8889087,spoof,,1.5534514546657157,0.0,0.0,grad_cam
+rawnet2,01_asvspoof_2019,LA_E_8983191,bonafide,,21.25902910813175,48.78048780487805,27.300639522028,grad_cam
+rawnet2,01_asvspoof_2019,LA_E_8889087,spoof,,1.734958275911748,0.0,0.0,grad_cam
+wav2vec_la,01_asvspoof_2019,LA_E_8983191,bonafide,,0.12234586595651119,48.78048780487805,50.54577030906541,grad_cam
+wav2vec_la,01_asvspoof_2019,LA_E_8889087,spoof,,0.014260330216285002,0.0,0.0,grad_cam
+wav2vec_df,01_asvspoof_2019,LA_E_8983191,bonafide,,0.05805891910147219,48.78048780487805,49.0722715678771,grad_cam
+wav2vec_df,01_asvspoof_2019,LA_E_8889087,spoof,,0.0160529216895807,0.0,0.0,grad_cam
+sonics_5s,05_sonics,fake_53681_udio_1,fake,,2.3829136328505593,,,grad_cam_time
+sonics_120s,05_sonics,fake_53681_udio_1,fake,,0.22504303032991319,,,grad_cam_time
+sonics_5s,05_sonics,fake_53681_udio_1,fake,,0.14476186232869692,,,grad_cam_frequency
+sonics_120s,05_sonics,fake_53681_udio_1,fake,,0.0821562188470374,,,grad_cam_frequency
