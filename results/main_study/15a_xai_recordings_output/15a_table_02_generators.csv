@@ -1,0 +1,6 @@
+dataset,generators_drawn,generators_all
+01_asvspoof_2019,12,13
+02_asvspoof_2021_la,12,13
+03_asvspoof_2021_df,23,83
+04_in_the_wild,0,0
+05_sonics,5,5

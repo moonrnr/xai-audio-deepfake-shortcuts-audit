@@ -1,0 +1,10 @@
+dataset,label,n_recordings
+01_asvspoof_2019,bonafide,25
+01_asvspoof_2019,spoof,25
+02_asvspoof_2021_la,bonafide,25
+02_asvspoof_2021_la,spoof,25
+03_asvspoof_2021_df,bonafide,25
+03_asvspoof_2021_df,spoof,25
+04_in_the_wild,bonafide,25
+04_in_the_wild,spoof,25
+05_sonics,fake,50

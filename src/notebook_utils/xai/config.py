@@ -62,3 +62,6 @@ STEPS_COLORS = {50: "0.8", 200: "0.55", 500: "0.25"}
 
 # notebook 14j: line style of the recordings in the path check (the colour is the background)
 LABEL_LINESTYLES = {"bonafide": "-", "spoof": "--", "fake": "-", "real": "--"}
+
+# notebook 15a: all recordings of the list (dark grey) next to the drawn ones (light grey)
+SAMPLE_COLORS = {"all": "0.3", "drawn": "0.75"}

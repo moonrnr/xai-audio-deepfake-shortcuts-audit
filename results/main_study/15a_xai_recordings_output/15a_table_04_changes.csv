@@ -1,0 +1,51 @@
+part,data,group,change,aasist,rawnet2,wav2vec_la,wav2vec_df,sonics_5s,sonics_120s
+all,speech,bonafide,real -> fake,385,369,433,360,,
+all,speech,bonafide,real -> real,85,61,34,87,,
+all,speech,bonafide,fake -> fake,129,168,133,152,,
+all,speech,bonafide,fake -> real,1,2,0,1,,
+all,speech,bonafide,together,600,600,600,600,,
+all,speech,spoof,fake -> fake,521,530,596,599,,
+all,speech,spoof,real -> fake,52,37,3,0,,
+all,speech,spoof,real -> real,24,32,1,1,,
+all,speech,spoof,fake -> real,3,1,0,0,,
+all,speech,spoof,together,600,600,600,600,,
+random,speech,bonafide,real -> fake,68,64,78,63,,
+random,speech,bonafide,real -> real,11,7,4,12,,
+random,speech,bonafide,fake -> fake,21,28,18,25,,
+random,speech,bonafide,fake -> real,0,1,0,0,,
+random,speech,bonafide,together,100,100,100,100,,
+random,speech,spoof,fake -> fake,83,88,99,100,,
+random,speech,spoof,real -> fake,14,5,1,0,,
+random,speech,spoof,real -> real,3,7,0,0,,
+random,speech,spoof,fake -> real,0,0,0,0,,
+random,speech,spoof,together,100,100,100,100,,
+examples,speech,bonafide,real -> fake,1,1,0,0,,
+examples,speech,bonafide,real -> real,3,2,4,5,,
+examples,speech,bonafide,fake -> fake,1,3,2,0,,
+examples,speech,bonafide,fake -> real,1,0,0,1,,
+examples,speech,bonafide,together,6,6,6,6,,
+examples,speech,spoof,fake -> fake,3,3,7,8,,
+examples,speech,spoof,real -> fake,2,2,1,0,,
+examples,speech,spoof,real -> real,2,3,1,1,,
+examples,speech,spoof,fake -> real,2,1,0,0,,
+examples,speech,spoof,together,9,9,9,9,,
+all,songs,lowpass_3000,fake -> real,,,,,210,230
+all,songs,lowpass_3000,fake -> fake,,,,,17,51
+all,songs,lowpass_3000,real -> real,,,,,73,19
+all,songs,lowpass_3000,real -> fake,,,,,0,0
+all,songs,lowpass_3000,together,,,,,300,300
+all,songs,resample,fake -> real,,,,,202,247
+all,songs,resample,fake -> fake,,,,,25,34
+all,songs,resample,real -> real,,,,,73,19
+all,songs,resample,real -> fake,,,,,0,0
+all,songs,resample,together,,,,,300,300
+random,songs,lowpass_3000,fake -> real,,,,,36,37
+random,songs,lowpass_3000,fake -> fake,,,,,3,10
+random,songs,lowpass_3000,real -> real,,,,,11,3
+random,songs,lowpass_3000,real -> fake,,,,,0,0
+random,songs,lowpass_3000,together,,,,,50,50
+random,songs,resample,fake -> real,,,,,34,42
+random,songs,resample,fake -> fake,,,,,5,5
+random,songs,resample,real -> real,,,,,11,3
+random,songs,resample,real -> fake,,,,,0,0
+random,songs,resample,together,,,,,50,50
