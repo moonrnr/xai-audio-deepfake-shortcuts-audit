@@ -1,0 +1,41 @@
+label,model,dataset,recordings,stays correct,becomes wrong,becomes correct,stays wrong
+bonafide,aasist,01_asvspoof_2019,150,28,122,0,0
+bonafide,aasist,02_asvspoof_2021_la,150,8,121,0,21
+bonafide,aasist,03_asvspoof_2021_df,150,15,104,0,31
+bonafide,aasist,04_in_the_wild,150,34,38,1,77
+bonafide,aasist,all datasets,600,85,385,1,129
+bonafide,rawnet2,01_asvspoof_2019,150,7,140,0,3
+bonafide,rawnet2,02_asvspoof_2021_la,150,0,126,0,24
+bonafide,rawnet2,03_asvspoof_2021_df,150,1,86,0,63
+bonafide,rawnet2,04_in_the_wild,150,53,17,2,78
+bonafide,rawnet2,all datasets,600,61,369,2,168
+bonafide,wav2vec_la,01_asvspoof_2019,150,14,136,0,0
+bonafide,wav2vec_la,02_asvspoof_2021_la,150,3,145,0,2
+bonafide,wav2vec_la,03_asvspoof_2021_df,150,1,98,0,51
+bonafide,wav2vec_la,04_in_the_wild,150,16,54,0,80
+bonafide,wav2vec_la,all datasets,600,34,433,0,133
+bonafide,wav2vec_df,01_asvspoof_2019,150,40,110,0,0
+bonafide,wav2vec_df,02_asvspoof_2021_la,150,18,109,0,23
+bonafide,wav2vec_df,03_asvspoof_2021_df,150,16,100,1,33
+bonafide,wav2vec_df,04_in_the_wild,150,13,41,0,96
+bonafide,wav2vec_df,all datasets,600,87,360,1,152
+spoof,aasist,01_asvspoof_2019,150,139,2,2,7
+spoof,aasist,02_asvspoof_2021_la,150,147,0,3,0
+spoof,aasist,03_asvspoof_2021_df,150,130,0,19,1
+spoof,aasist,04_in_the_wild,150,105,1,28,16
+spoof,aasist,all datasets,600,521,3,52,24
+spoof,rawnet2,01_asvspoof_2019,150,143,0,7,0
+spoof,rawnet2,02_asvspoof_2021_la,150,145,0,5,0
+spoof,rawnet2,03_asvspoof_2021_df,150,141,1,7,1
+spoof,rawnet2,04_in_the_wild,150,101,0,18,31
+spoof,rawnet2,all datasets,600,530,1,37,32
+spoof,wav2vec_la,01_asvspoof_2019,150,150,0,0,0
+spoof,wav2vec_la,02_asvspoof_2021_la,150,149,0,1,0
+spoof,wav2vec_la,03_asvspoof_2021_df,150,148,0,2,0
+spoof,wav2vec_la,04_in_the_wild,150,149,0,0,1
+spoof,wav2vec_la,all datasets,600,596,0,3,1
+spoof,wav2vec_df,01_asvspoof_2019,150,150,0,0,0
+spoof,wav2vec_df,02_asvspoof_2021_la,150,150,0,0,0
+spoof,wav2vec_df,03_asvspoof_2021_df,150,150,0,0,0
+spoof,wav2vec_df,04_in_the_wild,150,149,0,0,1
+spoof,wav2vec_df,all datasets,600,599,0,0,1
