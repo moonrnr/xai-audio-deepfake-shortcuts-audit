@@ -1,0 +1,15 @@
+model,run,recordings,stays correct,becomes wrong,becomes correct,stays wrong
+sonics_5s,gain_-6,300,227,0,0,73
+sonics_5s,trim_both,300,222,5,2,71
+sonics_5s,lowpass_3000,300,17,210,0,73
+sonics_5s,resample,300,25,202,0,73
+sonics_5s,aac_24,300,206,21,1,72
+sonics_5s,aac_48,300,224,3,2,71
+sonics_5s,aac_96,300,227,0,2,71
+sonics_120s,gain_-6,300,281,0,0,19
+sonics_120s,trim_both,300,281,0,1,18
+sonics_120s,lowpass_3000,300,51,230,0,19
+sonics_120s,resample,300,34,247,0,19
+sonics_120s,aac_24,300,269,12,2,17
+sonics_120s,aac_48,300,281,0,4,15
+sonics_120s,aac_96,300,281,0,0,19
