@@ -55,3 +55,10 @@ METHOD_TEXT = {"occlusion": "occlusion", "ig": "IG", "grad_cam": "Grad-CAM", "ra
 
 # labels of the recordings as written in titles
 LABEL_TEXT = {"bonafide": "bona fide", "spoof": "spoof", "fake": "fake", "real": "real"}
+
+# notebook 14j: bars of Integrated Gradients with 50, 200 and 500 steps (light to dark grey = more
+# steps; not the colours of the backgrounds or of the maps)
+STEPS_COLORS = {50: "0.8", 200: "0.55", 500: "0.25"}
+
+# notebook 14j: line style of the recordings in the path check (the colour is the background)
+LABEL_LINESTYLES = {"bonafide": "-", "spoof": "--", "fake": "-", "real": "--"}
