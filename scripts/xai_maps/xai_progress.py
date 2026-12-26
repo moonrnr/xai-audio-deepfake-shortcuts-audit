@@ -1,10 +1,13 @@
-"""Checks and progress of the main XAI run, for run_xai_maps.sh next to it. Only reads files.
+"""Checks and progress of an XAI run, for the scripts next to it. Only reads files.
 
-Started by run_xai_maps.sh with its settings (repo folder as the current folder, PYTHONPATH=src):
+Started by run_xai_maps.sh (run 03) and run_xai_maps_modified.sh (run 04, two tracks) with the
+settings of the script (repo folder as the current folder, PYTHONPATH=src):
   check    the checks before the start; exit code 1 if something is missing
+  variant  the version of the recordings that the model (--model) reads
   count    "<maps there> <maps expected>" of the run, or of one model with --model
   todo     exit code 0 if the model (--model) still has maps to compute
-  watch    draws the progress again every --refresh seconds, until it is stopped
+  watch    draws the progress again every --refresh seconds, until it is stopped: of one model
+           (--model, run 03) or of the tracks (--track and --track-log, run 04)
   summary  the summary at the end; exit code 1 if maps are missing
 
 The progress is only drawn on the screen, never written to a file. Only the standard library and
@@ -60,6 +63,34 @@ def model_file_ids(recordings, model):
     return [row["file_id"] for row in recordings if row["dataset"] in datasets]
 
 
+def model_variant(model, speech_variant, songs_variant):
+    """Version of the recordings that the model reads: songs_variant for the SONICS models (their
+    dataset is 05_sonics), speech_variant for the speech models."""
+    return songs_variant if "05_sonics" in MODELS[model]["datasets"] else speech_variant
+
+
+def missing_wav_text(missing, audio_dir):
+    """One sentence about the missing WAV files, so it is clear what to copy.
+
+    :param missing: (dataset, variant, path) of every missing file.
+    :param audio_dir: Folder with the dataset folders.
+    :returns: e.g. "Missing in /data: 04_in_the_wild/trim_both (the whole folder),
+        05_sonics/lowpass_3000 (3 of 50 files)."
+    """
+    groups = {}
+    for dataset, variant, path in missing:
+        groups.setdefault((dataset, variant), []).append(path)
+    parts = []
+    for (dataset, variant), paths in sorted(groups.items()):
+        folder = Path(audio_dir) / dataset / variant
+        if not folder.is_dir():
+            parts.append(f"{dataset}/{variant} (the whole folder)")
+        else:
+            files = "1 file" if len(paths) == 1 else f"{len(paths)} files"
+            parts.append(f"{dataset}/{variant} ({files})")
+    return f"Missing in {audio_dir}: " + ", ".join(parts) + "."
+
+
 def map_folders(model, methods, ig_steps, grid, mode):
     """Method -> names of its map folders, e.g. {"ig": ["ig_200_zeros_main_original", ...]}."""
     folders = {}
@@ -111,16 +142,22 @@ def log_method(row):
     return "ig" if row["method"].startswith("ig") else row["method"]
 
 
-def mean_seconds(rows, model):
-    """Mean seconds per map and method: from the log rows "ok" of this run, otherwise the
-    seconds of the earlier runs (DEFAULT_SECONDS)."""
-    means = dict(DEFAULT_SECONDS.get(model, {}))
+def log_means(rows):
+    """Method -> mean seconds of the log rows "ok"."""
     seconds = {}
     for row in rows:
         if row["status"] == "ok" and row["seconds"]:
             seconds.setdefault(log_method(row), []).append(float(row["seconds"]))
-    for method, values in seconds.items():
-        means[method] = sum(values) / len(values)
+    return {method: sum(values) / len(values) for method, values in seconds.items()}
+
+
+def mean_seconds(rows, model, earlier_rows=()):
+    """Mean seconds per map and method: from the log rows "ok" of this run; for a method without
+    such rows from the log of an earlier run (earlier_rows, e.g. run 03 for run 04); otherwise
+    the seconds of the earlier runs in DEFAULT_SECONDS."""
+    means = dict(DEFAULT_SECONDS.get(model, {}))
+    means.update(log_means(earlier_rows))
+    means.update(log_means(rows))
     return means
 
 
@@ -194,10 +231,14 @@ def collect(args):
         state = model_state(model_dir, file_ids, folders)
         log_path = model_dir / LOG_NAME.format(model=model)
         rows = read_log(log_path)
+        earlier = []
+        if args.earlier_output_dir:
+            earlier_dir = Path(args.earlier_output_dir) / MODELS[model]["folder"]
+            earlier = read_log(earlier_dir / LOG_NAME.format(model=model))
         state.update(
             model=model,
             rows=rows,
-            means=mean_seconds(rows, model),
+            means=mean_seconds(rows, model, earlier),
             errors=open_errors(rows, model_dir, state["complete_ids"]),
             log_changed=log_path.stat().st_mtime if log_path.is_file() else None,
         )
@@ -216,13 +257,19 @@ def is_complete(state):
     return state["done"] == state["expected"]
 
 
-def render_progress(states, number, model_started, now_seconds):
+def description_lines(description):
+    """The line under the title that says what is computed (none for the unmodified run)."""
+    return [description] if description else []
+
+
+def render_progress(states, number, model_started, now_seconds, description=""):
     """Lines of the progress screen while model number `number` (1, 2, ...) is computed.
 
     :param states: collect() of all models, in the order of the run.
     :param number: Number of the model that runs now.
     :param model_started: Start of this model (seconds since 1970).
     :param now_seconds: Now (seconds since 1970).
+    :param description: What is computed, e.g. "modified recordings (...)"; "" = no line.
     """
     now = polish_time(datetime.fromtimestamp(now_seconds, timezone.utc))
     done, expected = totals(states)
@@ -245,6 +292,7 @@ def render_progress(states, number, model_started, now_seconds):
 
     lines = [
         f"XAI MAPS, {now:%H:%M:%S}",
+        *description_lines(description),
         "",
         f"{bar_text(done, expected)} {done} of {expected} maps ({int(share)}%)",
         f"Now:       model {number} of {len(states)}: {current['model']}, "
@@ -261,15 +309,151 @@ def render_progress(states, number, model_started, now_seconds):
     return lines
 
 
-def table_lines(states, number=None, loading=False):
-    """Table of the models: recordings with all maps, maps per method, status."""
+def line_seconds(line):
+    """Time of a line "=== 2026-12-26 10:00:00 CET  ..." of a track log, in seconds since 1970."""
+    moment = datetime.strptime(line[4:23], "%Y-%m-%d %H:%M:%S")
+    try:
+        from zoneinfo import ZoneInfo
+
+        return moment.replace(tzinfo=ZoneInfo("Europe/Warsaw")).timestamp()
+    except Exception:
+        return moment.replace(tzinfo=timezone(timedelta(hours=1))).timestamp()
+
+
+def read_track(log_path):
+    """Where a track is, from the "===" lines of its log since the last line "track N started"
+    (written first by every start of the track, so older starts are left out).
+
+    :param log_path: Log file of the track (e.g. 04_xai_maps_track_1.log).
+    :returns: {"model": model running now or None, "model_started": its start (seconds) or None,
+        "ended": models that ended in this start, "finished": True after "track N finished"}.
+    """
+    info = {"model": None, "model_started": None, "ended": [], "finished": False}
+    path = Path(log_path)
+    if not path.is_file():
+        return info
+    with open(path, encoding="utf-8", errors="replace") as file:
+        lines = [line.strip() for line in file if line.startswith("=== ")]
+    for line in lines:
+        text = line[line.index("  ") + 2 :] if "  " in line else ""
+        if text.startswith("track ") and text.endswith(" started"):
+            info = {"model": None, "model_started": None, "ended": [], "finished": False}
+        elif text.startswith("track ") and text.endswith(" finished"):
+            info["finished"] = True
+        elif ": " in text and ", " in text:
+            model, what = text.split(": ", 1)[1].split(", ", 1)
+            if what == "start":
+                info["model"], info["model_started"] = model, line_seconds(line)
+            else:
+                info["ended"].append(model)
+                info["model"], info["model_started"] = None, None
+    return info
+
+
+def track_seconds(track_states, position, loading):
+    """Seconds left in one track: the maps still missing of the model that runs now (at
+    position) and of the later models, x their seconds per map, plus LOAD_SECONDS for every
+    model that still has to be loaded. Models before position are not computed again in this
+    start (they ended, maybe with errors).
+
+    :param track_states: collect() states of the models of the track, in the order of the track.
+    :param position: Index of the model that runs now; len(track_states) = the track is finished.
+    :param loading: True if the model at position has no map of this start yet.
+    """
+    seconds = 0.0
+    for index, state in enumerate(track_states):
+        if index < position or is_complete(state):
+            continue
+        remaining = {m: state["expected"][m] - state["done"][m] for m in state["expected"]}
+        loads = 1 if index > position or loading else 0
+        seconds += estimate_seconds(remaining, state["means"], loads)
+    return seconds
+
+
+def track_position(track, states_by_model, info):
+    """Index of the model of the track that runs now (or comes next); len(track) = finished."""
+    if info["finished"]:
+        return len(track)
+    if info["model"] in track:
+        return track.index(info["model"])
+    ended = [track.index(model) for model in info["ended"] if model in track]
+    start = max(ended) + 1 if ended else 0
+    for index in range(start, len(track)):
+        if not is_complete(states_by_model[track[index]]):
+            return index
+    return len(track)
+
+
+def render_tracks(states, tracks, infos, now_seconds, description=""):
+    """Lines of the progress screen of a run with tracks (models computed at the same time).
+
+    The time left is the time of the longest track (the tracks run at the same time).
+
+    :param states: collect() of all models, in the order of the table.
+    :param tracks: Models of every track, e.g. [["wav2vec_la", ...], ["wav2vec_df", ...]].
+    :param infos: read_track() of every track.
+    :param now_seconds: Now (seconds since 1970).
+    :param description: What is computed (line under the title).
+    """
+    now = polish_time(datetime.fromtimestamp(now_seconds, timezone.utc))
+    by_model = {state["model"]: state for state in states}
+    status = {state["model"]: "done" if is_complete(state) else "incomplete" for state in states}
+    now_lines, longest = [], 0.0
+    for number, (track, info) in enumerate(zip(tracks, infos, strict=True), start=1):
+        position = track_position(track, by_model, info)
+        label = f"Track {number}:"
+        if position == len(track):
+            now_lines.append(f"{label:<11}finished")
+            continue
+        current = by_model[track[position]]
+        model_started = info["model_started"] or now_seconds
+        loading = not current["log_changed"] or current["log_changed"] < model_started
+        status[current["model"]] = "loading" if loading else "running"
+        for model in track[position + 1 :]:
+            if not is_complete(by_model[model]):
+                status[model] = "waiting"
+        recording = min(current["complete"] + 1, current["total"])
+        now_lines.append(
+            f"{label:<11}{current['model']}, recording {recording} of {current['total']}"
+        )
+        seconds = track_seconds([by_model[m] for m in track], position, loading)
+        longest = max(longest, seconds)
+    end = polish_time(datetime.fromtimestamp(now_seconds + longest, timezone.utc))
+    done, expected = totals(states)
+    share = 100 * done / expected if expected else 100
+    changes = [state["log_changed"] for state in states if state["log_changed"]]
+    last = f"{duration_text(now_seconds - max(changes))} ago" if changes else "no map yet"
+    lines = [
+        f"XAI MAPS, {now:%H:%M:%S}",
+        *description_lines(description),
+        "",
+        f"{bar_text(done, expected)} {done} of {expected} maps ({int(share)}%)",
+        *now_lines,
+        f"Time left: about {duration_text(longest)}, end about {clock_text(end, now)} "
+        "(estimate, the longer track)",
+        f"Last map:  {last}",
+        "",
+    ]
+    lines += table_lines(states, statuses=[status[state["model"]] for state in states])
+    errors = [row for state in states for row in state["errors"]]
+    lines += ["", f"Errors: {len(errors)}"]
+    lines += [error_text(row) for row in errors[-5:]]
+    lines += ["", STOP_LINE]
+    return lines
+
+
+def table_lines(states, number=None, loading=False, statuses=None):
+    """Table of the models: recordings with all maps, maps per method, status (statuses: the
+    status of every model, for the tracks; otherwise from number and loading)."""
     methods = list(states[0]["expected"])
     header = f"   {'model':<12} {'recordings':>11}" + "".join(
         f"{METHOD_TEXT.get(m, m):>18}" for m in methods
     )
     lines = [header + "   status"]
     for index, state in enumerate(states, start=1):
-        if is_complete(state):
+        if statuses is not None:
+            status = statuses[index - 1]
+        elif is_complete(state):
             status = "done"
         elif index == number:
             status = "loading" if loading else "running"
@@ -316,26 +500,30 @@ def run_check(args):
         return 1
     print(ROW.format("recordings", value, "OK"))
 
-    used = {
-        (row["dataset"], row["file_id"])
-        for row in recordings
-        if any(row["dataset"] in MODELS[m]["datasets"] for m in args.models)
-    }
-    missing = sorted(
-        audio_file_path(args.audio_dir, dataset, file_id)
-        for dataset, file_id in used
-        if not audio_file_path(args.audio_dir, dataset, file_id).is_file()
-    )
+    used = {}  # (dataset, file_id) -> variant that its models read
+    for model in args.models:
+        variant = model_variant(model, args.speech_variant, args.songs_variant)
+        for row in recordings:
+            if row["dataset"] in MODELS[model]["datasets"]:
+                used[(row["dataset"], row["file_id"])] = variant
+    missing = []
+    for (dataset, file_id), variant in sorted(used.items()):
+        path = audio_file_path(args.audio_dir, dataset, file_id, variant)
+        if not path.is_file():
+            missing.append((dataset, variant, path))
     value = f"{len(used) - len(missing)} of {len(used)}"
     if missing:
         print(ROW.format("WAV files", value, "PROBLEM"))
-        files = "1 WAV file is" if len(missing) == 1 else f"{len(missing)} WAV files are"
-        example = missing[0].relative_to(args.audio_dir)
-        print(f"{files} missing in the audio folder {args.audio_dir}, e.g. {example}.")
+        if {variant for _, variant, _ in missing} == {"identity"}:  # as in run 03
+            files = "1 WAV file is" if len(missing) == 1 else f"{len(missing)} WAV files are"
+            example = min(path for _, _, path in missing).relative_to(args.audio_dir)
+            print(f"{files} missing in the audio folder {args.audio_dir}, e.g. {example}.")
+        else:
+            print(missing_wav_text(missing, args.audio_dir))
         return 1
     print(ROW.format("WAV files", value, "OK"))
 
-    if Path(args.raw_dir) != Path(DEFAULT_RAW_DIR):
+    if args.raw_dir is not None and Path(args.raw_dir) != Path(DEFAULT_RAW_DIR):  # run 03
         print(ROW.format("raw folder", str(args.raw_dir), "PROBLEM"))
         print(f"The explainer writes the raw results to {DEFAULT_RAW_DIR}, not to {args.raw_dir}.")
         return 1
@@ -363,6 +551,7 @@ def run_summary(args, states):
     word = "Finished" if done == expected else "Not finished"
     lines = [
         f"XAI MAPS, {now:%H:%M:%S}",
+        *description_lines(args.description),
         "",
         f"{word}: {done} of {expected} maps",
         f"Errors: {len(errors)}",
@@ -376,10 +565,7 @@ def run_summary(args, states):
         f"Maps:                       {args.output_dir}",
     ]
     if done != expected:
-        lines += [
-            "",
-            "The same command tries the missing maps again: bash scripts/xai_maps/run_xai_maps.sh",
-        ]
+        lines += ["", f"The same command tries the missing maps again: {args.command_text}"]
     show(lines)
     return 0 if done == expected else 1
 
@@ -388,10 +574,18 @@ def run_watch(args):
     """Draws the progress again every args.refresh seconds until it gets SIGTERM, or until the
     script that started it is gone (then its parent process changes)."""
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-    number = args.models.index(args.model) + 1
+    number = args.models.index(args.model) + 1 if args.model else None
     parent = os.getppid()
     while os.getppid() == parent:
-        show(render_progress(collect(args), number, args.model_started, time.time()))
+        states = collect(args)
+        if args.track:
+            infos = [read_track(log) for log in args.track_log]
+            lines = render_tracks(states, args.track, infos, time.time(), args.description)
+        else:
+            lines = render_progress(
+                states, number, args.model_started, time.time(), args.description
+            )
+        show(lines)
         end = time.time() + args.refresh
         while time.time() < end and os.getppid() == parent:
             time.sleep(min(1.0, args.refresh))
@@ -400,11 +594,13 @@ def run_watch(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["check", "count", "todo", "watch", "summary"])
+    parser.add_argument(
+        "command", choices=["check", "variant", "count", "todo", "watch", "summary"]
+    )
     parser.add_argument("--recordings", required=True)
     parser.add_argument("--audio-dir", required=True)
     parser.add_argument("--output-dir", required=True)
-    parser.add_argument("--raw-dir", required=True)
+    parser.add_argument("--raw-dir")  # run 03: the check that it is the folder of the explainer
     parser.add_argument("--models", nargs="+", required=True)
     parser.add_argument("--methods", nargs="+", required=True)
     parser.add_argument("--ig-steps", type=int, required=True)
@@ -413,12 +609,22 @@ def main(argv=None):
     parser.add_argument("--needed-gb", type=float, required=True)
     parser.add_argument("--refresh", type=float, required=True)
     parser.add_argument("--started", type=float, required=True)
+    parser.add_argument("--speech-variant", default="identity")
+    parser.add_argument("--songs-variant", default="identity")
+    parser.add_argument("--description", default="")
+    parser.add_argument("--command-text", default="bash scripts/xai_maps/run_xai_maps.sh")
+    parser.add_argument("--earlier-output-dir")  # seconds per map until this run has its own
+    parser.add_argument("--track", nargs="+", action="append", default=[])  # models of a track
+    parser.add_argument("--track-log", action="append", default=[])  # log file of every track
     parser.add_argument("--model")
     parser.add_argument("--model-started", type=float)
     args = parser.parse_args(argv)
 
     if args.command == "check":
         return run_check(args)
+    if args.command == "variant":
+        print(model_variant(args.model, args.speech_variant, args.songs_variant))
+        return 0
     if args.command == "watch":
         return run_watch(args)
     states = collect(args)

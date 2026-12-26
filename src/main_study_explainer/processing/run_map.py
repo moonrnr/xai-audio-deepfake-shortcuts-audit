@@ -5,7 +5,6 @@ from pathlib import Path
 
 import numpy as np
 
-from main_study_explainer.config import DEFAULT_RAW_DIR
 from main_study_explainer.output.append_explainer_log_row import append_explainer_log_row
 from main_study_explainer.output.map_path import map_path
 from main_study_explainer.output.write_map_csv import write_map_csv
@@ -23,7 +22,7 @@ def run_map(job: tuple, csv_path: Path, context: dict, args) -> bool:
     :param job: (method, map name, background or None).
     :param csv_path: Path of the map file (map_path).
     :param context: Values of the recording (explain_recording), with "base_row" and "log_path".
-    :param args: Command line arguments (model, grid, mode, save_raw).
+    :param args: Command line arguments (model, grid, mode, save_raw, raw_dir).
     :returns: True if the map was written, False on an error.
     """
     # imported only here: torch is needed only where a model runs
@@ -46,7 +45,7 @@ def run_map(job: tuple, csv_path: Path, context: dict, args) -> bool:
         result = compute_map(method, map_name, background, context)
         if args.save_raw:
             raw_path = map_path(
-                DEFAULT_RAW_DIR,
+                args.raw_dir,
                 args.model,
                 map_name,
                 background,

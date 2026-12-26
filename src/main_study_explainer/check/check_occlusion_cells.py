@@ -28,11 +28,12 @@ def check_occlusion_cells(recording, model, predict, model_name: str, args) -> p
     :param model: Loaded model.
     :param predict: The scorer's predict function of the model.
     :param model_name: Key of config.MODELS.
-    :param args: Command line arguments (audio_dir, mode, device).
+    :param args: Command line arguments (audio_dir, variant, mode, device).
     :returns: One row per cell: cell, row, column, captum, own, difference, ok
         (|difference| <= CHECK_TOLERANCE).
     """
-    waveform = read_audio(audio_file_path(args.audio_dir, recording.dataset, recording.file_id))
+    path = audio_file_path(args.audio_dir, recording.dataset, recording.file_id, args.variant)
+    waveform = read_audio(path)
     model_input = prepare_input(waveform, args.mode, model_name)
     grid = make_grid(len(model_input), model_name, "main")
     stft = compute_stft(model_input)

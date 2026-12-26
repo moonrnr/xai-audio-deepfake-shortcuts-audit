@@ -76,3 +76,89 @@ def test_duration_and_bar_text():
     assert xai_progress.duration_text(25 * 60 + 50) == "26 min"
     assert xai_progress.duration_text(7 * 3600 + 10 * 60) == "7 h 10 min"
     assert xai_progress.bar_text(1, 4) == "[" + "#" * 10 + "." * 30 + "]"
+
+
+def test_model_variant_songs_and_speech():
+    """SONICS reads the version of the songs, the speech models the version of the speech."""
+    assert xai_progress.model_variant("sonics_120s", "trim_both", "lowpass_3000") == "lowpass_3000"
+    assert xai_progress.model_variant("wav2vec_df", "trim_both", "lowpass_3000") == "trim_both"
+
+
+def test_missing_wav_text_whole_folder_and_files(tmp_path):
+    """A missing folder of a variant and single missing files are both named."""
+    (tmp_path / "05_sonics" / "lowpass_3000").mkdir(parents=True)
+    missing = [
+        ("04_in_the_wild", "trim_both", tmp_path / "04_in_the_wild" / "trim_both" / "1.wav"),
+        ("04_in_the_wild", "trim_both", tmp_path / "04_in_the_wild" / "trim_both" / "2.wav"),
+        ("05_sonics", "lowpass_3000", tmp_path / "05_sonics" / "lowpass_3000" / "s.wav"),
+    ]
+    assert xai_progress.missing_wav_text(missing, tmp_path) == (
+        f"Missing in {tmp_path}: 04_in_the_wild/trim_both (the whole folder), "
+        "05_sonics/lowpass_3000 (1 file)."
+    )
+
+
+def model(name, done, expected, means, log_changed=100.0):
+    """A made-up state of collect(): IG maps only, every recording has 2 maps."""
+    return {
+        "model": name,
+        "total": expected // 2,
+        "complete": done // 2,
+        "done": {"ig": done},
+        "expected": {"ig": expected},
+        "means": {"ig": means},
+        "errors": [],
+        "log_changed": log_changed,
+    }
+
+
+def test_time_left_is_the_longer_track():
+    """Track 1: 10 maps x 3 s + a model to load (4 maps x 0.5 s + 6 min) = 392 s; track 2:
+    100 maps x 1 s = 100 s. The time left is 392 s (7 min), not the sum (492 s, 8 min)."""
+    states = [
+        model("aasist", 0, 10, 3.0),
+        model("rawnet2", 0, 4, 0.5),
+        model("wav2vec_la", 0, 100, 1.0),
+    ]
+    assert xai_progress.track_seconds(states[:2], 0, False) == pytest.approx(392)
+    assert xai_progress.track_seconds(states[2:], 0, False) == pytest.approx(100)
+    infos = [
+        {"model": "aasist", "model_started": 50.0, "ended": [], "finished": False},
+        {"model": "wav2vec_la", "model_started": 50.0, "ended": [], "finished": False},
+    ]
+    lines = xai_progress.render_tracks(
+        states, [["aasist", "rawnet2"], ["wav2vec_la"]], infos, 200.0
+    )
+    assert any(line.startswith("Time left: about 7 min,") for line in lines)
+    assert "Track 1:   aasist, recording 1 of 5" in lines
+    rows = {line.split()[1]: line.split()[-1] for line in lines if line[:2] in ("1.", "2.", "3.")}
+    assert rows == {"aasist": "running", "rawnet2": "waiting", "wav2vec_la": "running"}
+
+
+def test_mean_seconds_from_the_earlier_run():
+    """IG from this run, feature ablation from run 03, Grad-CAM from the values in the file."""
+    this_run = [{"method": "ig_200", "status": "ok", "seconds": "8.0"}]
+    run_03 = [
+        {"method": "ig_200", "status": "ok", "seconds": "2.0"},
+        {"method": "feature_ablation", "status": "ok", "seconds": "5.0"},
+    ]
+    means = xai_progress.mean_seconds(this_run, "wav2vec_df", run_03)
+    assert means["ig"] == pytest.approx(8.0)
+    assert means["feature_ablation"] == pytest.approx(5.0)
+    assert means["grad_cam"] == xai_progress.DEFAULT_SECONDS["wav2vec_df"]["grad_cam"]
+
+
+def test_read_track_only_the_last_start(tmp_path):
+    """The lines of an earlier start (here: "finished") do not count after "track 1 started"."""
+    log = tmp_path / "04_xai_maps_track_1.log"
+    log.write_text(
+        "=== 2026-12-26 10:00:00 CET  track 1 started\n"
+        "=== 2026-12-26 10:00:00 CET  track 1 finished\n"
+        "main-study-explainer 0.5.0: aasist, 215 recordings, variant trim_both\n"
+        "=== 2026-12-26 10:00:00 CET  track 1 started\n"
+        "=== 2026-12-26 10:00:00 CET  model 3 of 6: wav2vec_la, start\n"
+        "=== 2026-12-26 10:20:00 CET  model 3 of 6: wav2vec_la, end, exit code 1\n"
+        "=== 2026-12-26 10:20:01 CET  model 1 of 6: aasist, start\n"
+    )
+    info = xai_progress.read_track(log)
+    assert (info["model"], info["ended"], info["finished"]) == ("aasist", ["wav2vec_la"], False)

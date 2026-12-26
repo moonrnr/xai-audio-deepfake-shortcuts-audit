@@ -25,7 +25,7 @@ def explain_recording(recording, model, model_name: str, args, run_info: dict) -
     :param model: Loaded model (prepare_for_gradients already applied).
     :param model_name: Key of config.MODELS.
     :param args: Command line arguments (methods, backgrounds, ig_steps, grid, mode, audio_dir,
-        output_dir, device, save_raw).
+        output_dir, device, save_raw, variant).
     :param run_info: explainer_version, torch_version, captum_version, device for the log.
     :returns: Number of errors.
     """
@@ -68,7 +68,10 @@ def explain_recording(recording, model, model_name: str, args, run_info: dict) -
         "grid": args.grid,
     }
     try:
-        waveform = read_audio(audio_file_path(args.audio_dir, recording.dataset, recording.file_id))
+        audio_path = audio_file_path(
+            args.audio_dir, recording.dataset, recording.file_id, args.variant
+        )
+        waveform = read_audio(audio_path)
         model_input = prepare_input(waveform, args.mode, model_name)
         inputs = stft_tensor(compute_stft(model_input), args.device)
         baselines = {"zeros": None}

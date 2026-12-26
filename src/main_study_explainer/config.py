@@ -100,6 +100,10 @@ CHECK_SCORES_NAME = "{model}_check_stft_scores_{mode}.csv"
 CHECK_CELLS_NAME = "{model}_check_stft_occlusion_cells_{mode}.csv"
 CHECK_PATH_NAME = "{model}_check_path_{mode}.csv"
 
+# file with the variant (--variant) of the maps in the folder of the model; written only for a
+# variant other than identity, so the folders of the runs before 0.5.0 stay as they are
+VARIANT_NAME = "variant.txt"
+
 # --check-stft: largest allowed difference between two scores of the same input
 CHECK_TOLERANCE = 0.001
 

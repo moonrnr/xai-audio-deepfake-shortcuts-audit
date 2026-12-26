@@ -14,7 +14,7 @@ from main_study_scorer.audio.read_audio import read_audio
 def check_scores_row(recording, model, predict, model_name: str, args) -> dict:
     """Three scores of one recording, which must be the same up to the last digits:
 
-    - scorer: from the scorer's CSV (run identity, same mode); empty if it is missing;
+    - scorer: from the scorer's CSV (the run of --variant, same mode); empty if it is missing;
     - plain: the plain model input with the scorer's predict function;
     - stft: after STFT and back (compute_stft, then the common forward function with
       torch.istft), as the methods see the input.
@@ -23,17 +23,18 @@ def check_scores_row(recording, model, predict, model_name: str, args) -> dict:
     :param model: Loaded model.
     :param predict: The scorer's predict function of the model (load_model).
     :param model_name: Key of config.MODELS.
-    :param args: Command line arguments (audio_dir, mode, device, scores_dir).
+    :param args: Command line arguments (audio_dir, variant, mode, device, scores_dir).
     :returns: Row with file_id, label, the three scores, their differences and ok (every
         difference <= CHECK_TOLERANCE and the same decision = same sign).
     """
     # imported only here: torch is needed only where a model runs
     import torch
 
-    waveform = read_audio(audio_file_path(args.audio_dir, recording.dataset, recording.file_id))
+    path = audio_file_path(args.audio_dir, recording.dataset, recording.file_id, args.variant)
+    waveform = read_audio(path)
     model_input = prepare_input(waveform, args.mode, model_name)
     scorer = scorer_score(
-        args.scores_dir, model_name, recording.dataset, args.mode, recording.file_id
+        args.scores_dir, model_name, recording.dataset, args.mode, recording.file_id, args.variant
     )
     plain = explained_from_scorer(*predict(model, model_input, args.device))
     forward = make_forward(model, model_name, len(model_input))

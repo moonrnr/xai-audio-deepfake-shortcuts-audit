@@ -9,6 +9,35 @@ Any change that can change a map (the STFT, the grid, a background, a method, th
 column or value of the map files needs a new version in `src/main_study_explainer/__init__.py`
 and an entry in this file, so every map can be traced back to the version that wrote it.
 
+## [0.5.0] - 2026-12-25
+
+Maps of the recordings after a modification (run 04: speech after `trim_both`, songs after
+`lowpass_3000`). The old commands give the same options, audio files, maps, raw files and log
+rows as before (`--variant` defaults to `identity`, `--raw-dir` to the old folder; `LOG_COLUMNS`
+unchanged); no map of the earlier runs changes.
+
+### Added
+
+- **`--variant <run>`**: which version of the recordings is read, a run of the modification
+  study (`identity`, `gain_-6`, `trim_both`, `lowpass_3000`, `resample`, the codec runs; the names
+  come from `main_study_runner.config.RUNS`). `inputs/audio_file_path.py` takes the path from the
+  runner (`output_path`; for a codec run its decoded WAV file, `decoded_path`):
+  `<audio-dir>/<dataset>/<variant>/<file_id>.wav`. Everything else is as for identity: the same
+  `prepare_input`, mode, noise background (measured on the file that is read), seed and grid.
+  `--check-stft` and `--check-path` read the same file; `--check-stft` compares with the scorer
+  row of that run (`scorer_score(..., run)`).
+- **`--raw-dir DIR`**: folder of the raw results of `--save-raw` (default
+  `outputs/main_study/main_study_explainer_raw`, as before; `run_map` used the fixed folder).
+- **`variant.txt`** in the folder of the model (`output/check_variant_file.py`,
+  `config.VARIANT_NAME`): written at the first start with a variant other than identity. A start
+  with another variant than the folder has (a folder with maps but no file = identity) stops with
+  `ERROR: ...` and exit code 1 before the model is loaded, so maps of two versions never mix.
+
+### Changed
+
+- The first printed line also gives the variant, e.g.
+  `main-study-explainer 0.5.0: aasist, 215 recordings, variant trim_both`.
+
 ## [0.4.0] - 2026-12-24
 
 Three additions before the main run. The old commands give the same maps, file names and log

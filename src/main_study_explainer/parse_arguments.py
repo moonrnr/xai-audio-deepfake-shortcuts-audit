@@ -14,6 +14,7 @@ from main_study_explainer.config import (
     PATH_ALPHAS,
 )
 from main_study_runner.config import DEFAULT_OUTPUT_DIR as DEFAULT_AUDIO_DIR
+from main_study_runner.config import RUNS
 from main_study_scorer.config import DEFAULT_SCORES_DIR
 
 PROGRAM = "main-study-explainer"
@@ -76,7 +77,14 @@ def parse_arguments(argv: list[str] | None) -> argparse.Namespace:
         "--audio-dir",
         metavar="DIR",
         default=DEFAULT_AUDIO_DIR,
-        help=f"folder with <dataset>/identity/<file_id>.wav (default: {DEFAULT_AUDIO_DIR})",
+        help=f"folder with <dataset>/<variant>/<file_id>.wav (default: {DEFAULT_AUDIO_DIR})",
+    )
+    parser.add_argument(
+        "--variant",
+        choices=list(RUNS),
+        default="identity",
+        help="which version of the recordings is read: a run of the modification study "
+        "(default: identity = unmodified)",
     )
     parser.add_argument(
         "--model-repo",
@@ -100,7 +108,13 @@ def parse_arguments(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--save-raw",
         action="store_true",
-        help=f"also save the raw results as .npz in {DEFAULT_RAW_DIR}",
+        help="also save the raw results as .npz in --raw-dir",
+    )
+    parser.add_argument(
+        "--raw-dir",
+        metavar="DIR",
+        default=DEFAULT_RAW_DIR,
+        help=f"folder of the raw results of --save-raw (default: {DEFAULT_RAW_DIR})",
     )
     parser.add_argument(
         "--check-stft",

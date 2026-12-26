@@ -1,8 +1,11 @@
+from pathlib import Path
+
 from main_study_explainer import __version__
 from main_study_explainer.check.check_path import check_path
 from main_study_explainer.check.check_stft import check_stft
 from main_study_explainer.config import MODELS
 from main_study_explainer.inputs.recordings_for_model import recordings_for_model
+from main_study_explainer.output.check_variant_file import check_variant_file
 from main_study_explainer.parse_arguments import PROGRAM, parse_arguments
 from main_study_explainer.processing.explain_recording import explain_recording
 from main_study_explainer.torch_model.prepare_for_gradients import prepare_for_gradients
@@ -21,13 +24,23 @@ def main(argv: list[str] | None = None) -> int:
 
     :param argv: Arguments without the program name; None for sys.argv[1:].
     :returns: Exit code: 0 if every map is written or skipped (or the check is ALL OK, or
-        --check-path had no error), 1 if a map had an error or the check found a problem
+        --check-path had no error), 1 if a map had an error, the check found a problem or
+        the output folder holds the maps of another --variant (check_variant_file)
         (argparse exits with 2 on wrong arguments; the options: parse_arguments).
     """
     args = parse_arguments(argv)
 
     recordings = recordings_for_model(args.recordings, args.model, args.limit)
-    print(f"{PROGRAM} {__version__}: {args.model}, {len(recordings)} recordings", flush=True)
+    print(
+        f"{PROGRAM} {__version__}: {args.model}, {len(recordings)} recordings, "
+        f"variant {args.variant}",
+        flush=True,
+    )
+    try:
+        check_variant_file(Path(args.output_dir) / MODELS[args.model]["folder"], args.variant)
+    except ValueError as error:
+        print(f"ERROR: {error}", flush=True)
+        return 1
     set_determinism()
     info = device_info(args.device)
     repo = args.model_repo or MODELS[args.model]["default_repo"]

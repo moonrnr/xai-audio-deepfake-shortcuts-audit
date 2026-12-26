@@ -25,7 +25,7 @@ def check_path(model, model_name: str, recordings: pd.DataFrame, args) -> bool:
     :param model: Loaded model.
     :param model_name: Key of config.MODELS.
     :param recordings: Recordings of the model (recordings_for_model).
-    :param args: Command line arguments (audio_dir, mode, device, output_dir).
+    :param args: Command line arguments (audio_dir, variant, mode, device, output_dir).
     :returns: True if every recording was computed, False if one had an error.
     """
     # imported only here: torch is needed only where a model runs
@@ -35,7 +35,9 @@ def check_path(model, model_name: str, recordings: pd.DataFrame, args) -> bool:
     ok = True
     for recording in recordings.itertuples():
         try:
-            path = audio_file_path(args.audio_dir, recording.dataset, recording.file_id)
+            path = audio_file_path(
+                args.audio_dir, recording.dataset, recording.file_id, args.variant
+            )
             waveform = read_audio(path)
             model_input = prepare_input(waveform, args.mode, model_name)
             inputs = stft_tensor(compute_stft(model_input), args.device)
