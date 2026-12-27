@@ -56,7 +56,7 @@ license notes are listed in `docs/`.
 ```
 configs/     configuration files
 docs/        documentation, notes, literature review
-notebooks/   exploratory notebooks
+notebooks/   notebooks, one folder per stage of the work
 scripts/     scripts that run experiments
 src/         package source code
 tests/       tests
