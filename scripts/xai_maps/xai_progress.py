@@ -1,7 +1,8 @@
 """Checks and progress of an XAI run, for the scripts next to it. Only reads files.
 
-Started by run_xai_maps.sh (run 03) and run_xai_maps_modified.sh (run 04, two tracks) with the
-settings of the script (repo folder as the current folder, PYTHONPATH=src):
+Started by run_xai_maps.sh (run 03), run_xai_maps_modified.sh (run 04, two tracks) and
+run_xai_maps_unmodified_full.sh (run 05, two tracks, mode full) with the settings of the script
+(repo folder as the current folder, PYTHONPATH=src):
   check    the checks before the start; exit code 1 if something is missing
   variant  the version of the recordings that the model (--model) reads
   count    "<maps there> <maps expected>" of the run, or of one model with --model
@@ -9,6 +10,9 @@ settings of the script (repo folder as the current folder, PYTHONPATH=src):
   watch    draws the progress again every --refresh seconds, until it is stopped: of one model
            (--model, run 03) or of the tracks (--track and --track-log, run 04)
   summary  the summary at the end; exit code 1 if maps are missing
+  test-summary  the summary of the short test of run 05: per model the maps, errors, seconds per
+           map, the columns of every map against the length of the recording and the raw shape
+           of Grad-CAM, and the largest GPU memory (--gpu-log); exit code 1 if something is wrong
 
 The progress is only drawn on the screen, never written to a file. Only the standard library and
 the settings of the explainer (main_study_explainer.config, no pandas, no torch), so it starts fast.
@@ -16,6 +20,7 @@ the settings of the explainer (main_study_explainer.config, no pandas, no torch)
 
 import argparse
 import csv
+import math
 import os
 import shutil
 import signal
@@ -24,7 +29,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from main_study_explainer.config import DEFAULT_RAW_DIR, LOG_NAME, MODELS
+from main_study_explainer.config import DEFAULT_RAW_DIR, GRIDS, LOG_NAME, MODELS, SAMPLE_RATE_HZ
 from main_study_explainer.inputs.audio_file_path import audio_file_path
 from main_study_explainer.processing.map_jobs import map_jobs
 
@@ -384,7 +389,7 @@ def track_position(track, states_by_model, info):
     return len(track)
 
 
-def render_tracks(states, tracks, infos, now_seconds, description=""):
+def render_tracks(states, tracks, infos, now_seconds, description="", estimate_text="estimate"):
     """Lines of the progress screen of a run with tracks (models computed at the same time).
 
     The time left is the time of the longest track (the tracks run at the same time).
@@ -394,6 +399,7 @@ def render_tracks(states, tracks, infos, now_seconds, description=""):
     :param infos: read_track() of every track.
     :param now_seconds: Now (seconds since 1970).
     :param description: What is computed (line under the title).
+    :param estimate_text: Word(s) before ", the longer track", e.g. "rough estimate" (run 05).
     """
     now = polish_time(datetime.fromtimestamp(now_seconds, timezone.utc))
     by_model = {state["model"]: state for state in states}
@@ -430,7 +436,7 @@ def render_tracks(states, tracks, infos, now_seconds, description=""):
         f"{bar_text(done, expected)} {done} of {expected} maps ({int(share)}%)",
         *now_lines,
         f"Time left: about {duration_text(longest)}, end about {clock_text(end, now)} "
-        "(estimate, the longer track)",
+        f"({estimate_text}, the longer track)",
         f"Last map:  {last}",
         "",
     ]
@@ -478,6 +484,137 @@ def show(lines):
     if sys.stdout.isatty():
         print("\033[H\033[2J", end="")
     print("\n".join(lines), flush=True)
+
+
+def wav_frames(path):
+    """Number of samples of a mono WAV file, read from its header (standard library only; the
+    wave module does not read float WAV files)."""
+    with open(path, "rb") as file:
+        if file.read(12)[8:12] != b"WAVE":
+            raise ValueError(f"{path} is not a WAV file")
+        block_align = None
+        while True:
+            header = file.read(8)
+            if len(header) < 8:
+                raise ValueError(f"{path} has no data chunk")
+            name, size = header[:4], int.from_bytes(header[4:], "little")
+            if name == b"fmt ":
+                fmt = file.read(size)
+                block_align = int.from_bytes(fmt[12:14], "little")
+            elif name == b"data":
+                return size // block_align
+            else:
+                file.seek(size + size % 2, 1)
+
+
+def gpu_peak(path):
+    """Largest number in the GPU log (one value of nvidia-smi memory.used in MiB per line), or
+    None if the file is missing or has no number."""
+    path = Path(path)
+    if not path.is_file():
+        return None
+    values = []
+    for line in path.read_text(errors="replace").splitlines():
+        try:
+            values.append(float(line.strip()))
+        except ValueError:
+            continue
+    return max(values) if values else None
+
+
+def map_columns(path):
+    """Number of time columns of a map file (header "hz,<start of column 1>,..."), or None."""
+    path = Path(path)
+    if not path.is_file():
+        return None
+    with open(path, encoding="utf-8") as file:
+        return len(file.readline().strip().split(",")) - 1
+
+
+def test_summary_lines(states, recordings, args, gpu_mib):
+    """Lines of the summary of the short test, and the number of problems.
+
+    For every model: maps there, errors, mean seconds per map and method (log rows "ok" of the
+    test recordings), and for every recording the columns of every map against the columns that
+    its length needs (cell 0.1 s, the last one can be shorter), with the raw shape of Grad-CAM.
+
+    :param states: collect() of the models (with the list of the test).
+    :param recordings: Rows of the list of the test.
+    :param args: Arguments (audio_dir, output_dir, grid, mode, speech_variant).
+    :param gpu_mib: gpu_peak() of the GPU log, or None.
+    :returns: (lines, number of problems: errors, missing maps and wrong numbers of columns).
+    """
+    lines, problems = [], 0
+    cell_s = GRIDS[args.grid]["cell_s"]
+    for state in states:
+        model = state["model"]
+        done, expected = totals([state])
+        problems += len(state["errors"]) + (expected - done)
+        lines += ["", f"{model}: {done} of {expected} maps, errors: {len(state['errors'])}"]
+        lines += [error_text(row) for row in state["errors"]]
+        wanted = {row["file_id"] for row in recordings}
+        means = log_means([row for row in state["rows"] if row["file_id"] in wanted])
+        seconds = ", ".join(
+            f"{METHOD_TEXT.get(method, method)} {means[method]:.1f}"
+            for method in state["expected"]
+            if method in means
+        )
+        lines.append(f"  seconds per map: {seconds or 'no map yet'}")
+        model_dir = Path(args.output_dir) / MODELS[model]["folder"]
+        folders = map_folders(model, args.methods, args.ig_steps, args.grid, args.mode)
+        for row in recordings:
+            if row["dataset"] not in MODELS[model]["datasets"]:
+                continue
+            file_id = row["file_id"]
+            audio = audio_file_path(args.audio_dir, row["dataset"], file_id, args.speech_variant)
+            samples = wav_frames(audio)
+            needed = math.ceil(samples / (cell_s * SAMPLE_RATE_HZ))
+            found = {
+                name: map_columns(model_dir / name / f"{file_id}.csv")
+                for names in folders.values()
+                for name in names
+            }
+            wrong = {name: n for name, n in found.items() if n is not None and n != needed}
+            values = sorted({n for n in found.values() if n is not None})
+            status = "PROBLEM" if wrong else "OK"
+            problems += len(wrong)
+            shapes = [
+                r["raw_shape"]
+                for r in state["rows"]
+                if r["file_id"] == file_id and r["method"] == "grad_cam" and r["status"] == "ok"
+            ]
+            text = ", ".join(map(str, values)) if values else "no map"
+            lines.append(
+                f"  {file_id:<6} {samples / SAMPLE_RATE_HZ:6.2f} s: columns {text} "
+                f"(needed {needed}) {status}; Grad-CAM raw {shapes[-1] if shapes else '-'}"
+            )
+            lines += [f"      {name}: {n} columns PROBLEM" for name, n in wrong.items()]
+    gpu = "not available (no nvidia-smi)" if gpu_mib is None else f"{gpu_mib:.0f} MiB"
+    lines += ["", f"Largest GPU memory used (both tracks together): {gpu}"]
+    return lines, problems
+
+
+def run_test_summary(args, states):
+    """The summary of the short test (run 05)."""
+    now = polish_time(datetime.now(timezone.utc))
+    recordings = read_recordings(args.recordings)
+    lines, problems = test_summary_lines(states, recordings, args, gpu_peak(args.gpu_log))
+    done, expected = totals(states)
+    head = [
+        f"XAI MAPS, {now:%H:%M:%S}",
+        *description_lines(args.description),
+        "",
+        f"Short test: {done} of {expected} maps, problems: {problems}",
+    ]
+    if problems:
+        tail = [
+            "",
+            f"Look at the problems first. The same command tries again: {args.command_text}",
+        ]
+    else:
+        tail = ["", f"Everything OK. The long run: {args.long_command_text}"]
+    show(head + lines + tail)
+    return 1 if problems else 0
 
 
 def run_check(args):
@@ -580,7 +717,9 @@ def run_watch(args):
         states = collect(args)
         if args.track:
             infos = [read_track(log) for log in args.track_log]
-            lines = render_tracks(states, args.track, infos, time.time(), args.description)
+            lines = render_tracks(
+                states, args.track, infos, time.time(), args.description, args.estimate_text
+            )
         else:
             lines = render_progress(
                 states, number, args.model_started, time.time(), args.description
@@ -595,7 +734,8 @@ def run_watch(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "command", choices=["check", "variant", "count", "todo", "watch", "summary"]
+        "command",
+        choices=["check", "variant", "count", "todo", "watch", "summary", "test-summary"],
     )
     parser.add_argument("--recordings", required=True)
     parser.add_argument("--audio-dir", required=True)
@@ -618,6 +758,9 @@ def main(argv=None):
     parser.add_argument("--track-log", action="append", default=[])  # log file of every track
     parser.add_argument("--model")
     parser.add_argument("--model-started", type=float)
+    parser.add_argument("--estimate-text", default="estimate")  # run 05: "rough estimate"
+    parser.add_argument("--gpu-log")  # test-summary: nvidia-smi memory.used, one value per line
+    parser.add_argument("--long-command-text", default="")  # test-summary: the long run
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -630,6 +773,8 @@ def main(argv=None):
     states = collect(args)
     if args.command == "summary":
         return run_summary(args, states)
+    if args.command == "test-summary":
+        return run_test_summary(args, states)
     chosen = [state for state in states if args.model in (None, state["model"])]
     done, expected = totals(chosen)
     if args.command == "count":

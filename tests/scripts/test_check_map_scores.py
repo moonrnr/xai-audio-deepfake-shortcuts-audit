@@ -55,3 +55,13 @@ def test_compare_tolerance_and_missing():
     assert [key[2] for key, *_ in result["outside"]] == ["b"]
     assert result["missing"] == [("aasist", "d", "c")]
     assert abs(result["largest"] - 0.01) < 1e-9
+
+
+def test_expected_scores_of_the_mode_full(tmp_path):
+    """--mode full takes only the rows of mode full (run 05: identity = score_before)."""
+    path = tmp_path / "pairs.csv"
+    write_pairs(path)
+    scores = check_map_scores.expected_scores([path], {"aasist": "identity"}, "full")
+    assert scores == {("aasist", "01_asvspoof_2019", "LA_E_1"): 9.0}
+    original = check_map_scores.expected_scores([path], {"aasist": "identity"})
+    assert original == {("aasist", "01_asvspoof_2019", "LA_E_1"): 5.0}

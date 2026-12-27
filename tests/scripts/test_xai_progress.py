@@ -162,3 +162,85 @@ def test_read_track_only_the_last_start(tmp_path):
     )
     info = xai_progress.read_track(log)
     assert (info["model"], info["ended"], info["finished"]) == ("aasist", ["wav2vec_la"], False)
+
+
+def test_rough_estimate_text_and_the_old_default():
+    """Run 05 writes "rough estimate"; without the option the line is as in run 04."""
+    states = [model("aasist", 0, 10, 3.0)]
+    infos = [{"model": "aasist", "model_started": 50.0, "ended": [], "finished": False}]
+    old = xai_progress.render_tracks(states, [["aasist"]], infos, 200.0)
+    rough = xai_progress.render_tracks(
+        states, [["aasist"]], infos, 200.0, estimate_text="rough estimate"
+    )
+    assert any(line.endswith("(estimate, the longer track)") for line in old)
+    assert any(line.endswith("(rough estimate, the longer track)") for line in rough)
+
+
+def test_gpu_peak_and_map_columns(tmp_path):
+    """The largest MiB value of the GPU log (other lines left out); the columns of a map file."""
+    assert xai_progress.gpu_peak(tmp_path / "none.log") is None
+    log = tmp_path / "gpu.log"
+    log.write_text("8000\nNo devices were found\n12500\n9000\n")
+    assert xai_progress.gpu_peak(log) == 12500
+    map_file = tmp_path / "map.csv"
+    map_file.write_text("hz,0,0.1,0.2\n0,1,2,3\n")
+    assert xai_progress.map_columns(map_file) == 3
+    assert xai_progress.map_columns(tmp_path / "missing.csv") is None
+
+
+def test_wav_frames_reads_a_float_wav_header(tmp_path):
+    """The number of samples from the header of a 32-bit float WAV file."""
+    import numpy as np
+    import soundfile as sf
+
+    path = tmp_path / "x.wav"
+    sf.write(path, np.zeros(10784, dtype=np.float32), 16000, subtype="FLOAT")
+    assert xai_progress.wav_frames(path) == 10784
+
+
+def test_test_summary_finds_a_wrong_number_of_columns(tmp_path):
+    """A recording of 0.674 s needs 7 columns; a map with 41 columns is a PROBLEM."""
+    import argparse
+
+    import numpy as np
+    import soundfile as sf
+
+    audio = tmp_path / "audio" / "04_in_the_wild" / "identity" / "395.wav"
+    audio.parent.mkdir(parents=True)
+    sf.write(audio, np.zeros(10784, dtype=np.float32), 16000, subtype="FLOAT")
+    output = tmp_path / "maps" / "02_rawnet2"
+    for folder, columns in (("grad_cam_main_full", 7), ("ig_200_zeros_main_full", 41)):
+        (output / folder).mkdir(parents=True)
+        header = ",".join(["hz"] + [str(k) for k in range(columns)])
+        (output / folder / "395.csv").write_text(header + "\n")
+    args = argparse.Namespace(
+        audio_dir=tmp_path / "audio",
+        output_dir=tmp_path / "maps",
+        grid="main",
+        mode="full",
+        speech_variant="identity",
+        methods=["ig", "grad_cam"],
+        ig_steps=200,
+    )
+    state = {
+        "model": "rawnet2",
+        "done": {"ig": 1, "grad_cam": 1},
+        "expected": {"ig": 2, "grad_cam": 1},
+        "errors": [],
+        "rows": [
+            {
+                "file_id": "395",
+                "method": "grad_cam",
+                "status": "ok",
+                "raw_shape": "4",
+                "seconds": "0.2",
+            }
+        ],
+    }
+    recordings = [{"dataset": "04_in_the_wild", "file_id": "395"}]
+    lines, problems = xai_progress.test_summary_lines([state], recordings, args, 9000.0)
+    text = "\n".join(lines)
+    assert "395" in text and "(needed 7) PROBLEM; Grad-CAM raw 4" in text
+    assert "ig_200_zeros_main_full: 41 columns PROBLEM" in text
+    assert problems == 2  # one missing map and one wrong number of columns
+    assert lines[-1] == "Largest GPU memory used (both tracks together): 9000 MiB"

@@ -5,10 +5,18 @@ after the explainer logs are copied back from the pod (the 13b files are only on
       --output-dir results/main_study/main_study_explainer_output_run_04 \\
       --speech-variant trim_both --songs-variant lowpass_3000
 
+Run 05 (mode full, unchanged recordings; also with only the maps of the short test):
+
+  PYTHONPATH=src python scripts/xai_maps/check_map_scores.py \\
+      --output-dir results/main_study/main_study_explainer_output_run_05 \\
+      --models aasist rawnet2 wav2vec_la wav2vec_df --mode full \\
+      --recordings results/main_study/15a_xai_recordings_output/15a_xai_recordings.csv
+
 The explainer log has the score of the model input of every map (score_recording). It must be the
-score of the modification study (notebook 13b, mode original) of the file that was read: for the
-variant identity score_before, for another variant score_after of that run. Works also while a run
-is not finished: it compares what is there and says "no log yet" for the other models.
+score of the modification study (notebook 13b, the mode of --mode, default original) of the file
+that was read: for the variant identity score_before, for another variant score_after of that run.
+Works also while a run is not finished: it compares what is there and says "no log yet" for the
+other models; with --recordings it also says how many recordings of the list have no score yet.
 Exit code 1 if a score differs by more than the tolerance or is missing in 13b.
 """
 
@@ -92,6 +100,8 @@ def main(argv=None):
     parser.add_argument("--models", nargs="+", default=list(MODELS))
     parser.add_argument("--pairs-dir", default=str(PAIRS_DIR))
     parser.add_argument("--tolerance", type=float, default=TOLERANCE)
+    parser.add_argument("--mode", default="original", help="mode of the scores in 13b")
+    parser.add_argument("--recordings", help="list of the run: also count the recordings not done")
     args = parser.parse_args(argv)
 
     variants = {m: model_variant(m, args.speech_variant, args.songs_variant) for m in args.models}
@@ -100,8 +110,12 @@ def main(argv=None):
     if absent:
         print(f"PROBLEM: the files of notebook 13b are missing: {', '.join(absent)}")
         return 1
-    expected = expected_scores(pairs, variants)
-    print(f"Scores of the maps in {args.output_dir} against notebook 13b (mode original)")
+    expected = expected_scores(pairs, variants, args.mode)
+    print(f"Scores of the maps in {args.output_dir} against notebook 13b (mode {args.mode})")
+    listed = []
+    if args.recordings:
+        with open(args.recordings, encoding="utf-8", newline="") as file:
+            listed = list(csv.DictReader(file))
     problems = 0
     for model in args.models:
         log_path = Path(args.output_dir) / MODELS[model]["folder"] / LOG_NAME.format(model=model)
@@ -119,6 +133,12 @@ def main(argv=None):
             print(f"      {dataset} {file_id}: log {score:.6f}, 13b {wanted:.6f}")
         for _, dataset, file_id in result["missing"][:10]:
             print(f"      {dataset} {file_id}: no score in 13b")
+        if args.recordings:
+            own = [row for row in listed if row["dataset"] in MODELS[model]["datasets"]]
+            print(
+                f"      {len(own) - result['recordings']} of {len(own)} recordings of the list "
+                "have no score in the log yet"
+            )
         problems += len(result["outside"]) + len(result["missing"])
     print("ALL OK" if not problems else f"{problems} recordings do not fit")
     return 1 if problems else 0
