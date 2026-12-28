@@ -91,6 +91,14 @@ NO_DATA_STYLE = {"facecolor": "0.97", "edgecolor": "0.6", "hatch": "////", "line
 NO_DATA_TEXT = "no data here, only to keep the same time scale"
 NO_DATA_MIN_S = 0.1
 
+# notebooks 18a-18b: the two modes of the model input next to each other. Original = dark grey bars
+# and dashed lines, full = white bars with a dark grey edge and dotted lines; not the colours of the
+# models, the backgrounds or Grad-CAM
+MODE_TEXT = {"original": "mode original", "full": "mode full"}
+MODE_COLORS = {"original": "0.3", "full": "white"}
+MODE_EDGE_COLOR = "0.3"
+MODE_LINESTYLES = {"original": "--", "full": ":"}
+
 # names of the datasets as written in titles
 DATASET_TEXT = {
     "01_asvspoof_2019": "ASVspoof 2019 LA",
