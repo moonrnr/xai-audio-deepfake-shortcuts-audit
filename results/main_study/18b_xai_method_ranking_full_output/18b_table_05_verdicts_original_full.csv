@@ -1,0 +1,5 @@
+label,mode,better,not clear,worse
+bonafide,original,0,3,17
+bonafide,full,0,8,12
+spoof,original,1,7,12
+spoof,full,0,12,8
