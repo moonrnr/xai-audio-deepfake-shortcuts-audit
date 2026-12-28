@@ -1,0 +1,193 @@
+dataset,label,model,map,recordings,sum_of_squared_differences,agreement
+01_asvspoof_2019,bonafide,aasist,silence length,25,584.5,0.7751490814671864
+01_asvspoof_2019,bonafide,aasist,feature ablation – zeros,25,622.0,0.7607692307692308
+01_asvspoof_2019,bonafide,aasist,feature ablation – noise,25,876.0,0.6630769230769231
+01_asvspoof_2019,bonafide,aasist,IG – zeros,25,1490.0,0.42692307692307696
+01_asvspoof_2019,bonafide,aasist,IG – noise,25,1114.0,0.5715384615384614
+01_asvspoof_2019,bonafide,aasist,Grad-CAM,25,628.0,0.7584615384615384
+01_asvspoof_2019,spoof,aasist,silence length,25,1298.0,0.5007692307692309
+01_asvspoof_2019,spoof,aasist,feature ablation – zeros,25,1384.0,0.4676923076923077
+01_asvspoof_2019,spoof,aasist,feature ablation – noise,25,1466.0,0.43615384615384617
+01_asvspoof_2019,spoof,aasist,IG – zeros,25,1466.0,0.43615384615384617
+01_asvspoof_2019,spoof,aasist,IG – noise,25,1270.0,0.5115384615384615
+01_asvspoof_2019,spoof,aasist,Grad-CAM,25,1174.0,0.5484615384615384
+02_asvspoof_2021_la,bonafide,aasist,silence length,25,2664.0,-0.024615384615384615
+02_asvspoof_2021_la,bonafide,aasist,feature ablation – zeros,25,2520.0,0.030769230769230767
+02_asvspoof_2021_la,bonafide,aasist,feature ablation – noise,25,2834.0,-0.09
+02_asvspoof_2021_la,bonafide,aasist,IG – zeros,25,2282.0,0.12230769230769231
+02_asvspoof_2021_la,bonafide,aasist,IG – noise,25,2786.0,-0.07153846153846154
+02_asvspoof_2021_la,bonafide,aasist,Grad-CAM,25,2770.0,-0.06538461538461539
+02_asvspoof_2021_la,spoof,aasist,silence length,25,1259.5,0.5154837564099403
+02_asvspoof_2021_la,spoof,aasist,feature ablation – zeros,25,1842.0,0.2915384615384616
+02_asvspoof_2021_la,spoof,aasist,feature ablation – noise,25,1186.0,0.5438461538461539
+02_asvspoof_2021_la,spoof,aasist,IG – zeros,25,2446.0,0.059230769230769226
+02_asvspoof_2021_la,spoof,aasist,IG – noise,25,1580.0,0.3923076923076923
+02_asvspoof_2021_la,spoof,aasist,Grad-CAM,25,1340.0,0.48461538461538467
+03_asvspoof_2021_df,bonafide,aasist,silence length,25,768.0,0.7046153846153845
+03_asvspoof_2021_df,bonafide,aasist,feature ablation – zeros,25,1456.0,0.43999999999999995
+03_asvspoof_2021_df,bonafide,aasist,feature ablation – noise,25,1874.0,0.2792307692307692
+03_asvspoof_2021_df,bonafide,aasist,IG – zeros,25,2386.0,0.08230769230769232
+03_asvspoof_2021_df,bonafide,aasist,IG – noise,25,1710.0,0.3423076923076923
+03_asvspoof_2021_df,bonafide,aasist,Grad-CAM,25,1028.0,0.6046153846153847
+03_asvspoof_2021_df,spoof,aasist,silence length,25,1360.0,0.4769230769230769
+03_asvspoof_2021_df,spoof,aasist,feature ablation – zeros,25,2342.0,0.09923076923076923
+03_asvspoof_2021_df,spoof,aasist,feature ablation – noise,25,1312.0,0.49538461538461537
+03_asvspoof_2021_df,spoof,aasist,IG – zeros,25,2520.0,0.030769230769230767
+03_asvspoof_2021_df,spoof,aasist,IG – noise,25,1652.0,0.3646153846153847
+03_asvspoof_2021_df,spoof,aasist,Grad-CAM,25,1574.0,0.3946153846153846
+04_in_the_wild,bonafide,aasist,silence length,25,1345.0,0.4822941080909432
+04_in_the_wild,bonafide,aasist,feature ablation – zeros,25,2212.0,0.14890342439399767
+04_in_the_wild,bonafide,aasist,feature ablation – noise,25,1738.0,0.3312812620238553
+04_in_the_wild,bonafide,aasist,IG – zeros,25,1952.0,0.24894190073105038
+04_in_the_wild,bonafide,aasist,IG – noise,25,1920.0,0.2612543285879184
+04_in_the_wild,bonafide,aasist,Grad-CAM,25,1934.0,0.25586764140053864
+04_in_the_wild,spoof,aasist,silence length,25,2430.5,0.06321077991770328
+04_in_the_wild,spoof,aasist,feature ablation – zeros,25,3500.0,-0.34615384615384615
+04_in_the_wild,spoof,aasist,feature ablation – noise,25,2678.0,-0.03
+04_in_the_wild,spoof,aasist,IG – zeros,25,3060.0,-0.1769230769230769
+04_in_the_wild,spoof,aasist,IG – noise,25,2334.0,0.10230769230769231
+04_in_the_wild,spoof,aasist,Grad-CAM,25,2882.0,-0.10846153846153846
+01_asvspoof_2019,bonafide,rawnet2,silence length,25,2178.5,0.1619542249616305
+01_asvspoof_2019,bonafide,rawnet2,feature ablation – zeros,25,2428.0,0.06615384615384615
+01_asvspoof_2019,bonafide,rawnet2,feature ablation – noise,25,2600.0,0.0
+01_asvspoof_2019,bonafide,rawnet2,IG – zeros,25,1596.0,0.3861538461538461
+01_asvspoof_2019,bonafide,rawnet2,IG – noise,25,1850.0,0.2884615384615385
+01_asvspoof_2019,bonafide,rawnet2,Grad-CAM,25,2152.0,0.1723076923076923
+01_asvspoof_2019,spoof,rawnet2,silence length,25,1018.0,0.6084615384615384
+01_asvspoof_2019,spoof,rawnet2,feature ablation – zeros,25,1838.0,0.2930769230769231
+01_asvspoof_2019,spoof,rawnet2,feature ablation – noise,25,1366.0,0.4746153846153846
+01_asvspoof_2019,spoof,rawnet2,IG – zeros,25,2056.0,0.20923076923076922
+01_asvspoof_2019,spoof,rawnet2,IG – noise,25,1606.0,0.3823076923076923
+01_asvspoof_2019,spoof,rawnet2,Grad-CAM,25,1120.0,0.5692307692307692
+02_asvspoof_2021_la,bonafide,rawnet2,silence length,25,3068.0,-0.18
+02_asvspoof_2021_la,bonafide,rawnet2,feature ablation – zeros,25,3130.0,-0.20384615384615384
+02_asvspoof_2021_la,bonafide,rawnet2,feature ablation – noise,25,3146.0,-0.21000000000000002
+02_asvspoof_2021_la,bonafide,rawnet2,IG – zeros,25,2646.0,-0.01769230769230769
+02_asvspoof_2021_la,bonafide,rawnet2,IG – noise,25,2864.0,-0.10153846153846155
+02_asvspoof_2021_la,bonafide,rawnet2,Grad-CAM,25,2048.0,0.2123076923076923
+02_asvspoof_2021_la,spoof,rawnet2,silence length,25,1097.5,0.5778034344236794
+02_asvspoof_2021_la,spoof,rawnet2,feature ablation – zeros,25,1618.0,0.3776923076923077
+02_asvspoof_2021_la,spoof,rawnet2,feature ablation – noise,25,1162.0,0.553076923076923
+02_asvspoof_2021_la,spoof,rawnet2,IG – zeros,25,1758.0,0.3238461538461538
+02_asvspoof_2021_la,spoof,rawnet2,IG – noise,25,1472.0,0.4338461538461538
+02_asvspoof_2021_la,spoof,rawnet2,Grad-CAM,25,1414.0,0.45615384615384613
+03_asvspoof_2021_df,bonafide,rawnet2,silence length,25,786.0,0.6976923076923077
+03_asvspoof_2021_df,bonafide,rawnet2,feature ablation – zeros,25,1520.0,0.4153846153846154
+03_asvspoof_2021_df,bonafide,rawnet2,feature ablation – noise,25,1422.0,0.45307692307692304
+03_asvspoof_2021_df,bonafide,rawnet2,IG – zeros,25,976.0,0.6246153846153846
+03_asvspoof_2021_df,bonafide,rawnet2,IG – noise,25,1058.0,0.5930769230769232
+03_asvspoof_2021_df,bonafide,rawnet2,Grad-CAM,25,1060.0,0.5923076923076923
+03_asvspoof_2021_df,spoof,rawnet2,silence length,25,1702.0,0.3453846153846154
+03_asvspoof_2021_df,spoof,rawnet2,feature ablation – zeros,25,3038.0,-0.16846153846153847
+03_asvspoof_2021_df,spoof,rawnet2,feature ablation – noise,25,1948.0,0.25076923076923074
+03_asvspoof_2021_df,spoof,rawnet2,IG – zeros,25,2822.0,-0.08538461538461539
+03_asvspoof_2021_df,spoof,rawnet2,IG – noise,25,2054.0,0.21000000000000002
+03_asvspoof_2021_df,spoof,rawnet2,Grad-CAM,25,2180.0,0.16153846153846155
+04_in_the_wild,bonafide,rawnet2,silence length,25,1791.0,0.310623579592491
+04_in_the_wild,bonafide,rawnet2,feature ablation – zeros,25,2320.0,0.10734898037706811
+04_in_the_wild,bonafide,rawnet2,feature ablation – noise,25,1996.0,0.23201231242785686
+04_in_the_wild,bonafide,rawnet2,IG – zeros,25,2062.0,0.20661792997306655
+04_in_the_wild,bonafide,rawnet2,IG – noise,25,2036.0,0.21662177760677181
+04_in_the_wild,bonafide,rawnet2,Grad-CAM,25,2142.0,0.17583686033089646
+04_in_the_wild,spoof,rawnet2,silence length,25,1879.5,0.2755835831777917
+04_in_the_wild,spoof,rawnet2,feature ablation – zeros,25,2010.0,0.22692307692307692
+04_in_the_wild,spoof,rawnet2,feature ablation – noise,25,1892.0,0.2723076923076923
+04_in_the_wild,spoof,rawnet2,IG – zeros,25,2122.0,0.18384615384615385
+04_in_the_wild,spoof,rawnet2,IG – noise,25,2090.0,0.19615384615384615
+04_in_the_wild,spoof,rawnet2,Grad-CAM,25,2766.0,-0.06384615384615384
+01_asvspoof_2019,bonafide,wav2vec_la,silence length,25,1554.5,0.4020003921256624
+01_asvspoof_2019,bonafide,wav2vec_la,feature ablation – zeros,25,1678.0,0.3546153846153846
+01_asvspoof_2019,bonafide,wav2vec_la,feature ablation – noise,25,1684.0,0.35230769230769227
+01_asvspoof_2019,bonafide,wav2vec_la,IG – zeros,25,2962.0,-0.1392307692307692
+01_asvspoof_2019,bonafide,wav2vec_la,IG – noise,25,1642.0,0.36846153846153845
+01_asvspoof_2019,bonafide,wav2vec_la,Grad-CAM,25,1406.0,0.4592307692307693
+01_asvspoof_2019,spoof,wav2vec_la,silence length,25,1494.0,0.42538461538461536
+01_asvspoof_2019,spoof,wav2vec_la,feature ablation – zeros,25,1510.0,0.41923076923076924
+01_asvspoof_2019,spoof,wav2vec_la,feature ablation – noise,25,1738.0,0.33153846153846156
+01_asvspoof_2019,spoof,wav2vec_la,IG – zeros,25,1240.0,0.5230769230769231
+01_asvspoof_2019,spoof,wav2vec_la,IG – noise,25,1320.0,0.4923076923076923
+01_asvspoof_2019,spoof,wav2vec_la,Grad-CAM,25,1536.0,0.40923076923076923
+02_asvspoof_2021_la,bonafide,wav2vec_la,silence length,25,1100.0,0.576923076923077
+02_asvspoof_2021_la,bonafide,wav2vec_la,feature ablation – zeros,25,2058.0,0.20846153846153848
+02_asvspoof_2021_la,bonafide,wav2vec_la,feature ablation – noise,25,1996.0,0.2323076923076923
+02_asvspoof_2021_la,bonafide,wav2vec_la,IG – zeros,25,1412.0,0.45692307692307693
+02_asvspoof_2021_la,bonafide,wav2vec_la,IG – noise,25,1270.0,0.5115384615384615
+02_asvspoof_2021_la,bonafide,wav2vec_la,Grad-CAM,25,1044.0,0.5984615384615385
+02_asvspoof_2021_la,spoof,wav2vec_la,silence length,25,1936.5,0.25504905261178396
+02_asvspoof_2021_la,spoof,wav2vec_la,feature ablation – zeros,25,2544.0,0.021538461538461538
+02_asvspoof_2021_la,spoof,wav2vec_la,feature ablation – noise,25,2466.0,0.05153846153846154
+02_asvspoof_2021_la,spoof,wav2vec_la,IG – zeros,25,1828.0,0.29692307692307696
+02_asvspoof_2021_la,spoof,wav2vec_la,IG – noise,25,2018.0,0.22384615384615386
+02_asvspoof_2021_la,spoof,wav2vec_la,Grad-CAM,25,2216.0,0.1476923076923077
+03_asvspoof_2021_df,bonafide,wav2vec_la,silence length,25,798.0,0.693076923076923
+03_asvspoof_2021_df,bonafide,wav2vec_la,feature ablation – zeros,25,2098.0,0.19307692307692306
+03_asvspoof_2021_df,bonafide,wav2vec_la,feature ablation – noise,25,1610.0,0.3807692307692308
+03_asvspoof_2021_df,bonafide,wav2vec_la,IG – zeros,25,3146.0,-0.21000000000000002
+03_asvspoof_2021_df,bonafide,wav2vec_la,IG – noise,25,2580.0,0.007692307692307692
+03_asvspoof_2021_df,bonafide,wav2vec_la,Grad-CAM,25,666.0,0.7438461538461538
+03_asvspoof_2021_df,spoof,wav2vec_la,silence length,25,2100.0,0.19230769230769232
+03_asvspoof_2021_df,spoof,wav2vec_la,feature ablation – zeros,25,2742.0,-0.05461538461538461
+03_asvspoof_2021_df,spoof,wav2vec_la,feature ablation – noise,25,2886.0,-0.10999999999999999
+03_asvspoof_2021_df,spoof,wav2vec_la,IG – zeros,25,1056.0,0.5938461538461539
+03_asvspoof_2021_df,spoof,wav2vec_la,IG – noise,25,1692.0,0.3492307692307692
+03_asvspoof_2021_df,spoof,wav2vec_la,Grad-CAM,25,2472.0,0.04923076923076923
+04_in_the_wild,bonafide,wav2vec_la,silence length,25,1111.0,0.5723633988277994
+04_in_the_wild,bonafide,wav2vec_la,feature ablation – zeros,25,1910.0,0.26510196229318966
+04_in_the_wild,bonafide,wav2vec_la,feature ablation – noise,25,1382.0,0.46825702193151203
+04_in_the_wild,bonafide,wav2vec_la,IG – zeros,25,1192.0,0.5413620623316661
+04_in_the_wild,bonafide,wav2vec_la,IG – noise,25,454.0,0.8253174297806848
+04_in_the_wild,bonafide,wav2vec_la,Grad-CAM,25,1286.0,0.5051943055021162
+04_in_the_wild,spoof,wav2vec_la,silence length,25,2251.5,0.13220303360836722
+04_in_the_wild,spoof,wav2vec_la,feature ablation – zeros,25,2722.0,-0.04692307692307692
+04_in_the_wild,spoof,wav2vec_la,feature ablation – noise,25,3278.0,-0.26076923076923075
+04_in_the_wild,spoof,wav2vec_la,IG – zeros,25,1244.0,0.5215384615384615
+04_in_the_wild,spoof,wav2vec_la,IG – noise,25,2298.0,0.11615384615384615
+04_in_the_wild,spoof,wav2vec_la,Grad-CAM,25,2420.0,0.06923076923076923
+01_asvspoof_2019,bonafide,wav2vec_df,silence length,25,1197.5,0.5393344973781615
+01_asvspoof_2019,bonafide,wav2vec_df,feature ablation – zeros,25,2814.0,-0.08230769230769232
+01_asvspoof_2019,bonafide,wav2vec_df,feature ablation – noise,25,2566.0,0.013076923076923076
+01_asvspoof_2019,bonafide,wav2vec_df,IG – zeros,25,2322.0,0.10692307692307691
+01_asvspoof_2019,bonafide,wav2vec_df,IG – noise,25,2336.0,0.10153846153846155
+01_asvspoof_2019,bonafide,wav2vec_df,Grad-CAM,25,1114.0,0.5715384615384614
+01_asvspoof_2019,spoof,wav2vec_df,silence length,25,3288.0,-0.2646153846153846
+01_asvspoof_2019,spoof,wav2vec_df,feature ablation – zeros,25,3700.0,-0.4230769230769231
+01_asvspoof_2019,spoof,wav2vec_df,feature ablation – noise,25,3314.0,-0.2746153846153846
+01_asvspoof_2019,spoof,wav2vec_df,IG – zeros,25,2690.0,-0.03461538461538462
+01_asvspoof_2019,spoof,wav2vec_df,IG – noise,25,2050.0,0.21153846153846154
+01_asvspoof_2019,spoof,wav2vec_df,Grad-CAM,25,3220.0,-0.23846153846153845
+02_asvspoof_2021_la,bonafide,wav2vec_df,silence length,25,1578.0,0.39307692307692305
+02_asvspoof_2021_la,bonafide,wav2vec_df,feature ablation – zeros,25,3574.0,-0.37461538461538463
+02_asvspoof_2021_la,bonafide,wav2vec_df,feature ablation – noise,25,3546.0,-0.3638461538461538
+02_asvspoof_2021_la,bonafide,wav2vec_df,IG – zeros,25,1570.0,0.39615384615384613
+02_asvspoof_2021_la,bonafide,wav2vec_df,IG – noise,25,2012.0,0.22615384615384618
+02_asvspoof_2021_la,bonafide,wav2vec_df,Grad-CAM,25,1698.0,0.3469230769230769
+02_asvspoof_2021_la,spoof,wav2vec_df,silence length,25,2072.5,0.2027312982298795
+02_asvspoof_2021_la,spoof,wav2vec_df,feature ablation – zeros,25,2110.0,0.18846153846153846
+02_asvspoof_2021_la,spoof,wav2vec_df,feature ablation – noise,25,2218.0,0.14692307692307693
+02_asvspoof_2021_la,spoof,wav2vec_df,IG – zeros,25,1698.0,0.3469230769230769
+02_asvspoof_2021_la,spoof,wav2vec_df,IG – noise,25,1680.0,0.3538461538461538
+02_asvspoof_2021_la,spoof,wav2vec_df,Grad-CAM,25,2066.0,0.2053846153846154
+03_asvspoof_2021_df,bonafide,wav2vec_df,silence length,25,1126.0,0.5669230769230769
+03_asvspoof_2021_df,bonafide,wav2vec_df,feature ablation – zeros,25,3042.0,-0.16999999999999998
+03_asvspoof_2021_df,bonafide,wav2vec_df,feature ablation – noise,25,3108.0,-0.19538461538461538
+03_asvspoof_2021_df,bonafide,wav2vec_df,IG – zeros,25,1714.0,0.34076923076923077
+03_asvspoof_2021_df,bonafide,wav2vec_df,IG – noise,25,2280.0,0.12307692307692307
+03_asvspoof_2021_df,bonafide,wav2vec_df,Grad-CAM,25,1246.0,0.5207692307692308
+03_asvspoof_2021_df,spoof,wav2vec_df,silence length,25,3272.0,-0.25846153846153846
+03_asvspoof_2021_df,spoof,wav2vec_df,feature ablation – zeros,25,3210.0,-0.2346153846153846
+03_asvspoof_2021_df,spoof,wav2vec_df,feature ablation – noise,25,3314.0,-0.2746153846153846
+03_asvspoof_2021_df,spoof,wav2vec_df,IG – zeros,25,2158.0,0.16999999999999998
+03_asvspoof_2021_df,spoof,wav2vec_df,IG – noise,25,2472.0,0.04923076923076923
+03_asvspoof_2021_df,spoof,wav2vec_df,Grad-CAM,25,3322.0,-0.2776923076923077
+04_in_the_wild,bonafide,wav2vec_df,silence length,25,2116.0,0.1855273424579686
+04_in_the_wild,bonafide,wav2vec_df,feature ablation – zeros,25,3058.0,-0.17660638707195075
+04_in_the_wild,bonafide,wav2vec_df,feature ablation – noise,25,2590.0,0.003462870334744132
+04_in_the_wild,bonafide,wav2vec_df,IG – zeros,25,1514.0,0.4174682570219314
+04_in_the_wild,bonafide,wav2vec_df,IG – noise,25,1038.0,0.6006156213928433
+04_in_the_wild,bonafide,wav2vec_df,Grad-CAM,25,2536.0,0.024240092343208924
+04_in_the_wild,spoof,wav2vec_df,silence length,25,1250.5,0.5180200500572757
+04_in_the_wild,spoof,wav2vec_df,feature ablation – zeros,25,1642.0,0.36846153846153845
+04_in_the_wild,spoof,wav2vec_df,feature ablation – noise,25,1552.0,0.40307692307692305
+04_in_the_wild,spoof,wav2vec_df,IG – zeros,25,1914.0,0.26384615384615384
+04_in_the_wild,spoof,wav2vec_df,IG – noise,25,982.0,0.6223076923076922
+04_in_the_wild,spoof,wav2vec_df,Grad-CAM,25,1224.0,0.5292307692307692

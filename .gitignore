@@ -11,3 +11,11 @@ datasets/
 draft_notes_files/
 
 outputs/
+
+# score tables of notebook 13b (files over 1000 KB)
+results/main_study/13b_main_study_compare_scores_output/
+
+# explanation maps (large, thousands of files)
+results/main_study/main_study_explainer_output_run_03/
+results/main_study/main_study_explainer_output_run_04/
+results/main_study/main_study_explainer_output_run_05/

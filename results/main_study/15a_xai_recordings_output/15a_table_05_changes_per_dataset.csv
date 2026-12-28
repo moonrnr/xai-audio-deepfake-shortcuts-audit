@@ -1,0 +1,385 @@
+true label,before -> after,model,dataset,recordings,part
+bonafide,real -> fake,aasist,2019 LA,122,all
+bonafide,real -> fake,aasist,2021 LA,121,all
+bonafide,real -> fake,aasist,2021 DF,104,all
+bonafide,real -> fake,aasist,In-the-Wild,38,all
+bonafide,real -> fake,rawnet2,2019 LA,140,all
+bonafide,real -> fake,rawnet2,2021 LA,126,all
+bonafide,real -> fake,rawnet2,2021 DF,86,all
+bonafide,real -> fake,rawnet2,In-the-Wild,17,all
+bonafide,real -> fake,wav2vec_la,2019 LA,136,all
+bonafide,real -> fake,wav2vec_la,2021 LA,145,all
+bonafide,real -> fake,wav2vec_la,2021 DF,98,all
+bonafide,real -> fake,wav2vec_la,In-the-Wild,54,all
+bonafide,real -> fake,wav2vec_df,2019 LA,110,all
+bonafide,real -> fake,wav2vec_df,2021 LA,109,all
+bonafide,real -> fake,wav2vec_df,2021 DF,100,all
+bonafide,real -> fake,wav2vec_df,In-the-Wild,41,all
+bonafide,real -> real,aasist,2019 LA,28,all
+bonafide,real -> real,aasist,2021 LA,8,all
+bonafide,real -> real,aasist,2021 DF,15,all
+bonafide,real -> real,aasist,In-the-Wild,34,all
+bonafide,real -> real,rawnet2,2019 LA,7,all
+bonafide,real -> real,rawnet2,2021 LA,0,all
+bonafide,real -> real,rawnet2,2021 DF,1,all
+bonafide,real -> real,rawnet2,In-the-Wild,53,all
+bonafide,real -> real,wav2vec_la,2019 LA,14,all
+bonafide,real -> real,wav2vec_la,2021 LA,3,all
+bonafide,real -> real,wav2vec_la,2021 DF,1,all
+bonafide,real -> real,wav2vec_la,In-the-Wild,16,all
+bonafide,real -> real,wav2vec_df,2019 LA,40,all
+bonafide,real -> real,wav2vec_df,2021 LA,18,all
+bonafide,real -> real,wav2vec_df,2021 DF,16,all
+bonafide,real -> real,wav2vec_df,In-the-Wild,13,all
+bonafide,fake -> fake,aasist,2019 LA,0,all
+bonafide,fake -> fake,aasist,2021 LA,21,all
+bonafide,fake -> fake,aasist,2021 DF,31,all
+bonafide,fake -> fake,aasist,In-the-Wild,77,all
+bonafide,fake -> fake,rawnet2,2019 LA,3,all
+bonafide,fake -> fake,rawnet2,2021 LA,24,all
+bonafide,fake -> fake,rawnet2,2021 DF,63,all
+bonafide,fake -> fake,rawnet2,In-the-Wild,78,all
+bonafide,fake -> fake,wav2vec_la,2019 LA,0,all
+bonafide,fake -> fake,wav2vec_la,2021 LA,2,all
+bonafide,fake -> fake,wav2vec_la,2021 DF,51,all
+bonafide,fake -> fake,wav2vec_la,In-the-Wild,80,all
+bonafide,fake -> fake,wav2vec_df,2019 LA,0,all
+bonafide,fake -> fake,wav2vec_df,2021 LA,23,all
+bonafide,fake -> fake,wav2vec_df,2021 DF,33,all
+bonafide,fake -> fake,wav2vec_df,In-the-Wild,96,all
+bonafide,fake -> real,aasist,2019 LA,0,all
+bonafide,fake -> real,aasist,2021 LA,0,all
+bonafide,fake -> real,aasist,2021 DF,0,all
+bonafide,fake -> real,aasist,In-the-Wild,1,all
+bonafide,fake -> real,rawnet2,2019 LA,0,all
+bonafide,fake -> real,rawnet2,2021 LA,0,all
+bonafide,fake -> real,rawnet2,2021 DF,0,all
+bonafide,fake -> real,rawnet2,In-the-Wild,2,all
+bonafide,fake -> real,wav2vec_la,2019 LA,0,all
+bonafide,fake -> real,wav2vec_la,2021 LA,0,all
+bonafide,fake -> real,wav2vec_la,2021 DF,0,all
+bonafide,fake -> real,wav2vec_la,In-the-Wild,0,all
+bonafide,fake -> real,wav2vec_df,2019 LA,0,all
+bonafide,fake -> real,wav2vec_df,2021 LA,0,all
+bonafide,fake -> real,wav2vec_df,2021 DF,1,all
+bonafide,fake -> real,wav2vec_df,In-the-Wild,0,all
+spoof,fake -> fake,aasist,2019 LA,139,all
+spoof,fake -> fake,aasist,2021 LA,147,all
+spoof,fake -> fake,aasist,2021 DF,130,all
+spoof,fake -> fake,aasist,In-the-Wild,105,all
+spoof,fake -> fake,rawnet2,2019 LA,143,all
+spoof,fake -> fake,rawnet2,2021 LA,145,all
+spoof,fake -> fake,rawnet2,2021 DF,141,all
+spoof,fake -> fake,rawnet2,In-the-Wild,101,all
+spoof,fake -> fake,wav2vec_la,2019 LA,150,all
+spoof,fake -> fake,wav2vec_la,2021 LA,149,all
+spoof,fake -> fake,wav2vec_la,2021 DF,148,all
+spoof,fake -> fake,wav2vec_la,In-the-Wild,149,all
+spoof,fake -> fake,wav2vec_df,2019 LA,150,all
+spoof,fake -> fake,wav2vec_df,2021 LA,150,all
+spoof,fake -> fake,wav2vec_df,2021 DF,150,all
+spoof,fake -> fake,wav2vec_df,In-the-Wild,149,all
+spoof,real -> fake,aasist,2019 LA,2,all
+spoof,real -> fake,aasist,2021 LA,3,all
+spoof,real -> fake,aasist,2021 DF,19,all
+spoof,real -> fake,aasist,In-the-Wild,28,all
+spoof,real -> fake,rawnet2,2019 LA,7,all
+spoof,real -> fake,rawnet2,2021 LA,5,all
+spoof,real -> fake,rawnet2,2021 DF,7,all
+spoof,real -> fake,rawnet2,In-the-Wild,18,all
+spoof,real -> fake,wav2vec_la,2019 LA,0,all
+spoof,real -> fake,wav2vec_la,2021 LA,1,all
+spoof,real -> fake,wav2vec_la,2021 DF,2,all
+spoof,real -> fake,wav2vec_la,In-the-Wild,0,all
+spoof,real -> fake,wav2vec_df,2019 LA,0,all
+spoof,real -> fake,wav2vec_df,2021 LA,0,all
+spoof,real -> fake,wav2vec_df,2021 DF,0,all
+spoof,real -> fake,wav2vec_df,In-the-Wild,0,all
+spoof,real -> real,aasist,2019 LA,7,all
+spoof,real -> real,aasist,2021 LA,0,all
+spoof,real -> real,aasist,2021 DF,1,all
+spoof,real -> real,aasist,In-the-Wild,16,all
+spoof,real -> real,rawnet2,2019 LA,0,all
+spoof,real -> real,rawnet2,2021 LA,0,all
+spoof,real -> real,rawnet2,2021 DF,1,all
+spoof,real -> real,rawnet2,In-the-Wild,31,all
+spoof,real -> real,wav2vec_la,2019 LA,0,all
+spoof,real -> real,wav2vec_la,2021 LA,0,all
+spoof,real -> real,wav2vec_la,2021 DF,0,all
+spoof,real -> real,wav2vec_la,In-the-Wild,1,all
+spoof,real -> real,wav2vec_df,2019 LA,0,all
+spoof,real -> real,wav2vec_df,2021 LA,0,all
+spoof,real -> real,wav2vec_df,2021 DF,0,all
+spoof,real -> real,wav2vec_df,In-the-Wild,1,all
+spoof,fake -> real,aasist,2019 LA,2,all
+spoof,fake -> real,aasist,2021 LA,0,all
+spoof,fake -> real,aasist,2021 DF,0,all
+spoof,fake -> real,aasist,In-the-Wild,1,all
+spoof,fake -> real,rawnet2,2019 LA,0,all
+spoof,fake -> real,rawnet2,2021 LA,0,all
+spoof,fake -> real,rawnet2,2021 DF,1,all
+spoof,fake -> real,rawnet2,In-the-Wild,0,all
+spoof,fake -> real,wav2vec_la,2019 LA,0,all
+spoof,fake -> real,wav2vec_la,2021 LA,0,all
+spoof,fake -> real,wav2vec_la,2021 DF,0,all
+spoof,fake -> real,wav2vec_la,In-the-Wild,0,all
+spoof,fake -> real,wav2vec_df,2019 LA,0,all
+spoof,fake -> real,wav2vec_df,2021 LA,0,all
+spoof,fake -> real,wav2vec_df,2021 DF,0,all
+spoof,fake -> real,wav2vec_df,In-the-Wild,0,all
+bonafide,real -> fake,aasist,2019 LA,21,random
+bonafide,real -> fake,aasist,2021 LA,21,random
+bonafide,real -> fake,aasist,2021 DF,19,random
+bonafide,real -> fake,aasist,In-the-Wild,7,random
+bonafide,real -> fake,rawnet2,2019 LA,25,random
+bonafide,real -> fake,rawnet2,2021 LA,22,random
+bonafide,real -> fake,rawnet2,2021 DF,13,random
+bonafide,real -> fake,rawnet2,In-the-Wild,4,random
+bonafide,real -> fake,wav2vec_la,2019 LA,23,random
+bonafide,real -> fake,wav2vec_la,2021 LA,24,random
+bonafide,real -> fake,wav2vec_la,2021 DF,17,random
+bonafide,real -> fake,wav2vec_la,In-the-Wild,14,random
+bonafide,real -> fake,wav2vec_df,2019 LA,20,random
+bonafide,real -> fake,wav2vec_df,2021 LA,18,random
+bonafide,real -> fake,wav2vec_df,2021 DF,18,random
+bonafide,real -> fake,wav2vec_df,In-the-Wild,7,random
+bonafide,real -> real,aasist,2019 LA,4,random
+bonafide,real -> real,aasist,2021 LA,1,random
+bonafide,real -> real,aasist,2021 DF,0,random
+bonafide,real -> real,aasist,In-the-Wild,6,random
+bonafide,real -> real,rawnet2,2019 LA,0,random
+bonafide,real -> real,rawnet2,2021 LA,0,random
+bonafide,real -> real,rawnet2,2021 DF,0,random
+bonafide,real -> real,rawnet2,In-the-Wild,7,random
+bonafide,real -> real,wav2vec_la,2019 LA,2,random
+bonafide,real -> real,wav2vec_la,2021 LA,0,random
+bonafide,real -> real,wav2vec_la,2021 DF,0,random
+bonafide,real -> real,wav2vec_la,In-the-Wild,2,random
+bonafide,real -> real,wav2vec_df,2019 LA,5,random
+bonafide,real -> real,wav2vec_df,2021 LA,3,random
+bonafide,real -> real,wav2vec_df,2021 DF,2,random
+bonafide,real -> real,wav2vec_df,In-the-Wild,2,random
+bonafide,fake -> fake,aasist,2019 LA,0,random
+bonafide,fake -> fake,aasist,2021 LA,3,random
+bonafide,fake -> fake,aasist,2021 DF,6,random
+bonafide,fake -> fake,aasist,In-the-Wild,12,random
+bonafide,fake -> fake,rawnet2,2019 LA,0,random
+bonafide,fake -> fake,rawnet2,2021 LA,3,random
+bonafide,fake -> fake,rawnet2,2021 DF,12,random
+bonafide,fake -> fake,rawnet2,In-the-Wild,13,random
+bonafide,fake -> fake,wav2vec_la,2019 LA,0,random
+bonafide,fake -> fake,wav2vec_la,2021 LA,1,random
+bonafide,fake -> fake,wav2vec_la,2021 DF,8,random
+bonafide,fake -> fake,wav2vec_la,In-the-Wild,9,random
+bonafide,fake -> fake,wav2vec_df,2019 LA,0,random
+bonafide,fake -> fake,wav2vec_df,2021 LA,4,random
+bonafide,fake -> fake,wav2vec_df,2021 DF,5,random
+bonafide,fake -> fake,wav2vec_df,In-the-Wild,16,random
+bonafide,fake -> real,aasist,2019 LA,0,random
+bonafide,fake -> real,aasist,2021 LA,0,random
+bonafide,fake -> real,aasist,2021 DF,0,random
+bonafide,fake -> real,aasist,In-the-Wild,0,random
+bonafide,fake -> real,rawnet2,2019 LA,0,random
+bonafide,fake -> real,rawnet2,2021 LA,0,random
+bonafide,fake -> real,rawnet2,2021 DF,0,random
+bonafide,fake -> real,rawnet2,In-the-Wild,1,random
+bonafide,fake -> real,wav2vec_la,2019 LA,0,random
+bonafide,fake -> real,wav2vec_la,2021 LA,0,random
+bonafide,fake -> real,wav2vec_la,2021 DF,0,random
+bonafide,fake -> real,wav2vec_la,In-the-Wild,0,random
+bonafide,fake -> real,wav2vec_df,2019 LA,0,random
+bonafide,fake -> real,wav2vec_df,2021 LA,0,random
+bonafide,fake -> real,wav2vec_df,2021 DF,0,random
+bonafide,fake -> real,wav2vec_df,In-the-Wild,0,random
+spoof,fake -> fake,aasist,2019 LA,23,random
+spoof,fake -> fake,aasist,2021 LA,25,random
+spoof,fake -> fake,aasist,2021 DF,20,random
+spoof,fake -> fake,aasist,In-the-Wild,15,random
+spoof,fake -> fake,rawnet2,2019 LA,24,random
+spoof,fake -> fake,rawnet2,2021 LA,25,random
+spoof,fake -> fake,rawnet2,2021 DF,24,random
+spoof,fake -> fake,rawnet2,In-the-Wild,15,random
+spoof,fake -> fake,wav2vec_la,2019 LA,25,random
+spoof,fake -> fake,wav2vec_la,2021 LA,25,random
+spoof,fake -> fake,wav2vec_la,2021 DF,24,random
+spoof,fake -> fake,wav2vec_la,In-the-Wild,25,random
+spoof,fake -> fake,wav2vec_df,2019 LA,25,random
+spoof,fake -> fake,wav2vec_df,2021 LA,25,random
+spoof,fake -> fake,wav2vec_df,2021 DF,25,random
+spoof,fake -> fake,wav2vec_df,In-the-Wild,25,random
+spoof,real -> fake,aasist,2019 LA,0,random
+spoof,real -> fake,aasist,2021 LA,0,random
+spoof,real -> fake,aasist,2021 DF,5,random
+spoof,real -> fake,aasist,In-the-Wild,9,random
+spoof,real -> fake,rawnet2,2019 LA,1,random
+spoof,real -> fake,rawnet2,2021 LA,0,random
+spoof,real -> fake,rawnet2,2021 DF,1,random
+spoof,real -> fake,rawnet2,In-the-Wild,3,random
+spoof,real -> fake,wav2vec_la,2019 LA,0,random
+spoof,real -> fake,wav2vec_la,2021 LA,0,random
+spoof,real -> fake,wav2vec_la,2021 DF,1,random
+spoof,real -> fake,wav2vec_la,In-the-Wild,0,random
+spoof,real -> fake,wav2vec_df,2019 LA,0,random
+spoof,real -> fake,wav2vec_df,2021 LA,0,random
+spoof,real -> fake,wav2vec_df,2021 DF,0,random
+spoof,real -> fake,wav2vec_df,In-the-Wild,0,random
+spoof,real -> real,aasist,2019 LA,2,random
+spoof,real -> real,aasist,2021 LA,0,random
+spoof,real -> real,aasist,2021 DF,0,random
+spoof,real -> real,aasist,In-the-Wild,1,random
+spoof,real -> real,rawnet2,2019 LA,0,random
+spoof,real -> real,rawnet2,2021 LA,0,random
+spoof,real -> real,rawnet2,2021 DF,0,random
+spoof,real -> real,rawnet2,In-the-Wild,7,random
+spoof,real -> real,wav2vec_la,2019 LA,0,random
+spoof,real -> real,wav2vec_la,2021 LA,0,random
+spoof,real -> real,wav2vec_la,2021 DF,0,random
+spoof,real -> real,wav2vec_la,In-the-Wild,0,random
+spoof,real -> real,wav2vec_df,2019 LA,0,random
+spoof,real -> real,wav2vec_df,2021 LA,0,random
+spoof,real -> real,wav2vec_df,2021 DF,0,random
+spoof,real -> real,wav2vec_df,In-the-Wild,0,random
+spoof,fake -> real,aasist,2019 LA,0,random
+spoof,fake -> real,aasist,2021 LA,0,random
+spoof,fake -> real,aasist,2021 DF,0,random
+spoof,fake -> real,aasist,In-the-Wild,0,random
+spoof,fake -> real,rawnet2,2019 LA,0,random
+spoof,fake -> real,rawnet2,2021 LA,0,random
+spoof,fake -> real,rawnet2,2021 DF,0,random
+spoof,fake -> real,rawnet2,In-the-Wild,0,random
+spoof,fake -> real,wav2vec_la,2019 LA,0,random
+spoof,fake -> real,wav2vec_la,2021 LA,0,random
+spoof,fake -> real,wav2vec_la,2021 DF,0,random
+spoof,fake -> real,wav2vec_la,In-the-Wild,0,random
+spoof,fake -> real,wav2vec_df,2019 LA,0,random
+spoof,fake -> real,wav2vec_df,2021 LA,0,random
+spoof,fake -> real,wav2vec_df,2021 DF,0,random
+spoof,fake -> real,wav2vec_df,In-the-Wild,0,random
+bonafide,real -> fake,aasist,2019 LA,1,examples
+bonafide,real -> fake,aasist,2021 LA,0,examples
+bonafide,real -> fake,aasist,2021 DF,0,examples
+bonafide,real -> fake,aasist,In-the-Wild,0,examples
+bonafide,real -> fake,rawnet2,2019 LA,0,examples
+bonafide,real -> fake,rawnet2,2021 LA,1,examples
+bonafide,real -> fake,rawnet2,2021 DF,0,examples
+bonafide,real -> fake,rawnet2,In-the-Wild,0,examples
+bonafide,real -> fake,wav2vec_la,2019 LA,0,examples
+bonafide,real -> fake,wav2vec_la,2021 LA,0,examples
+bonafide,real -> fake,wav2vec_la,2021 DF,0,examples
+bonafide,real -> fake,wav2vec_la,In-the-Wild,0,examples
+bonafide,real -> fake,wav2vec_df,2019 LA,0,examples
+bonafide,real -> fake,wav2vec_df,2021 LA,0,examples
+bonafide,real -> fake,wav2vec_df,2021 DF,0,examples
+bonafide,real -> fake,wav2vec_df,In-the-Wild,0,examples
+bonafide,real -> real,aasist,2019 LA,1,examples
+bonafide,real -> real,aasist,2021 LA,1,examples
+bonafide,real -> real,aasist,2021 DF,1,examples
+bonafide,real -> real,aasist,In-the-Wild,0,examples
+bonafide,real -> real,rawnet2,2019 LA,1,examples
+bonafide,real -> real,rawnet2,2021 LA,0,examples
+bonafide,real -> real,rawnet2,2021 DF,1,examples
+bonafide,real -> real,rawnet2,In-the-Wild,0,examples
+bonafide,real -> real,wav2vec_la,2019 LA,2,examples
+bonafide,real -> real,wav2vec_la,2021 LA,1,examples
+bonafide,real -> real,wav2vec_la,2021 DF,1,examples
+bonafide,real -> real,wav2vec_la,In-the-Wild,0,examples
+bonafide,real -> real,wav2vec_df,2019 LA,2,examples
+bonafide,real -> real,wav2vec_df,2021 LA,1,examples
+bonafide,real -> real,wav2vec_df,2021 DF,1,examples
+bonafide,real -> real,wav2vec_df,In-the-Wild,1,examples
+bonafide,fake -> fake,aasist,2019 LA,0,examples
+bonafide,fake -> fake,aasist,2021 LA,0,examples
+bonafide,fake -> fake,aasist,2021 DF,1,examples
+bonafide,fake -> fake,aasist,In-the-Wild,0,examples
+bonafide,fake -> fake,rawnet2,2019 LA,1,examples
+bonafide,fake -> fake,rawnet2,2021 LA,0,examples
+bonafide,fake -> fake,rawnet2,2021 DF,1,examples
+bonafide,fake -> fake,rawnet2,In-the-Wild,1,examples
+bonafide,fake -> fake,wav2vec_la,2019 LA,0,examples
+bonafide,fake -> fake,wav2vec_la,2021 LA,0,examples
+bonafide,fake -> fake,wav2vec_la,2021 DF,1,examples
+bonafide,fake -> fake,wav2vec_la,In-the-Wild,1,examples
+bonafide,fake -> fake,wav2vec_df,2019 LA,0,examples
+bonafide,fake -> fake,wav2vec_df,2021 LA,0,examples
+bonafide,fake -> fake,wav2vec_df,2021 DF,0,examples
+bonafide,fake -> fake,wav2vec_df,In-the-Wild,0,examples
+bonafide,fake -> real,aasist,2019 LA,0,examples
+bonafide,fake -> real,aasist,2021 LA,0,examples
+bonafide,fake -> real,aasist,2021 DF,0,examples
+bonafide,fake -> real,aasist,In-the-Wild,1,examples
+bonafide,fake -> real,rawnet2,2019 LA,0,examples
+bonafide,fake -> real,rawnet2,2021 LA,0,examples
+bonafide,fake -> real,rawnet2,2021 DF,0,examples
+bonafide,fake -> real,rawnet2,In-the-Wild,0,examples
+bonafide,fake -> real,wav2vec_la,2019 LA,0,examples
+bonafide,fake -> real,wav2vec_la,2021 LA,0,examples
+bonafide,fake -> real,wav2vec_la,2021 DF,0,examples
+bonafide,fake -> real,wav2vec_la,In-the-Wild,0,examples
+bonafide,fake -> real,wav2vec_df,2019 LA,0,examples
+bonafide,fake -> real,wav2vec_df,2021 LA,0,examples
+bonafide,fake -> real,wav2vec_df,2021 DF,1,examples
+bonafide,fake -> real,wav2vec_df,In-the-Wild,0,examples
+spoof,fake -> fake,aasist,2019 LA,0,examples
+spoof,fake -> fake,aasist,2021 LA,1,examples
+spoof,fake -> fake,aasist,2021 DF,2,examples
+spoof,fake -> fake,aasist,In-the-Wild,0,examples
+spoof,fake -> fake,rawnet2,2019 LA,1,examples
+spoof,fake -> fake,rawnet2,2021 LA,1,examples
+spoof,fake -> fake,rawnet2,2021 DF,1,examples
+spoof,fake -> fake,rawnet2,In-the-Wild,0,examples
+spoof,fake -> fake,wav2vec_la,2019 LA,2,examples
+spoof,fake -> fake,wav2vec_la,2021 LA,1,examples
+spoof,fake -> fake,wav2vec_la,2021 DF,3,examples
+spoof,fake -> fake,wav2vec_la,In-the-Wild,1,examples
+spoof,fake -> fake,wav2vec_df,2019 LA,2,examples
+spoof,fake -> fake,wav2vec_df,2021 LA,2,examples
+spoof,fake -> fake,wav2vec_df,2021 DF,3,examples
+spoof,fake -> fake,wav2vec_df,In-the-Wild,1,examples
+spoof,real -> fake,aasist,2019 LA,1,examples
+spoof,real -> fake,aasist,2021 LA,1,examples
+spoof,real -> fake,aasist,2021 DF,0,examples
+spoof,real -> fake,aasist,In-the-Wild,0,examples
+spoof,real -> fake,rawnet2,2019 LA,1,examples
+spoof,real -> fake,rawnet2,2021 LA,1,examples
+spoof,real -> fake,rawnet2,2021 DF,0,examples
+spoof,real -> fake,rawnet2,In-the-Wild,0,examples
+spoof,real -> fake,wav2vec_la,2019 LA,0,examples
+spoof,real -> fake,wav2vec_la,2021 LA,1,examples
+spoof,real -> fake,wav2vec_la,2021 DF,0,examples
+spoof,real -> fake,wav2vec_la,In-the-Wild,0,examples
+spoof,real -> fake,wav2vec_df,2019 LA,0,examples
+spoof,real -> fake,wav2vec_df,2021 LA,0,examples
+spoof,real -> fake,wav2vec_df,2021 DF,0,examples
+spoof,real -> fake,wav2vec_df,In-the-Wild,0,examples
+spoof,real -> real,aasist,2019 LA,0,examples
+spoof,real -> real,aasist,2021 LA,0,examples
+spoof,real -> real,aasist,2021 DF,1,examples
+spoof,real -> real,aasist,In-the-Wild,1,examples
+spoof,real -> real,rawnet2,2019 LA,0,examples
+spoof,real -> real,rawnet2,2021 LA,0,examples
+spoof,real -> real,rawnet2,2021 DF,1,examples
+spoof,real -> real,rawnet2,In-the-Wild,2,examples
+spoof,real -> real,wav2vec_la,2019 LA,0,examples
+spoof,real -> real,wav2vec_la,2021 LA,0,examples
+spoof,real -> real,wav2vec_la,2021 DF,0,examples
+spoof,real -> real,wav2vec_la,In-the-Wild,1,examples
+spoof,real -> real,wav2vec_df,2019 LA,0,examples
+spoof,real -> real,wav2vec_df,2021 LA,0,examples
+spoof,real -> real,wav2vec_df,2021 DF,0,examples
+spoof,real -> real,wav2vec_df,In-the-Wild,1,examples
+spoof,fake -> real,aasist,2019 LA,1,examples
+spoof,fake -> real,aasist,2021 LA,0,examples
+spoof,fake -> real,aasist,2021 DF,0,examples
+spoof,fake -> real,aasist,In-the-Wild,1,examples
+spoof,fake -> real,rawnet2,2019 LA,0,examples
+spoof,fake -> real,rawnet2,2021 LA,0,examples
+spoof,fake -> real,rawnet2,2021 DF,1,examples
+spoof,fake -> real,rawnet2,In-the-Wild,0,examples
+spoof,fake -> real,wav2vec_la,2019 LA,0,examples
+spoof,fake -> real,wav2vec_la,2021 LA,0,examples
+spoof,fake -> real,wav2vec_la,2021 DF,0,examples
+spoof,fake -> real,wav2vec_la,In-the-Wild,0,examples
+spoof,fake -> real,wav2vec_df,2019 LA,0,examples
+spoof,fake -> real,wav2vec_df,2021 LA,0,examples
+spoof,fake -> real,wav2vec_df,2021 DF,0,examples
+spoof,fake -> real,wav2vec_df,In-the-Wild,0,examples

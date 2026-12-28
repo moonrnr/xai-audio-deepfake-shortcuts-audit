@@ -1,0 +1,25 @@
+model,dataset,file_id,label,axis,background,spearman,n_cells
+aasist,01_asvspoof_2019,LA_E_8983191,bonafide,time + frequency,zeros,0.3953158336840693,615
+aasist,01_asvspoof_2019,LA_E_8983191,bonafide,time + frequency,noise,0.17081267720339552,615
+aasist,01_asvspoof_2019,LA_E_8889087,spoof,time + frequency,zeros,0.009329212845447672,615
+aasist,01_asvspoof_2019,LA_E_8889087,spoof,time + frequency,noise,0.046347535283106665,615
+rawnet2,01_asvspoof_2019,LA_E_8983191,bonafide,time,zeros,0.5361731787829067,41
+rawnet2,01_asvspoof_2019,LA_E_8983191,bonafide,time,noise,0.4947950699410089,41
+rawnet2,01_asvspoof_2019,LA_E_8889087,spoof,time,zeros,-0.0006968944647056465,41
+rawnet2,01_asvspoof_2019,LA_E_8889087,spoof,time,noise,0.048695500721307045,41
+wav2vec_la,01_asvspoof_2019,LA_E_8983191,bonafide,time,zeros,-0.3266550522648084,41
+wav2vec_la,01_asvspoof_2019,LA_E_8983191,bonafide,time,noise,0.3742160278745645,41
+wav2vec_la,01_asvspoof_2019,LA_E_8889087,spoof,time,zeros,-0.318815331010453,41
+wav2vec_la,01_asvspoof_2019,LA_E_8889087,spoof,time,noise,0.05104529616724739,41
+wav2vec_df,01_asvspoof_2019,LA_E_8983191,bonafide,time,zeros,0.12299651567944254,41
+wav2vec_df,01_asvspoof_2019,LA_E_8983191,bonafide,time,noise,0.11620209059233452,41
+wav2vec_df,01_asvspoof_2019,LA_E_8889087,spoof,time,zeros,0.1088850174216028,41
+wav2vec_df,01_asvspoof_2019,LA_E_8889087,spoof,time,noise,0.25940766550522654,41
+sonics_5s,05_sonics,fake_53681_udio_1,fake,time,zeros,-0.002929171668667467,50
+sonics_5s,05_sonics,fake_53681_udio_1,fake,time,noise,0.2266986794717887,50
+sonics_120s,05_sonics,fake_53681_udio_1,fake,time,zeros,0.15458712410584063,120
+sonics_120s,05_sonics,fake_53681_udio_1,fake,time,noise,0.12932842558511004,120
+sonics_5s,05_sonics,fake_53681_udio_1,fake,frequency,zeros,-0.4705882352941176,16
+sonics_5s,05_sonics,fake_53681_udio_1,fake,frequency,noise,-0.7058823529411764,16
+sonics_120s,05_sonics,fake_53681_udio_1,fake,frequency,zeros,0.3852941176470588,16
+sonics_120s,05_sonics,fake_53681_udio_1,fake,frequency,noise,0.7352941176470589,16

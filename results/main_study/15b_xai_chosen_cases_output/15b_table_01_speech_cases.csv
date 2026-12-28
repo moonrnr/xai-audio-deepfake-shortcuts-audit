@@ -1,0 +1,39 @@
+nr,model,true_label,change,dataset,file_id,score_before,score_after,why,selection,recordings_like_this
+1,aasist,bonafide,real -> fake,02_asvspoof_2021_la,LA_E_6917494,9.62,-13.44,largest change of the score,random,69
+2,aasist,bonafide,real -> real,02_asvspoof_2021_la,LA_E_1727776,10.63,3.24,typical change of the score,example,14
+3,aasist,bonafide,real -> real,03_asvspoof_2021_df,DF_E_4251705,11.45,0.67,another dataset,example,14
+4,aasist,bonafide,fake -> fake,02_asvspoof_2021_la,LA_E_5494817,-3.58,-6.56,typical change of the score,random,22
+5,aasist,bonafide,fake -> real,04_in_the_wild,19949,-0.24,0.94,largest change of the score,example,1
+6,aasist,spoof,fake -> real,01_asvspoof_2019,LA_E_8664488,-0.17,1.09,largest change of the score,example,2
+7,aasist,spoof,fake -> real,04_in_the_wild,20565,-0.02,0.72,another dataset,example,2
+8,aasist,spoof,real -> fake,01_asvspoof_2019,LA_E_9307491,9.84,-10.09,largest change of the score,example,16
+9,aasist,spoof,real -> fake,02_asvspoof_2021_la,LA_E_7994777,6.37,-4.27,another dataset,example,16
+10,aasist,spoof,real -> real,03_asvspoof_2021_df,DF_E_3623830,0.22,0.97,typical change of the score,example,5
+11,aasist,spoof,fake -> fake,02_asvspoof_2021_la,LA_E_2062409,-12.54,-11.21,typical change of the score,random,86
+12,rawnet2,bonafide,real -> fake,03_asvspoof_2021_df,DF_E_2613351,11.38,-12.48,largest change of the score,random,65
+13,rawnet2,bonafide,real -> real,04_in_the_wild,31442,2.44,3.46,typical change of the score,random,9
+14,rawnet2,bonafide,real -> real,01_asvspoof_2019,LA_E_5091210,11.46,1.32,another dataset,example,9
+15,rawnet2,bonafide,real -> real,03_asvspoof_2021_df,DF_E_4251705,11.36,7.74,another dataset,example,9
+16,rawnet2,bonafide,fake -> fake,03_asvspoof_2021_df,DF_E_4616705,-9.76,-11.18,typical change of the score,random,31
+17,rawnet2,bonafide,fake -> fake,01_asvspoof_2019,LA_E_6393034,-8.54,-9.7,another dataset,example,31
+18,rawnet2,bonafide,fake -> real,04_in_the_wild,21564,-0.52,1.78,largest change of the score,random,1
+19,rawnet2,spoof,fake -> real,03_asvspoof_2021_df,DF_E_2171603,-4.54,0.18,largest change of the score,example,1
+20,rawnet2,spoof,real -> fake,01_asvspoof_2019,LA_E_9307491,11.11,-11.33,largest change of the score,example,7
+21,rawnet2,spoof,real -> fake,02_asvspoof_2021_la,LA_E_7994777,2.66,-12.21,another dataset,example,7
+22,rawnet2,spoof,real -> real,04_in_the_wild,29751,3.48,3.06,typical change of the score,random,10
+23,rawnet2,spoof,real -> real,03_asvspoof_2021_df,DF_E_4760984,10.69,10.25,another dataset,example,10
+24,rawnet2,spoof,fake -> fake,04_in_the_wild,7466,-5.11,-5.39,typical change of the score,random,91
+25,wav2vec_la,bonafide,real -> fake,01_asvspoof_2019,LA_E_6062170,15.01,-10.98,largest change of the score,random,78
+26,wav2vec_la,bonafide,real -> real,01_asvspoof_2019,LA_E_6393034,13.78,5.62,typical change of the score,example,8
+27,wav2vec_la,bonafide,real -> real,02_asvspoof_2021_la,LA_E_1727776,13.57,2.9,another dataset,example,8
+28,wav2vec_la,bonafide,real -> real,03_asvspoof_2021_df,DF_E_4251705,12.63,4.33,another dataset,example,8
+29,wav2vec_la,bonafide,fake -> fake,04_in_the_wild,15598,-7.65,-12.52,typical change of the score,random,20
+30,wav2vec_la,spoof,real -> fake,02_asvspoof_2021_la,LA_E_6229458,0.06,-12.41,largest change of the score,example,2
+31,wav2vec_la,spoof,real -> real,04_in_the_wild,395,15.56,15.56,typical change of the score,example,1
+32,wav2vec_la,spoof,fake -> fake,01_asvspoof_2019,LA_E_8535825,-13.33,-13.55,typical change of the score,random,106
+33,wav2vec_df,bonafide,real -> fake,01_asvspoof_2019,LA_E_5285064,10.8,-8.15,largest change of the score,random,63
+34,wav2vec_df,bonafide,real -> real,01_asvspoof_2019,LA_E_6393034,10.65,8.34,typical change of the score,example,17
+35,wav2vec_df,bonafide,fake -> fake,04_in_the_wild,21805,-7.57,-8.18,typical change of the score,random,25
+36,wav2vec_df,bonafide,fake -> real,03_asvspoof_2021_df,DF_E_2608360,-5.64,0.01,largest change of the score,example,1
+37,wav2vec_df,spoof,real -> real,04_in_the_wild,395,10.06,10.06,typical change of the score,example,1
+38,wav2vec_df,spoof,fake -> fake,03_asvspoof_2021_df,DF_E_4296773,-8.44,-8.39,typical change of the score,random,108

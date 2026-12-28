@@ -1,0 +1,6 @@
+label,place,map,mean_agreement,agrees,not clear,opposite
+fake,1,feature ablation – zeros,0.41426170468187273,1,1,0
+fake,2,Grad-CAM – frequency,0.36465786314525805,1,1,0
+fake,3,IG – zeros,0.0913325330132053,0,2,0
+fake,4,feature ablation – noise,0.07020408163265304,0,2,0
+fake,5,IG – noise,-0.3103001200480192,0,2,0

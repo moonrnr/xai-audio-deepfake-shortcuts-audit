@@ -1,0 +1,2 @@
+dataset,file_id,label,scorer,plain,stft,plain_minus_scorer,stft_minus_plain,stft_minus_scorer,ok
+05_sonics,fake_53681_udio_1,fake,2.361303329467773,2.3613033294677734,2.3613033294677734,4.440892098500626e-16,0.0,4.440892098500626e-16,True

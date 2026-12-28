@@ -1,0 +1,11 @@
+model,dataset,file_id,label,spearman,n_cells
+aasist,01_asvspoof_2019,LA_E_8983191,bonafide,0.45524067547626873,656
+aasist,01_asvspoof_2019,LA_E_8889087,spoof,0.8299145080611504,656
+rawnet2,01_asvspoof_2019,LA_E_8983191,bonafide,0.5671356603548939,656
+rawnet2,01_asvspoof_2019,LA_E_8889087,spoof,0.89345785389867,656
+wav2vec_la,01_asvspoof_2019,LA_E_8983191,bonafide,0.2115587850687269,656
+wav2vec_la,01_asvspoof_2019,LA_E_8889087,spoof,0.4914477426664071,656
+wav2vec_df,01_asvspoof_2019,LA_E_8983191,bonafide,0.12173491696654724,656
+wav2vec_df,01_asvspoof_2019,LA_E_8889087,spoof,0.42077890840042687,656
+sonics_5s,05_sonics,fake_53681_udio_1,fake,0.4968120005068709,800
+sonics_120s,05_sonics,fake_53681_udio_1,fake,0.6725510188043934,1920

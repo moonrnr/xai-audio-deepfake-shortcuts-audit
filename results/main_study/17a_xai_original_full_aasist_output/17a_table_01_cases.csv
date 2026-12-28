@@ -1,0 +1,17 @@
+nr,true_label,dataset,file_id,seconds,input,score_original,decision_original,score_full,decision_full,score_full_after,decision_full_after
+1,bonafide,02_asvspoof_2021_la,LA_E_6917494,2.64,repeated,9.62,real,8.26,real,-11.39,fake
+2,bonafide,02_asvspoof_2021_la,LA_E_1727776,2.86,repeated,10.63,real,10.16,real,5.27,real
+3,bonafide,03_asvspoof_2021_df,DF_E_4251705,3.91,repeated,11.45,real,11.16,real,1.22,real
+4,bonafide,02_asvspoof_2021_la,LA_E_5494817,3.32,repeated,-3.58,fake,-5.44,fake,-6.36,fake
+5,bonafide,04_in_the_wild,19949,1.92,repeated,-0.24,fake,-2.44,fake,-0.77,fake
+6,spoof,01_asvspoof_2019,LA_E_8664488,4.76,cut,-0.17,fake,1.05,real,1.13,real
+7,spoof,04_in_the_wild,20565,4.59,cut,-0.02,fake,1.5,real,1.88,real
+8,spoof,01_asvspoof_2019,LA_E_9307491,3.2,repeated,9.84,real,6.69,real,-10.3,fake
+9,spoof,02_asvspoof_2021_la,LA_E_7994777,3.32,repeated,6.37,real,4.92,real,-4.32,fake
+10,spoof,03_asvspoof_2021_df,DF_E_3623830,3.48,repeated,0.22,real,1.69,real,1.69,real
+11,spoof,02_asvspoof_2021_la,LA_E_2062409,0.82,repeated,-12.54,fake,-19.69,fake,-19.98,fake
+45,bonafide,04_in_the_wild,8831,6.58,cut,5.06,real,6.56,real,-6.55,fake
+46,bonafide,04_in_the_wild,20228,5.31,cut,1.13,real,3.72,real,1.9,real
+47,bonafide,04_in_the_wild,30865,4.59,cut,-8.51,fake,-7.69,fake,-8.44,fake
+49,spoof,04_in_the_wild,9150,6.48,cut,2.6,real,6.52,real,-1.75,fake
+50,spoof,04_in_the_wild,7813,9.02,cut,-4.97,fake,-4.01,fake,-5.45,fake

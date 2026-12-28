@@ -1,0 +1,266 @@
+dataset,subset,file_id,label,path,attack_id,speaker_id,codec,transmission,source,vocoder,trim,fake_type,bandwidth_hz,resample_via_hz,selection
+01_asvspoof_2019,eval,LA_E_8983191,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_8983191.flac,bonafide,LA_0019,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_2405723,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_2405723.flac,bonafide,LA_0010,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_9135158,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_9135158.flac,bonafide,LA_0027,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_7352998,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_7352998.flac,bonafide,LA_0022,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_7369290,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_7369290.flac,bonafide,LA_0013,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_6062170,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_6062170.flac,bonafide,LA_0004,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_6163703,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_6163703.flac,bonafide,LA_0065,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_1962518,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_1962518.flac,bonafide,LA_0016,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_1309520,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_1309520.flac,bonafide,LA_0005,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_9197189,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_9197189.flac,bonafide,LA_0013,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_2743487,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_2743487.flac,bonafide,LA_0064,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_1762489,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_1762489.flac,bonafide,LA_0034,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_1801912,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_1801912.flac,bonafide,LA_0029,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_4809935,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_4809935.flac,bonafide,LA_0031,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_7710028,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_7710028.flac,bonafide,LA_0040,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_3231617,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_3231617.flac,bonafide,LA_0023,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_4705715,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_4705715.flac,bonafide,LA_0041,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_1145965,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_1145965.flac,bonafide,LA_0060,,,,,,,7800.0,8000,random
+01_asvspoof_2019,eval,LA_E_2739505,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_2739505.flac,bonafide,LA_0013,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_8785717,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_8785717.flac,bonafide,LA_0002,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_3260324,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_3260324.flac,bonafide,LA_0010,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_8826166,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_8826166.flac,bonafide,LA_0034,,,,,,,7960.0,8000,random
+01_asvspoof_2019,eval,LA_E_5285064,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_5285064.flac,bonafide,LA_0016,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_2751672,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_2751672.flac,bonafide,LA_0042,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_2845818,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_2845818.flac,bonafide,LA_0058,,,,,,,7960.0,8000,random
+01_asvspoof_2019,eval,LA_E_7728073,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_7728073.flac,A13,LA_0042,,,,,,,7400.0,8000,random
+01_asvspoof_2019,eval,LA_E_1628462,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_1628462.flac,A18,LA_0022,,,,,,,7520.0,8000,random
+01_asvspoof_2019,eval,LA_E_2091507,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_2091507.flac,A17,LA_0037,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_3718657,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_3718657.flac,A11,LA_0023,,,,,,,7640.0,8000,random
+01_asvspoof_2019,eval,LA_E_6470608,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_6470608.flac,A14,LA_0034,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_9655177,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_9655177.flac,A16,LA_0036,,,,,,,7680.0,8000,random
+01_asvspoof_2019,eval,LA_E_9897766,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_9897766.flac,A10,LA_0029,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_7162326,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_7162326.flac,A13,LA_0038,,,,,,,6480.0,8000,random
+01_asvspoof_2019,eval,LA_E_2016515,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_2016515.flac,A12,LA_0030,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_4185742,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_4185742.flac,A15,LA_0017,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_8535825,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_8535825.flac,A17,LA_0031,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_5376525,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_5376525.flac,A07,LA_0012,,,,,,,7680.0,8000,random
+01_asvspoof_2019,eval,LA_E_1359812,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_1359812.flac,A09,LA_0003,,,,,,,7920.0,8000,random
+01_asvspoof_2019,eval,LA_E_3193131,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_3193131.flac,A14,LA_0014,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_5069126,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_5069126.flac,A14,LA_0044,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_1033493,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_1033493.flac,A07,LA_0018,,,,,,,7720.0,8000,random
+01_asvspoof_2019,eval,LA_E_5607682,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_5607682.flac,A16,LA_0017,,,,,,,7680.0,8000,random
+01_asvspoof_2019,eval,LA_E_2792420,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_2792420.flac,A10,LA_0028,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_6626071,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_6626071.flac,A17,LA_0037,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_5783307,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_5783307.flac,A12,LA_0037,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_5118014,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_5118014.flac,A11,LA_0047,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_7987981,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_7987981.flac,A11,LA_0034,,,,,,,7840.0,8000,random
+01_asvspoof_2019,eval,LA_E_7437176,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_7437176.flac,A08,LA_0026,,,,,,,7760.0,8000,random
+01_asvspoof_2019,eval,LA_E_8446709,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_8446709.flac,A11,LA_0020,,,,,,,8000.0,8000,random
+01_asvspoof_2019,eval,LA_E_7695876,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_7695876.flac,A09,LA_0003,,,,,,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_9572461,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_9572461.flac,bonafide,LA_0028,pstn,mad_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_2140040,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_2140040.flac,bonafide,LA_0015,ulaw,ita_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_9997495,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_9997495.flac,bonafide,LA_0034,none,-,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_5494817,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_5494817.flac,bonafide,LA_0047,gsm,loc_tx,,,notrim,,3840.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_2850566,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_2850566.flac,bonafide,LA_0027,none,-,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_6412489,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_6412489.flac,bonafide,LA_0046,ulaw,ita_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_1218836,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_1218836.flac,bonafide,LA_0020,gsm,sin_tx,,,notrim,,3880.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_1518454,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_1518454.flac,bonafide,LA_0004,opus,loc_tx,,,notrim,,7200.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_1806082,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_1806082.flac,bonafide,LA_0021,none,-,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_2179511,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_2179511.flac,bonafide,LA_0001,gsm,loc_tx,,,notrim,,3880.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_4347386,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_4347386.flac,bonafide,LA_0013,ulaw,loc_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_7879599,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_7879599.flac,bonafide,LA_0034,pstn,mad_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_7787391,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_7787391.flac,bonafide,LA_0048,alaw,loc_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_3886872,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_3886872.flac,bonafide,LA_0017,alaw,sin_tx,,,notrim,,3760.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_9429977,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_9429977.flac,bonafide,LA_0029,none,-,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_1310784,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_1310784.flac,bonafide,LA_0033,pstn,mad_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_3455641,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_3455641.flac,bonafide,LA_0039,gsm,sin_tx,,,notrim,,3840.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_5018436,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_5018436.flac,bonafide,LA_0058,ulaw,loc_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_1352798,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_1352798.flac,bonafide,LA_0014,alaw,sin_tx,,,notrim,,3760.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_4235226,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_4235226.flac,bonafide,LA_0029,pstn,mad_tx,,,notrim,,3760.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_1312589,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_1312589.flac,bonafide,LA_0055,none,-,,,notrim,,7960.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_3876244,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_3876244.flac,bonafide,LA_0005,opus,ita_tx,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_1526430,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_1526430.flac,bonafide,LA_0037,g722,ita_tx,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_4030872,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_4030872.flac,bonafide,LA_0044,gsm,loc_tx,,,notrim,,3880.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_6917494,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_6917494.flac,bonafide,LA_0043,g722,loc_tx,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_5646491,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_5646491.flac,A08,LA_0046,ulaw,loc_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_9864621,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_9864621.flac,A13,LA_0016,ulaw,loc_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_2581471,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_2581471.flac,A10,LA_0027,opus,loc_tx,,,notrim,,6680.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_7095959,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_7095959.flac,A19,LA_0033,ulaw,loc_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_6917333,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_6917333.flac,A11,LA_0043,ulaw,loc_tx,,,notrim,,3760.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_1315080,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_1315080.flac,A16,LA_0013,g722,loc_tx,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_2510921,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_2510921.flac,A13,LA_0040,opus,ita_tx,,,notrim,,7160.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_5667016,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_5667016.flac,A15,LA_0011,none,-,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_5524991,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_5524991.flac,A15,LA_0011,g722,loc_tx,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_4100001,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_4100001.flac,A08,LA_0017,none,-,,,notrim,,7600.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_8977499,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_8977499.flac,A07,LA_0008,ulaw,loc_tx,,,notrim,,3760.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_6333964,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_6333964.flac,A07,LA_0017,pstn,mad_tx,,,notrim,,3680.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_2087262,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_2087262.flac,A11,LA_0011,alaw,loc_tx,,,notrim,,3800.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_6086377,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_6086377.flac,A08,LA_0010,gsm,loc_tx,,,notrim,,3880.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_4981733,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_4981733.flac,A15,LA_0048,opus,ita_tx,,,notrim,,7360.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_8777190,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_8777190.flac,A09,LA_0046,gsm,loc_tx,,,notrim,,3840.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_2062409,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_2062409.flac,A09,LA_0001,gsm,ita_tx,,,notrim,,3720.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_6566778,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_6566778.flac,A14,LA_0026,alaw,loc_tx,,,notrim,,3760.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_2676374,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_2676374.flac,A17,LA_0021,opus,sin_tx,,,notrim,,7280.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_8708895,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_8708895.flac,A14,LA_0007,g722,ita_tx,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_7311849,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_7311849.flac,A10,LA_0045,none,-,,,notrim,,8000.0,8000,random
+02_asvspoof_2021_la,eval,LA_E_8570983,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_8570983.flac,A12,LA_0003,pstn,mad_tx,,,notrim,,3720.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_7452608,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_7452608.flac,A16,LA_0025,gsm,loc_tx,,,notrim,,3840.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_2345632,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_2345632.flac,A17,LA_0007,pstn,mad_tx,,,notrim,,3720.0,4000,random
+02_asvspoof_2021_la,eval,LA_E_5673764,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_5673764.flac,A17,LA_0021,alaw,loc_tx,,,notrim,,3800.0,4000,random
+03_asvspoof_2021_df,eval,DF_E_4652153,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4652153.flac,bonafide,VCC2TF2,oggm4a,,vcc2018,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4900201,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4900201.flac,bonafide,LA_0003,low_ogg,,asvspoof,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3714274,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_3714274.flac,bonafide,VCC2SM3,high_m4a,,vcc2018,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2762901,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_2762901.flac,bonafide,LA_0009,nocodec,,asvspoof,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4253157,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4253157.flac,bonafide,LA_0022,low_ogg,,asvspoof,bonafide,notrim,,7960.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4133199,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_4133199.flac,bonafide,VCC2SF4,oggm4a,,vcc2018,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3874550,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_3874550.flac,bonafide,TEM2,high_ogg,,vcc2020,bonafide,notrim,,7560.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4743261,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4743261.flac,bonafide,LA_0032,high_ogg,,asvspoof,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3616579,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_3616579.flac,bonafide,LA_0041,low_ogg,,asvspoof,bonafide,notrim,,7880.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2295117,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2295117.flac,bonafide,VCC2TF1,high_mp3,,vcc2018,bonafide,notrim,,7280.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4414166,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4414166.flac,bonafide,LA_0001,low_ogg,,asvspoof,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4181319,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_4181319.flac,bonafide,VCC2SM2,mp3m4a,,vcc2018,bonafide,notrim,,7280.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4679868,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4679868.flac,bonafide,LA_0030,mp3m4a,,asvspoof,bonafide,notrim,,7280.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3993147,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_3993147.flac,bonafide,LA_0022,high_mp3,,asvspoof,bonafide,notrim,,7240.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3238737,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_3238737.flac,bonafide,LA_0009,high_mp3,,asvspoof,bonafide,notrim,,7200.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2276235,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2276235.flac,bonafide,LA_0021,low_ogg,,asvspoof,bonafide,notrim,,7960.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4374752,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4374752.flac,bonafide,VCC2SF3,high_m4a,,vcc2018,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3219610,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_3219610.flac,bonafide,VCC2SM2,high_mp3,,vcc2018,bonafide,notrim,,7280.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2737048,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2737048.flac,bonafide,TEM2,high_mp3,,vcc2020,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3842651,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_3842651.flac,bonafide,TEF1,nocodec,,vcc2020,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4616705,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4616705.flac,bonafide,TGM1,low_ogg,,vcc2020,bonafide,notrim,,7920.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2103188,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2103188.flac,bonafide,VCC2SM1,nocodec,,vcc2018,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2613351,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2613351.flac,bonafide,LA_0032,high_ogg,,asvspoof,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4200511,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_4200511.flac,bonafide,LA_0037,low_ogg,,asvspoof,bonafide,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3337728,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_3337728.flac,bonafide,TGM1,high_m4a,,vcc2020,bonafide,notrim,,7760.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2502478,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2502478.flac,Task2-team33,TGF1,low_mp3,,vcc2020,neural_vocoder_nonautoregressive,notrim,,7240.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3089159,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_3089159.flac,Task2-team07,TGF1,oggm4a,,vcc2020,neural_vocoder_autoregressive,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2143400,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2143400.flac,HUB-D04,VCC2TF1,oggm4a,,vcc2018,traditional_vocoder,notrim,,7600.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3898306,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_3898306.flac,A15,LA_0047,oggm4a,,asvspoof,neural_vocoder_autoregressive,notrim,,7880.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4862821,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4862821.flac,HUB-B01,VCC2TF1,low_ogg,,vcc2018,traditional_vocoder,notrim,,7320.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3442972,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_3442972.flac,Task1-team32,TEM2,high_m4a,,vcc2020,neural_vocoder_autoregressive,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2942150,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_2942150.flac,HUB-N08,VCC2TF1,low_mp3,,vcc2018,traditional_vocoder,notrim,,7240.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2187753,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2187753.flac,SPO-N10,VCC2TM2,high_m4a,,vcc2018,neural_vocoder_autoregressive,notrim,,7920.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2374534,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2374534.flac,Task2-team27,TMM1,low_mp3,,vcc2020,neural_vocoder_nonautoregressive,notrim,,7240.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2760775,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_2760775.flac,Task2-team30,TGM1,nocodec,,vcc2020,unknown,notrim,,7600.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3153597,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_3153597.flac,Task1-team30,TEM2,low_mp3,,vcc2020,unknown,notrim,,7240.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4072101,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_4072101.flac,Task1-team31,TEM1,high_ogg,,vcc2020,neural_vocoder_nonautoregressive,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2814914,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_2814914.flac,Task2-team13,TFM1,nocodec,,vcc2020,neural_vocoder_autoregressive,notrim,,7960.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2977415,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_2977415.flac,HUB-D02,VCC2TM2,low_mp3,,vcc2018,traditional_vocoder,notrim,,6440.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4296773,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4296773.flac,Task1-team06,TEM2,low_mp3,,vcc2020,traditional_vocoder,notrim,,7240.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2335230,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2335230.flac,HUB-N12,VCC2TM2,mp3m4a,,vcc2018,traditional_vocoder,notrim,,7160.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4109853,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_4109853.flac,Task1-team04,TEM2,high_ogg,,vcc2020,neural_vocoder_autoregressive,notrim,,7960.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4338655,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4338655.flac,HUB-D02,VCC2TF2,high_ogg,,vcc2018,traditional_vocoder,notrim,,7760.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4084397,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_4084397.flac,Task2-team03,TFF1,mp3m4a,,vcc2020,neural_vocoder_autoregressive,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3049222,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_3049222.flac,Task2-team06,TGM1,nocodec,,vcc2020,traditional_vocoder,notrim,,7560.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_4699683,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4699683.flac,HUB-N15,VCC2TM1,nocodec,,vcc2018,traditional_vocoder,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_2544886,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2544886.flac,SPO-N04,VCC2TM2,high_m4a,,vcc2018,traditional_vocoder,notrim,,7920.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3930855,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_3930855.flac,A15,LA_0007,mp3m4a,,asvspoof,neural_vocoder_autoregressive,notrim,,7280.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3259790,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_01/flac/DF_E_3259790.flac,A12,LA_0011,low_ogg,,asvspoof,neural_vocoder_autoregressive,notrim,,8000.0,8000,random
+03_asvspoof_2021_df,eval,DF_E_3879242,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_3879242.flac,SPO-N03,VCC2TF1,high_mp3,,vcc2018,unknown,notrim,,7280.0,8000,random
+04_in_the_wild,all,21564,bonafide,datasets/04_in_the_wild/release_in_the_wild/21564.wav,bonafide,Barack Obama,,,,,,,7720.0,8000,random
+04_in_the_wild,all,3062,bonafide,datasets/04_in_the_wild/release_in_the_wild/3062.wav,bonafide,Alec Guinness,,,,,,,7640.0,8000,random
+04_in_the_wild,all,18971,bonafide,datasets/04_in_the_wild/release_in_the_wild/18971.wav,bonafide,Donald Trump,,,,,,,7520.0,8000,random
+04_in_the_wild,all,26101,bonafide,datasets/04_in_the_wild/release_in_the_wild/26101.wav,bonafide,Boris Johnson,,,,,,,7680.0,8000,random
+04_in_the_wild,all,16257,bonafide,datasets/04_in_the_wild/release_in_the_wild/16257.wav,bonafide,Nick Offerman,,,,,,,7720.0,8000,random
+04_in_the_wild,all,24314,bonafide,datasets/04_in_the_wild/release_in_the_wild/24314.wav,bonafide,2Pac,,,,,,,7640.0,8000,random
+04_in_the_wild,all,27928,bonafide,datasets/04_in_the_wild/release_in_the_wild/27928.wav,bonafide,Bill Clinton,,,,,,,6760.0,8000,random
+04_in_the_wild,all,21805,bonafide,datasets/04_in_the_wild/release_in_the_wild/21805.wav,bonafide,Barack Obama,,,,,,,7720.0,8000,random
+04_in_the_wild,all,20228,bonafide,datasets/04_in_the_wild/release_in_the_wild/20228.wav,bonafide,Barack Obama,,,,,,,7720.0,8000,random
+04_in_the_wild,all,22255,bonafide,datasets/04_in_the_wild/release_in_the_wild/22255.wav,bonafide,Ronald Reagan,,,,,,,7720.0,8000,random
+04_in_the_wild,all,15598,bonafide,datasets/04_in_the_wild/release_in_the_wild/15598.wav,bonafide,Ayn Rand,,,,,,,7360.0,8000,random
+04_in_the_wild,all,151,bonafide,datasets/04_in_the_wild/release_in_the_wild/151.wav,bonafide,Martin Luther King,,,,,,,7720.0,8000,random
+04_in_the_wild,all,16476,bonafide,datasets/04_in_the_wild/release_in_the_wild/16476.wav,bonafide,Nick Offerman,,,,,,,7760.0,8000,random
+04_in_the_wild,all,4942,bonafide,datasets/04_in_the_wild/release_in_the_wild/4942.wav,bonafide,Donald Trump,,,,,,,7760.0,8000,random
+04_in_the_wild,all,25086,bonafide,datasets/04_in_the_wild/release_in_the_wild/25086.wav,bonafide,Ronald Reagan,,,,,,,7520.0,8000,random
+04_in_the_wild,all,21775,bonafide,datasets/04_in_the_wild/release_in_the_wild/21775.wav,bonafide,Ronald Reagan,,,,,,,7720.0,8000,random
+04_in_the_wild,all,31442,bonafide,datasets/04_in_the_wild/release_in_the_wild/31442.wav,bonafide,Donald Trump,,,,,,,7680.0,8000,random
+04_in_the_wild,all,16951,bonafide,datasets/04_in_the_wild/release_in_the_wild/16951.wav,bonafide,Bill Clinton,,,,,,,7600.0,8000,random
+04_in_the_wild,all,16136,bonafide,datasets/04_in_the_wild/release_in_the_wild/16136.wav,bonafide,Barack Obama,,,,,,,7760.0,8000,random
+04_in_the_wild,all,30865,bonafide,datasets/04_in_the_wild/release_in_the_wild/30865.wav,bonafide,Bill Clinton,,,,,,,7520.0,8000,random
+04_in_the_wild,all,21325,bonafide,datasets/04_in_the_wild/release_in_the_wild/21325.wav,bonafide,Donald Trump,,,,,,,7760.0,8000,random
+04_in_the_wild,all,6007,bonafide,datasets/04_in_the_wild/release_in_the_wild/6007.wav,bonafide,Bernie Sanders,,,,,,,7680.0,8000,random
+04_in_the_wild,all,164,bonafide,datasets/04_in_the_wild/release_in_the_wild/164.wav,bonafide,Barack Obama,,,,,,,7560.0,8000,random
+04_in_the_wild,all,23566,bonafide,datasets/04_in_the_wild/release_in_the_wild/23566.wav,bonafide,Donald Trump,,,,,,,7480.0,8000,random
+04_in_the_wild,all,8831,bonafide,datasets/04_in_the_wild/release_in_the_wild/8831.wav,bonafide,Barack Obama,,,,,,,7720.0,8000,random
+04_in_the_wild,all,2280,spoof,datasets/04_in_the_wild/release_in_the_wild/2280.wav,,Mitch Hedberg,,,,,,,7560.0,8000,random
+04_in_the_wild,all,22954,spoof,datasets/04_in_the_wild/release_in_the_wild/22954.wav,,Ronald Reagan,,,,,,,7720.0,8000,random
+04_in_the_wild,all,11202,spoof,datasets/04_in_the_wild/release_in_the_wild/11202.wav,,Louis Farrakhan,,,,,,,7520.0,8000,random
+04_in_the_wild,all,29751,spoof,datasets/04_in_the_wild/release_in_the_wild/29751.wav,,Alec Guinness,,,,,,,7640.0,8000,random
+04_in_the_wild,all,28266,spoof,datasets/04_in_the_wild/release_in_the_wild/28266.wav,,Alec Guinness,,,,,,,6840.0,8000,random
+04_in_the_wild,all,6574,spoof,datasets/04_in_the_wild/release_in_the_wild/6574.wav,,Adam Driver,,,,,,,7800.0,8000,random
+04_in_the_wild,all,22629,spoof,datasets/04_in_the_wild/release_in_the_wild/22629.wav,,Christopher Hitchens,,,,,,,7760.0,8000,random
+04_in_the_wild,all,30597,spoof,datasets/04_in_the_wild/release_in_the_wild/30597.wav,,Bernie Sanders,,,,,,,7720.0,8000,random
+04_in_the_wild,all,296,spoof,datasets/04_in_the_wild/release_in_the_wild/296.wav,,Alec Guinness,,,,,,,7160.0,8000,random
+04_in_the_wild,all,23503,spoof,datasets/04_in_the_wild/release_in_the_wild/23503.wav,,Alec Guinness,,,,,,,7680.0,8000,random
+04_in_the_wild,all,7466,spoof,datasets/04_in_the_wild/release_in_the_wild/7466.wav,,Bill Clinton,,,,,,,7560.0,8000,random
+04_in_the_wild,all,9150,spoof,datasets/04_in_the_wild/release_in_the_wild/9150.wav,,Ayn Rand,,,,,,,7680.0,8000,random
+04_in_the_wild,all,6500,spoof,datasets/04_in_the_wild/release_in_the_wild/6500.wav,,Ayn Rand,,,,,,,7680.0,8000,random
+04_in_the_wild,all,6610,spoof,datasets/04_in_the_wild/release_in_the_wild/6610.wav,,Bill Clinton,,,,,,,7720.0,8000,random
+04_in_the_wild,all,27779,spoof,datasets/04_in_the_wild/release_in_the_wild/27779.wav,,Martin Luther King,,,,,,,6440.0,8000,random
+04_in_the_wild,all,22093,spoof,datasets/04_in_the_wild/release_in_the_wild/22093.wav,,Alan Watts,,,,,,,6200.0,8000,random
+04_in_the_wild,all,9017,spoof,datasets/04_in_the_wild/release_in_the_wild/9017.wav,,Alec Guinness,,,,,,,7600.0,8000,random
+04_in_the_wild,all,19372,spoof,datasets/04_in_the_wild/release_in_the_wild/19372.wav,,Ronald Reagan,,,,,,,7600.0,8000,random
+04_in_the_wild,all,9277,spoof,datasets/04_in_the_wild/release_in_the_wild/9277.wav,,Martin Luther King,,,,,,,6360.0,8000,random
+04_in_the_wild,all,28677,spoof,datasets/04_in_the_wild/release_in_the_wild/28677.wav,,2Pac,,,,,,,7480.0,8000,random
+04_in_the_wild,all,3702,spoof,datasets/04_in_the_wild/release_in_the_wild/3702.wav,,Ronald Reagan,,,,,,,7360.0,8000,random
+04_in_the_wild,all,16755,spoof,datasets/04_in_the_wild/release_in_the_wild/16755.wav,,Mark Zuckerberg,,,,,,,7720.0,8000,random
+04_in_the_wild,all,3547,spoof,datasets/04_in_the_wild/release_in_the_wild/3547.wav,,Ronald Reagan,,,,,,,6800.0,8000,random
+04_in_the_wild,all,27450,spoof,datasets/04_in_the_wild/release_in_the_wild/27450.wav,,Queen Elizabeth II,,,,,,,6800.0,8000,random
+04_in_the_wild,all,7813,spoof,datasets/04_in_the_wild/release_in_the_wild/7813.wav,,Ronald Reagan,,,,,,,6960.0,8000,random
+05_sonics,test,fake_53681_udio_1,fake,datasets/05_sonics/fake_songs/fake_songs_10/fake_53681_udio_1.mp3,udio-120s,,,,,,,full fake,7280.0,8000,random
+05_sonics,test,fake_31261_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_06/fake_31261_udio_0.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_07556_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_02/fake_07556_suno_0.mp3,chirp-v3.5,,,,,,,mostly fake,7240.0,8000,random
+05_sonics,test,fake_11480_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_03/fake_11480_suno_0.mp3,chirp-v3,,,,,,,half fake,7280.0,8000,random
+05_sonics,test,fake_45769_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_09/fake_45769_suno_0.mp3,chirp-v3,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_38288_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_07/fake_38288_suno_1.mp3,chirp-v3,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_27677_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_05/fake_27677_udio_0.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_40118_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_08/fake_40118_udio_0.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_06288_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_02/fake_06288_suno_1.mp3,chirp-v3.5,,,,,,,half fake,7280.0,8000,random
+05_sonics,test,fake_44978_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_08/fake_44978_suno_0.mp3,chirp-v3.5,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_25236_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_05/fake_25236_udio_0.mp3,udio-120s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_40288_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_08/fake_40288_udio_0.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_04893_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_01/fake_04893_suno_1.mp3,chirp-v3.5,,,,,,,half fake,7280.0,8000,random
+05_sonics,test,fake_10356_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_02/fake_10356_suno_0.mp3,chirp-v3.5,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_13683_udio_1,fake,datasets/05_sonics/fake_songs/fake_songs_03/fake_13683_udio_1.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_38120_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_07/fake_38120_suno_1.mp3,chirp-v2-xxl-alpha,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_44542_udio_1,fake,datasets/05_sonics/fake_songs/fake_songs_08/fake_44542_udio_1.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_09224_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_02/fake_09224_suno_0.mp3,chirp-v3,,,,,,,half fake,7280.0,8000,random
+05_sonics,test,fake_54051_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_10/fake_54051_suno_1.mp3,chirp-v2-xxl-alpha,,,,,,,full fake,7280.0,8000,random
+05_sonics,test,fake_45557_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_09/fake_45557_udio_0.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_14134_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_03/fake_14134_suno_0.mp3,chirp-v3,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_22772_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_05/fake_22772_suno_0.mp3,chirp-v3,,,,,,,mostly fake,7240.0,8000,random
+05_sonics,test,fake_36721_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_07/fake_36721_suno_1.mp3,chirp-v3,,,,,,,half fake,7280.0,8000,random
+05_sonics,test,fake_25209_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_05/fake_25209_udio_0.mp3,udio-30s,,,,,,,mostly fake,7240.0,8000,random
+05_sonics,test,fake_47445_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_09/fake_47445_suno_0.mp3,chirp-v3.5,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_53754_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_10/fake_53754_suno_1.mp3,chirp-v2-xxl-alpha,,,,,,,full fake,7280.0,8000,random
+05_sonics,test,fake_06350_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_02/fake_06350_suno_1.mp3,chirp-v3.5,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_27352_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_05/fake_27352_suno_1.mp3,chirp-v3.5,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_53803_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_10/fake_53803_suno_1.mp3,chirp-v3,,,,,,,full fake,7280.0,8000,random
+05_sonics,test,fake_15579_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_03/fake_15579_suno_0.mp3,chirp-v2-xxl-alpha,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_29612_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_06/fake_29612_suno_1.mp3,chirp-v3.5,,,,,,,half fake,7280.0,8000,random
+05_sonics,test,fake_52904_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_10/fake_52904_udio_0.mp3,udio-120s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_37262_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_07/fake_37262_suno_1.mp3,chirp-v3,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_33403_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_06/fake_33403_suno_0.mp3,chirp-v3,,,,,,,mostly fake,7240.0,8000,random
+05_sonics,test,fake_11653_udio_1,fake,datasets/05_sonics/fake_songs/fake_songs_03/fake_11653_udio_1.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_14957_udio_1,fake,datasets/05_sonics/fake_songs/fake_songs_03/fake_14957_udio_1.mp3,udio-120s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_43429_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_08/fake_43429_suno_0.mp3,chirp-v3,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_19334_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_04/fake_19334_suno_1.mp3,chirp-v3.5,,,,,,,half fake,7280.0,8000,random
+05_sonics,test,fake_42862_udio_1,fake,datasets/05_sonics/fake_songs/fake_songs_08/fake_42862_udio_1.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_20552_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_04/fake_20552_udio_0.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_11855_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_03/fake_11855_udio_0.mp3,udio-30s,,,,,,,mostly fake,7240.0,8000,random
+05_sonics,test,fake_30307_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_06/fake_30307_udio_0.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_50235_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_09/fake_50235_suno_1.mp3,chirp-v2-xxl-alpha,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_28933_suno_0,fake,datasets/05_sonics/fake_songs/fake_songs_06/fake_28933_suno_0.mp3,chirp-v2-xxl-alpha,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_26722_udio_1,fake,datasets/05_sonics/fake_songs/fake_songs_05/fake_26722_udio_1.mp3,udio-30s,,,,,,,mostly fake,7240.0,8000,random
+05_sonics,test,fake_26336_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_05/fake_26336_udio_0.mp3,udio-120s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_36184_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_07/fake_36184_suno_1.mp3,chirp-v3,,,,,,,half fake,7280.0,8000,random
+05_sonics,test,fake_15810_udio_1,fake,datasets/05_sonics/fake_songs/fake_songs_03/fake_15810_udio_1.mp3,udio-30s,,,,,,,mostly fake,7280.0,8000,random
+05_sonics,test,fake_43449_udio_0,fake,datasets/05_sonics/fake_songs/fake_songs_08/fake_43449_udio_0.mp3,udio-30s,,,,,,,mostly fake,7240.0,8000,random
+05_sonics,test,fake_02430_suno_1,fake,datasets/05_sonics/fake_songs/fake_songs_01/fake_02430_suno_1.mp3,chirp-v3.5,,,,,,,mostly fake,7240.0,8000,random
+01_asvspoof_2019,eval,LA_E_9307491,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_9307491.flac,A18,LA_0034,,,,,,,7800.0,8000,example
+01_asvspoof_2019,eval,LA_E_8664488,spoof,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_8664488.flac,A12,LA_0027,,,,,,,8000.0,8000,example
+01_asvspoof_2019,eval,LA_E_5091210,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_5091210.flac,bonafide,LA_0039,,,,,,,8000.0,8000,example
+01_asvspoof_2019,eval,LA_E_6393034,bonafide,datasets/01_asvspoof_2019/LA/ASVspoof2019_LA_eval/flac/LA_E_6393034.flac,bonafide,LA_0057,,,,,,,8000.0,8000,example
+02_asvspoof_2021_la,eval,LA_E_7994777,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_7994777.flac,A17,LA_0032,opus,sin_tx,,,notrim,,7320.0,8000,example
+02_asvspoof_2021_la,eval,LA_E_1727776,bonafide,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_1727776.flac,bonafide,LA_0047,opus,loc_tx,,,notrim,,7360.0,8000,example
+02_asvspoof_2021_la,eval,LA_E_6229458,spoof,datasets/02_asvspoof_2021_la/ASVspoof2021_LA_eval/flac/LA_E_6229458.flac,A19,LA_0008,opus,loc_tx,,,notrim,,7400.0,8000,example
+03_asvspoof_2021_df,eval,DF_E_4251705,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4251705.flac,bonafide,LA_0005,low_ogg,,asvspoof,bonafide,notrim,,8000.0,8000,example
+03_asvspoof_2021_df,eval,DF_E_3623830,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_02/flac/DF_E_3623830.flac,Task1-team22,TEF1,high_mp3,,vcc2020,neural_vocoder_nonautoregressive,notrim,,7280.0,8000,example
+03_asvspoof_2021_df,eval,DF_E_4760984,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_03/flac/DF_E_4760984.flac,HUB-N17,VCC2TM2,low_m4a,,vcc2018,neural_vocoder_autoregressive,notrim,,8000.0,8000,example
+03_asvspoof_2021_df,eval,DF_E_2171603,spoof,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2171603.flac,HUB-N19,VCC2TF1,low_mp3,,vcc2018,traditional_vocoder,notrim,,7960.0,8000,example
+03_asvspoof_2021_df,eval,DF_E_2608360,bonafide,datasets/03_asvspoof_2021_df/ASVspoof2021_DF_eval_part_00/flac/DF_E_2608360.flac,bonafide,TEF2,high_m4a,,vcc2020,bonafide,notrim,,8000.0,8000,example
+04_in_the_wild,all,19949,bonafide,datasets/04_in_the_wild/release_in_the_wild/19949.wav,bonafide,Bernie Sanders,,,,,,,7680.0,8000,example
+04_in_the_wild,all,20565,spoof,datasets/04_in_the_wild/release_in_the_wild/20565.wav,,Alec Guinness,,,,,,,7760.0,8000,example
+04_in_the_wild,all,395,spoof,datasets/04_in_the_wild/release_in_the_wild/395.wav,,Martin Luther King,,,,,,,6200.0,8000,example

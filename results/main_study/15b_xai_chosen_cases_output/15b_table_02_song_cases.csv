@@ -1,0 +1,7 @@
+nr,model,true_label,change,dataset,file_id,score_before,score_after,why,selection,recordings_like_this
+39,sonics_5s,fake,fake -> real,05_sonics,fake_14957_udio_1,4.43,-2.25,largest change of the score,random,36
+40,sonics_5s,fake,real -> real,05_sonics,fake_13683_udio_1,-2.03,-3.1,typical change of the score,random,11
+41,sonics_5s,fake,fake -> fake,05_sonics,fake_19334_suno_1,2.31,1.27,typical change of the score,random,3
+42,sonics_120s,fake,fake -> real,05_sonics,fake_06350_suno_1,3.88,-2.33,largest change of the score,random,37
+43,sonics_120s,fake,real -> real,05_sonics,fake_53754_suno_1,-1.7,-2.14,typical change of the score,random,3
+44,sonics_120s,fake,fake -> fake,05_sonics,fake_20552_udio_0,2.87,0.5,typical change of the score,random,10
