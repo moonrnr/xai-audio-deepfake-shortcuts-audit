@@ -2,7 +2,7 @@ def format_summary(model_name: str, summaries: list[dict]) -> str:
     """Text of the summary printed at the end: for every part the rows or maps that are ready,
     the expected number, the number of errors and the message of every error. No analysis.
 
-    :param model_name: "aasist_l" or "aasist".
+    :param model_name: config.MODEL_NAME.
     :param summaries: part_summary of every part that was run.
     :returns: The summary, several lines without a final newline.
     """

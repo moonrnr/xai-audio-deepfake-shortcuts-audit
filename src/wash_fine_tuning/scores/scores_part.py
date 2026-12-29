@@ -8,7 +8,7 @@ from wash_fine_tuning.output.part_summary import part_summary
 from wash_fine_tuning.output.write_csv import write_csv
 from wash_fine_tuning.scores.score_recordings import score_recordings
 
-ITEM_COLUMNS = ["version", "mode", "file_id"]
+ITEM_COLUMNS = ["version", "mode", "dataset", "file_id"]
 
 
 def scores_part(
@@ -23,10 +23,10 @@ def scores_part(
     whole part is computed again and the file is replaced. Both cases are printed.
 
     :param model: The loaded model.
-    :param model_name: "aasist_l" or "aasist".
-    :param recordings: The recordings (list D, or its first --limit per label).
+    :param model_name: config.MODEL_NAME.
+    :param recordings: The recordings of the list (dataset, file_id, label).
     :param audio_dir: Folder with <dataset>/<version>/<file_id>.wav.
-    :param csv_path: The score file (stage_1_paths "scores").
+    :param csv_path: The score file (result_paths "scores").
     :param device: "cuda" or "cpu".
     :returns: part_summary of the part.
     """

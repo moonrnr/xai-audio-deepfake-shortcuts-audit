@@ -5,10 +5,74 @@ this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this program follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Any change that can change a score, a map or a measured time (the model loading, the recordings,
-the input, the Grad-CAM layer, the timed methods, the warm-up) or a column or value of the result
-files needs a new version in `src/wash_fine_tuning/__init__.py` and an entry in this file, so every
-result can be traced back to the version that wrote it.
+Any change that can change a score or a map (the model loading, the recordings, the input, the
+methods and their settings) or a column or value of the result files needs a new version in
+`src/wash_fine_tuning/__init__.py` and an entry in this file, so every result can be traced back
+to the version that wrote it.
+
+## [0.2.0] - 2026-12-29
+
+One simple program for all stages: it runs only AASIST-L and knows no stages and no lists. The
+command gives the list of recordings (a CSV file), the parts, the maps and the folders; every
+stage has a short `.sh` script with its command. The lists come from notebook 19a
+(`results/wash_fine_tuning/19a_wash_lists_output/`, with the configuration file `lists.csv`). The
+scores and the Grad-CAM maps are computed exactly as in 0.1.0.
+
+### Changed
+
+- **Only AASIST-L**: `config.MODEL` and `config.MODEL_NAME` (`aasist_l`) replace `config.MODELS`;
+  the option `--model` is removed. The name `aasist_l` stays in the rows and in the paths.
+- **`--recordings PATH.csv`** (required, replaces list D): any list with the columns `dataset`,
+  `file_id` and `label` (`inputs/read_recordings.py`: labels bonafide / spoof, no recording twice),
+  e.g. a list of notebook 19a. Every recording is read from the folder of its own dataset
+  (`<audio-dir>/<dataset>/<version>/`).
+- **`--parts`** (was `--part`, now required): `scores` and `maps`. **`--output-dir`** is required
+  (no default); **`--raw-dir`** is needed only with the part `maps`.
+- Options can no longer be shortened (`allow_abbrev=False`), so an old command with `--model`
+  stops instead of being read as `--model-repo`.
+- **`--limit N`**: the first N recordings per dataset and label of the list (`select_recordings`
+  of `main_study_runner`), in every part (was: per label of list D).
+- **Score file:** new column `dataset` after `model` (`config.SCORE_COLUMNS`).
+- **Paths:** `output/result_paths.py` (replaces `stage_1_paths`): `<output-dir>/aasist_l/`
+  with `aasist_l_scores.csv`, `aasist_l_explainer_log.csv` and one folder per map
+  (`<map>_<background>_main_original`); raw files in `<raw-dir>/aasist_l/<map folder>/`.
+- The checks before the start: the WAV files of the given list (in both versions), the weights
+  with the SHA-256, the commit, the determinism check on the first recording of the list.
+- `recording_context` takes the dataset of the recording and also gives the score of every
+  background (`score_background` of the map log, as in run 03).
+- **`scripts/wash_fine_tuning/run_stage_1.sh`**: only the scores of AASIST-L for the list of
+  Stage 1 (`eval_300`, taken from the row of stage 1 in `lists.csv`), 1200 rows in
+  `results/wash_fine_tuning/stage_1/`; `test` = `--limit 2` (4 recordings, 16 rows) in its own
+  folder and log. No raw folder.
+
+### Added
+
+- **`--maps`** (with the part maps): `grad_cam`, `ig` (200 steps) and `feature_ablation`; IG and
+  feature ablation with the backgrounds zeros and noise (`config.MAP_JOBS`). The same settings,
+  map names, folders (`output/map_folder.py`), map CSV and log columns as run 03; in the log IG
+  has the method `ig_200`, and `convergence_delta`. Raw files only for Grad-CAM
+  (`config.RAW_METHODS`). `maps/map_recording.py`: one map of any method (replaces
+  `maps/grad_cam_recording.py`).
+- `maps_part` prints one short line per recording (number, new maps, errors with their messages,
+  seconds); everything goes to the log file of the script.
+- **Protection of the old results** (`output/check_scores_file.py`): a score file with another
+  header or with recordings that are not in the given list stops the program before anything is
+  changed.
+- `scripts/wash_fine_tuning/run_stage_2.sh` and `scripts/wash_fine_tuning/wash_progress.py`: a
+  progress screen drawn again every few seconds by a second process that only reads files (the
+  general parts come from `scripts/xai_maps/xai_progress.py`), and the summary at the end.
+
+### Removed
+
+- **The large AASIST** (`aasist` in `config.MODELS`): it was only used to check the code of
+  0.1.0 against the main study.
+- **The part `times`** (`times/`, `config.TIMES_PER_LABEL`, `TIMED_MAPS`, `WARM_UP_MAPS`,
+  `TIME_COLUMNS`): the times of the maps are not measured any more.
+- **List D and the old Stage 1**: `inputs/read_list_d.py`, `inputs/read_random_recordings.py`,
+  `maps/grad_cam_recording.py`, `output/stage_1_paths.py` and the constants `DEFAULT_RAW_DIR`,
+  `LIST_D_PATH`, `RANDOM_LIST_PATH`, `DATASET`, `LIST_D_PER_LABEL`, `FILE_ID_PREFIX`,
+  `MAP_FOLDER`; the rules per model of 0.1.0 (`map_recordings`, `parts`) and the default of the
+  result folder (`DEFAULT_OUTPUT_DIR`).
 
 ## [0.1.0] - 2026-12-29
 
