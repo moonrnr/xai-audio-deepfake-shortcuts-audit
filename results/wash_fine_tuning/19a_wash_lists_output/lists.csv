@@ -1,0 +1,8 @@
+stage,used_for,list,file,recordings,origin
+1,scores,eval_300,results/wash_fine_tuning/19a_wash_lists_output/eval_300.csv,300,made for this stage
+2,maps of all methods and scores,maps_215,results/wash_fine_tuning/19a_wash_lists_output/maps_215.csv,215,made for this stage
+3,Grad-CAM maps,eval_300,results/wash_fine_tuning/19a_wash_lists_output/eval_300.csv,300,the list of Stage 1
+4,measurements before the training and after every epoch,dev_2000,results/wash_fine_tuning/19a_wash_lists_output/dev_2000.csv,2000,made for this stage
+4,fine-tuning,train_5160,results/wash_fine_tuning/19a_wash_lists_output/train_5160.csv,5160,made for this stage
+5,scores and Grad-CAM maps,eval_300,results/wash_fine_tuning/19a_wash_lists_output/eval_300.csv,300,the list of Stage 1
+5,maps of all methods and scores,maps_215,results/wash_fine_tuning/19a_wash_lists_output/maps_215.csv,215,the list of Stage 2

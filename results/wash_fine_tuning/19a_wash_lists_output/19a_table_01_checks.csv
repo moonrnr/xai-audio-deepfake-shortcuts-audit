@@ -1,0 +1,42 @@
+check,list,expected,found,status
+recordings,eval_300,300,300,OK
+bona fide,eval_300,150,150,OK
+spoof,eval_300,150,150,OK
+recordings twice,eval_300,0,0,OK
+rows without a path,eval_300,0,0,OK
+recordings,maps_215,215,215,OK
+bona fide,maps_215,106,106,OK
+spoof,maps_215,109,109,OK
+recordings twice,maps_215,0,0,OK
+rows without a path,maps_215,0,0,OK
+random,maps_215,200,200,OK
+example,maps_215,15,15,OK
+recordings,dev_2000,2000,2000,OK
+bona fide,dev_2000,1000,1000,OK
+spoof,dev_2000,1000,1000,OK
+recordings twice,dev_2000,0,0,OK
+rows without a path,dev_2000,0,0,OK
+spoof of A01,dev_2000,167,167,OK
+spoof of A02,dev_2000,167,167,OK
+spoof of A03,dev_2000,167,167,OK
+spoof of A04,dev_2000,167,167,OK
+spoof of A05,dev_2000,166,166,OK
+spoof of A06,dev_2000,166,166,OK
+recordings,train_5160,5160,5160,OK
+bona fide,train_5160,2580,2580,OK
+spoof,train_5160,2580,2580,OK
+recordings twice,train_5160,0,0,OK
+rows without a path,train_5160,0,0,OK
+spoof of A01,train_5160,430,430,OK
+spoof of A02,train_5160,430,430,OK
+spoof of A03,train_5160,430,430,OK
+spoof of A04,train_5160,430,430,OK
+spoof of A05,train_5160,430,430,OK
+spoof of A06,train_5160,430,430,OK
+recordings in common,"maps_215, eval_300",54,54,OK
+recordings in common,"dev_2000, train_5160",0,0,OK
+recordings in common,"dev_2000, eval_300",0,0,OK
+recordings in common,"dev_2000, maps_215",0,0,OK
+recordings in common,"train_5160, eval_300",0,0,OK
+recordings in common,"train_5160, maps_215",0,0,OK
+rows,lists.csv,7,7,OK
