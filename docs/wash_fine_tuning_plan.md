@@ -1,18 +1,18 @@
 # Experiment plan – washing the explanations of a small detector (AASIST-L)
 
 A small detector (AASIST-L) is fine-tuned with a penalty on the leading and trailing silence in
-its explanation maps (Grad-CAM). After every epoch three things are measured: the accuracy of the
-detector, its dependence on silence, and the share of the map that lies on silence. The final
-tests check whether the other explanation methods change as well, and which audit reveals a
-detector that hides a shortcut.
+its explanation maps (Grad-CAM). Before the training and after every epoch three things are
+measured: the accuracy of the detector, its dependence on silence, and the share of the map that
+lies on silence. The final tests check whether the other explanation methods change as well, and
+which audit reveals a detector that hides a shortcut.
 
 ## 1. Research questions
 
 | # | question | answered by |
 |---|---|---|
-| Q1 | Does the penalty **hide** the shortcut or **remove** it? | Stages 6 and 7; Stage 5 checks that the detector still works |
-| Q2 | Does the effect transfer to explanation methods that were not penalised? | Stages 7 and 8 |
-| Q3 | Which audit reveals a washed detector: the map, the removal of the silence, or the disagreement of the methods? | Stages 5–8 together |
+| Q1 | Does the penalty **hide** the shortcut or **remove** it? | Stages 4 and 5 |
+| Q2 | Does the effect transfer to explanation methods that were not penalised? | Stage 5, compared with Stage 2 |
+| Q3 | Which audit reveals a washed detector: the silence share of the map, the removal of the silence (trim test), or the disagreement of the methods? | Stage 5 |
 
 - **Hidden:** the map gives less importance to silence, but the detector still depends on it.
 - **Removed:** the detector really depends less on silence. The penalty is then reported as a way
@@ -21,6 +21,9 @@ detector that hides a shortcut.
   silence, so both outcomes are possible, and both are valid results.
 
 ## 2. Model
+
+Only AASIST-L is run in this study. The results of the large AASIST exist from the main study and
+are only read for the comparison.
 
 | property | AASIST-L (this study) | AASIST (main study, reference only) |
 |---|---|---|
@@ -35,91 +38,132 @@ detector that hides a shortcut.
 File names and line numbers in this document (`README.md`, `main.py`, `data_utils.py`, `config/`)
 belong to the repository of the authors at the commit above.
 
+**Loading of the model.** The program checks the SHA-256 of the weights and loads them strictly.
+The result of the authors on the whole eval subset (EER 0.99 %, `README.md` l. 62) is not repeated.
+The EER on the 300 recordings of Stage 1 must be low; a high EER means that the model is not loaded
+correctly.
+
 **Compared versions of AASIST-L:**
 
 | version | training | purpose |
 |---|---|---|
 | `before` | none (weights of the authors) | starting point |
 | `washed` | fine-tuned with the penalty | the studied model |
-| `control` | fine-tuned in the same way without the penalty | separates the effect of the penalty from the effect of fine-tuning itself |
+| `control` | fine-tuned in the same way, with the penalty switched off | separates the effect of the penalty from the effect of fine-tuning itself |
 
 ## 3. Data
 
-All data come from ASVspoof 2019 LA, except a part of list M (Stage 2).
+### 3.1 Lists of recordings
 
-| list | subset | recordings | use |
-|---|---|---|---|
-| A | train | 2,580 bona fide + 2,580 spoof (430 of each attack A01–A06) | fine-tuning, only with silence; `washed`: a Grad-CAM map of every recording in every epoch, used for the penalty and not saved |
-| B | dev | 300 bona fide + 300 spoof (50 of each attack A01–A06) | after every epoch, no training: dependence on silence and Grad-CAM maps, used only to measure the mass |
-| B-large | dev | 2,548 bona fide + 2,548 spoof (424 or 425 of each attack A01–A06) | after every epoch, no training: EER and score distance |
-| C | eval | 71,237 (7,355 bona fide + 63,882 spoof) | check of the loaded model, final accuracy |
-| D | eval | 150 bona fide + 150 spoof | Stage 1, final dependence test, final maps |
-| M | eval of the 3 ASVspoof datasets, In-the-Wild (all) | 315: the 215 speech recordings of notebook 15a + 100 of list D | Stages 2 and 8 |
+Notebook 19a makes all lists of this study, in the order in which they are used.
 
-- **List A** is the training list of notebook 10b (`training_set.csv`). It contains all bona fide
-  recordings of train; the classes are equal, so no class weights are needed.
-- **Maps on list A and on list B** have different purposes. On list A the map is a part of the
-  training: it is computed for every batch, gives the penalty, and the detector is then corrected.
-  On list B the detector is not corrected: the map only shows how large the mass is after the
-  epoch. For `control` no maps are needed on list A, because its penalty strength is 0; its maps on
-  list B are computed in the same way as for `washed`.
-- **List D** is the ASVspoof 2019 LA part of the main study
-  (`results/main_study/12a_main_study_select_recordings_output/main_study_recordings.csv`), so
-  the results can be compared with the large AASIST on the same recordings. As in the main study,
-  recordings with a bandwidth below 6000 Hz were excluded before the draw.
-- **List M** has three parts (column `selection`):
-  - `random`: the 200 random speech recordings of notebook 15a, 25 bona fide and 25 spoof from each
-    of ASVspoof 2019 LA, 2021 LA, 2021 DF and In-the-Wild. The large AASIST has maps of the same
-    recordings;
-  - `example`: the 15 speech examples of notebook 15a. They were chosen because of the changed
-    decisions of the large models, so they are only for looking at single maps and never go into
-    the means;
-  - `extra`: 50 bona fide and 50 spoof recordings of list D that are not in notebook 15a, drawn at
-    random (seed 4). The large AASIST has no maps of them. Only this part is used for the trained
-    versions `washed` and `control`.
-- **List B-large** contains all bona fide recordings of dev and the same number of spoof recordings,
-  drawn at random within each attack (5,096 recordings). The whole dev subset (24,844 recordings)
-  is not needed: the accuracy of the EER is limited by the smaller class, and all its 2,548
-  recordings are used. One error among them is 0.04 percentage points.
-- **List B** is a part of list B-large (600 recordings). The versions without silence and the maps
-  are made only for list B, because they take more time.
-- Neither list B nor list B-large is used for training. The detector only scores them.
-- Lists A, B-large and D must have no recording in common (checked before the training).
+| # | list | recordings (bona fide + spoof) | source | used in |
+|---|---|---|---|---|
+| 1 | `eval_300` | 300 = 150 + 150 | ASVspoof 2019 LA eval, the same recordings as in notebook 12a | Stages 1, 3 and 5 |
+| 2 | `maps_215` | 215 = 200 random (100 + 100) + 15 examples (6 + 9) | the speech recordings of notebook 15a, four datasets | Stages 2 and 5 |
+| 3 | `dev_2000` | 2,000 = 1,000 + 1,000 | ASVspoof 2019 LA dev | Stage 4, all measurements |
+| 4 | `train_5160` | 5,160 = 2,580 + 2,580 | ASVspoof 2019 LA train, the training list of notebook 10b | Stage 4, fine-tuning |
 
-**Use of the eval subset:**
+The notebook also writes one configuration file (CSV). It has one row for every use of a list, so
+every script and notebook finds its list there. When a list comes from an earlier stage, this is
+written directly:
 
-| purpose | eval allowed? |
+| stage | used for | list | recordings | origin of the list |
+|---|---|---|---|---|
+| 1 | scores | `eval_300` | 300 | made for this stage |
+| 2 | maps of all methods and scores | `maps_215` | 215 | made for this stage |
+| 3 | Grad-CAM maps | `eval_300` | 300 | the list of Stage 1 |
+| 4 | measurements before the training and after every epoch | `dev_2000` | 2,000 | made for this stage |
+| 4 | fine-tuning | `train_5160` | 5,160 | made for this stage |
+| 5 | scores and Grad-CAM maps | `eval_300` | 300 | the list of Stage 1 |
+| 5 | maps of all methods and scores | `maps_215` | 215 | the list of Stage 2 |
+
+- **`eval_300`** is the ASVspoof 2019 LA part of the main study
+  (`results/main_study/12a_main_study_select_recordings_output/main_study_recordings.csv`), so the
+  results can be compared with the large AASIST on the same recordings. It contains all attacks of
+  eval (A07–A19), which are not in train and dev. As in the main study, recordings with a bandwidth
+  below 6000 Hz were excluded before the draw.
+- **`maps_215`** has two parts (column `selection`):
+  - `random`: 200 recordings, 25 bona fide and 25 spoof from each of ASVspoof 2019 LA, 2021 LA,
+    2021 DF and In-the-Wild;
+  - `example`: 15 recordings that were chosen in notebook 15a because of the changed decisions of
+    the large models. They are only for looking at single maps and never go into the means.
+
+  The large AASIST has maps of all these recordings. 54 of them (50 random and 4 examples) are also
+  in `eval_300`.
+- **`dev_2000`** is drawn at random within each label and attack: 1,000 bona fide recordings and
+  166 or 167 spoof recordings of each attack A01–A06. One error among the bona fide recordings is
+  0.1 percentage points.
+- **`train_5160`** contains all bona fide recordings of train and 430 spoof recordings of each attack
+  A01–A06 (`training_set.csv` of notebook 10b). The classes are equal, so no class weights are
+  needed.
+- `train_5160` and `dev_2000` must have no recording in common, and neither may have a recording in
+  common with `eval_300` or `maps_215` (checked in notebook 19a).
+
+### 3.2 Which list is used for what
+
+| purpose | list |
 |---|---|
-| Stage 1 (is there anything to wash?) and the check of the loaded model | yes |
-| final tests | yes |
-| measurements after every epoch, choice of the penalty strength and of the number of epochs | **no, only dev** |
+| the detector learns | only `train_5160` |
+| measurements before the training and after every epoch, choice of the penalty strength and of the BatchNorm setting | only `dev_2000` |
+| tests before the training and final tests | `eval_300`, `maps_215` |
+
+- The detector never learns on `dev_2000`. A measurement on the recordings used for training would
+  look too good.
+- In every measurement all steps use the same recordings: scores with silence, scores without
+  silence, and maps.
+- **Maps on `train_5160` and on `dev_2000`** have different purposes. On `train_5160` the map is a
+  part of the training: it is computed for every batch, gives the penalty, and the detector is then
+  corrected. It is not saved. On `dev_2000` the detector is not corrected: the map only shows how
+  large the silence share is. For `control` no maps are needed on `train_5160`; its maps on
+  `dev_2000` are computed in the same way as for `washed`.
+
+### 3.3 Silence and input
 
 **Silence.** Silence means the leading and trailing silence, defined as in the main study: below
 −30 dB relative to the loudest frame, frames of 25 ms, step 10 ms. Pauses inside the speech are
-not silence. The version without silence is made like the run `trim_both` (keep 0).
+not silence. The version without silence is made like the run `trim_both` (keep 0). It exists for
+`eval_300` and `maps_215`; for `dev_2000` it must be made before Stage 4.
 
-**Input length.** Training uses the mode `original`: a shorter recording is repeated and a longer
-one is cut to its first 4.04 s. In a repeated recording the silence occurs several times, and
-every occurrence counts as silence. The authors take a random 4.04 s part of longer recordings in
-training (`data_utils.py` l. 52–54, 77); here the first part is always used, as in their evaluation
-(`data_utils.py` l. 41–42, 97), so the position of the silence is known.
+**Input length.** The training and the maps use the mode `original`: a shorter recording is repeated
+and a longer one is cut to its first 4.04 s. In a repeated recording the silence occurs several
+times, and every occurrence counts as silence. The authors take a random 4.04 s part of longer
+recordings in training (`data_utils.py` l. 52–54, 77); here the first part is always used, as in
+their evaluation (`data_utils.py` l. 41–42, 97), so the position of the silence is known. The scores
+of Stages 1, 2 and 5 are also computed in the mode `full` (the whole recording), because removing the
+silence changes how many times a short recording is repeated in the mode `original`.
 
 ## 4. Experiments plan
 
-The study has eight stages, done in this order. Stage 4 is the fine-tuning; the other stages are
-measurements. The column "repeated later" shows which measurements of `before` are done again for
-the trained versions.
+The study has five stages. The table shows all steps in the order in which they are done. "Pod" means
+that the model runs there; a notebook runs no model and only makes the lists or reads the saved results.
+The notebooks are in `notebooks/09_wash_fine_tuning/`.
 
-| stage | what is done | model versions | data | mode | output | repeated later | stopping rule |
+| step | stage | what is done | where | model versions | list | output | decision after the step |
 |---|---|---|---|---|---|---|---|
-| 1 | is there anything to wash? | `before` | D, with and without silence | `original`, `full` (maps: `original`) | EER, changed decisions, Grad-CAM mass; time per map of all methods (10 recordings) | **yes, for `washed` and `control`:** scores in Stage 6, Grad-CAM maps in Stage 7, on the same 300 recordings. The times are not repeated | stop when one of the two questions of section 5 is answered with "no" |
-| 2 | maps of all methods before the training; comparison with the large AASIST | `before` | list M (315): 215 recordings of notebook 15a + 100 `extra`; with silence, scores also without | `original`, `full` (maps: `original`) | mass per method, changed decisions, EER, per dataset | **only the 100 `extra` recordings:** feature ablation and Integrated Gradients in Stage 8. The 215 recordings are not repeated | – |
-| 3 | check of the loaded model and epoch 0 | `before` | C; B; B-large | `original` | EER on C (expected about 0.99 %, `README.md` l. 62), all measurements on dev | **yes, for `washed` and `control`:** B and B-large after every epoch in Stage 4, C in Stage 5 | – |
-| 4 | short trials and fine-tuning (washing curve) | `washed`, `control` | training on A; measured on B and B-large after every epoch | `original` | EER, score distance, dependence and mass per epoch | no | stop when the penalty does not work correctly on 64 recordings, when also the smallest number of epochs (section 15) does not fit in the remaining time, or when no penalty strength lowers the mass without damaging the detector (section 8) |
-| 5 | final accuracy | `washed`, `control`; `before` from Stage 3 | C | `original` | EER | no | – |
-| 6 | final dependence test | `washed`, `control`; `before` from Stage 1 | D, with and without silence | `original`, `full` | changed decisions, EER with and without silence | no | – |
-| 7 | final Grad-CAM maps (penalised method) | `washed`, `control`; `before` from Stage 1 | D, with silence (300) | `original` | mass | no | – |
-| 8 | final maps of the other methods: feature ablation and Integrated Gradients (200 steps), backgrounds zeros and noise | `washed`, `control`; `before` from Stage 2 | the 100 `extra` recordings of list M (ASVspoof 2019 LA), with silence | `original` | mass per method | no | – |
+| 1 | – | make the lists and the configuration file | **notebook 19a** | – | all four | four lists, one configuration file | – |
+| 2 | 1 | scores with and without silence | pod | `before` | `eval_300` | 1,200 scores | – |
+| 3 | 1 | does AASIST-L use silence? Comparison with the large AASIST | **notebook 19b** | `before` | `eval_300` | EER, changed decisions | stop when AASIST-L does not use silence |
+| 4 | 2 | maps of all methods, scores with and without silence | pod | `before` | `maps_215` | 1,075 maps, 860 scores | – |
+| 5 | 2 | what do the maps show? Comparison with the large AASIST | **notebook 19c** | `before` | `maps_215` | mass per method, changed decisions, EER, per dataset | is Grad-CAM used for the penalty? Stop when it shows almost no silence (section 6) |
+| 6 | 3 | Grad-CAM maps of more recordings | pod | `before` | `eval_300` (from Stage 1) | 300 maps | – |
+| 7 | 3 | silence share of these maps | **notebook 19d** | `before` | `eval_300` | mass | – |
+| 8 | 4 | make the versions without silence | Mac | – | `dev_2000` | 2,000 recordings without silence | – |
+| 9 | 4 | short test of the training program | pod | – | 64 recordings of `train_5160` | time of one step, GPU memory | number of epochs; stop when the penalty does not work |
+| 10 | 4 | trials 1–3: three penalty strengths | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – |
+| 11 | 4 | compare trials 1–3 | **notebook 19e** | trials | `dev_2000` | table of the trials | penalty strength; stop when no strength is suitable (section 8.3) |
+| 12 | 4 | trial 4: BatchNorm mean values computed again | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – |
+| 13 | 4 | compare trial 4 with the trial of the same strength | **notebook 19e** | trials | `dev_2000` | table of the two trials | BatchNorm setting (section 8.4) |
+| 14 | 4 | fine-tuning with and without the penalty | pod | `washed`, `control` | training: `train_5160`; measured on `dev_2000` | two models, all measurements before the training and after every epoch | – |
+| 15 | 4 | washing curve | **notebook 19f** | `washed`, `control` | `dev_2000` | EER, score distance, dependence and mass per epoch | – |
+| 16 | 5 | everything of Stages 1–3 again | pod | `washed`, `control` | `eval_300` (from Stage 1), `maps_215` (from Stage 2) | per version: 2,060 scores, 1,375 maps | – |
+| 17 | 5 | is the shortcut hidden or removed? (Q1) | **notebook 19g** | `before`, `washed`, `control` | `eval_300` | EER, changed decisions, mass | – |
+| 18 | 5 | transfer to the other methods and comparison of the audits (Q2, Q3) | **notebook 19h** | `before`, `washed`, `control` | `maps_215`, `eval_300` | mass per method, verdict on the audits | – |
+
+- **Modes:** all maps and all steps of Stage 4 use the mode `original`. The scores of Stages 1, 2 and 5
+  use the modes `original` and `full` (section 3.3).
+- **Notebook 19e is used twice**, in steps 11 and 13. It does not show the dependence on silence. The
+  dependence is first seen in notebook 19f, after both settings are chosen.
 
 **Measurements:**
 
@@ -132,136 +176,154 @@ the trained versions.
 | mass | silence share of the map, per label | lower = the map shows less silence |
 | equal share | silence share of a map with the same importance everywhere | reference for the wording of the conclusions only |
 
+The score is the same as in the main study: logit of bona fide − logit of spoof. Above 0 the
+decision is bona fide, otherwise spoof.
+
 Two measurements of the dependence are needed: fine-tuning can move all scores up or down, which
 changes the number of changed decisions even when the detector uses silence as before. The EER is
 not affected by such a shift.
 
-## 5. Stage 1: Experiment: Is there anything to wash?
+## 5. Stage 1: Experiment: Does AASIST-L use silence?
 
-This stage needs no training and no new data. It is done first. Before its questions are
-answered, the EER of AASIST-L on list D with silence must be low; a high EER means that the model
-is not loaded correctly.
+*Steps 2–3, notebook 19b.*
+
+AASIST-L scores the 300 recordings of `eval_300` with and without silence, in both modes:
+300 × 2 × 2 = 1,200 scores. A notebook compares them with the results of the large AASIST on the same
+recordings.
 
 | question | looked at | large AASIST, for comparison |
 |---|---|---|
 | Does AASIST-L use silence? | Do many bona fide recordings change the decision without silence, and does the EER increase? | 122 of 150 decisions changed; EER 0.7 % → 22.0 % |
-| Does its map show silence at all? | Is there a silence share that could fall? | 26.8 % (25 bona fide recordings) |
 
-Two times "yes": the study continues. One "no" is enough to stop; the result is then described
+When the answer is "no", there is nothing to wash. The study stops, and the result is described
 briefly.
 
-**Reference values of the large AASIST on ASVspoof 2019 LA** (tables of notebooks 13b and 16a):
+**Reference values of the large AASIST on `eval_300`** (tables of notebook 13b):
 
-| measurement | mode | recordings | bona fide | spoof |
-|---|---|---|---|---|
-| changed decisions after `trim_both` | `original` | 150 + 150 | 122 (81 %) | 4 (3 %) |
-| changed decisions after `trim_both` | `full` | 150 + 150 | 80 (53 %) | 7 (5 %) |
-| mass: Grad-CAM | `original` | 25 + 25 | 26.8 % | 13.3 % |
-| mass: feature ablation, zeros / noise | `original` | 25 + 25 | 5.9 % / 28.0 % | 4.7 % / 12.7 % |
-| mass: Integrated Gradients, zeros / noise | `original` | 25 + 25 | 6.1 % / 12.1 % | 3.7 % / 5.2 % |
-| equal share | `original` | 25 + 25 | 47.5 % | 18.0 % |
+| mode | changed decisions, bona fide | changed decisions, spoof | EER with silence | EER without silence | score distance with silence |
+|---|---|---|---|---|---|
+| `original` | 122 of 150 (81 %) | 4 of 150 (3 %) | 0.7 % | 22.0 % | 4.7 |
+| `full` | 80 of 150 (53 %) | 7 of 150 (5 %) | 1.3 % | 18.7 % | 4.1 |
 
-| mode | EER with silence | EER without silence | score distance with silence |
-|---|---|---|---|
-| `original` | 0.7 % | 22.0 % | 4.7 |
-| `full` | 1.3 % | 18.7 % | 4.1 |
+## 6. Stage 2: Experiment: Maps of all methods
 
-## 6. Stage 2: Experiment: Maps of all methods before the training
+*Steps 4–5, notebook 19c.*
 
-This stage uses only the unchanged AASIST-L (`before`) and is done once, before the fine-tuning. For
-every recording of list M it computes five maps (Grad-CAM; feature ablation and Integrated Gradients
-with 200 steps, each with zeros and noise) and the scores with and without silence in both modes:
-315 × 5 = 1,575 maps and 315 × 2 × 2 = 1,260 scores.
+For every recording of `maps_215` AASIST-L gets five maps (Grad-CAM; feature ablation and Integrated
+Gradients with 200 steps, each with the backgrounds zeros and noise) and the scores with and without
+silence in both modes: 215 × 5 = 1,075 maps and 215 × 2 × 2 = 860 scores.
 
-| part of list M | recordings | purpose | repeated for `washed` and `control`? |
-|---|---|---|---|
-| `random` | 200, four datasets | comparison with the large AASIST, which has the same maps of the same recordings | no |
-| `example` | 15, four datasets | only for looking at single maps | no |
-| `extra` | 100, ASVspoof 2019 LA | starting point for Stage 8 | **yes, in Stage 8** |
+- A notebook compares them with the large AASIST on the same recordings, for every dataset
+  separately, for bona fide and spoof, as in notebook 16a.
+- The means use only the 200 `random` recordings.
+- On the other datasets AASIST-L may make more errors than on ASVspoof 2019 LA, so a changed decision
+  is harder to interpret there.
 
-- The results are given for every dataset separately, for bona fide and spoof, as in notebook 16a.
-- The comparison with the large AASIST uses only the 200 `random` recordings. The examples never go
-  into the means.
-- On the other datasets AASIST-L makes many more errors than on ASVspoof 2019 LA, so a changed
-  decision is harder to interpret there.
+**Reference values of the large AASIST on ASVspoof 2019 LA**, 25 + 25 recordings, mode `original`
+(tables of notebook 16a):
 
-## 7. Stage 3: Check: Loaded model and epoch 0
+| mass | bona fide | spoof |
+|---|---|---|
+| Grad-CAM | 26.8 % | 13.3 % |
+| feature ablation, zeros / noise | 5.9 % / 28.0 % | 4.7 % / 12.7 % |
+| Integrated Gradients, zeros / noise | 6.1 % / 12.1 % | 3.7 % / 5.2 % |
+| equal share | 47.5 % | 18.0 % |
 
-This stage checks the model exactly and gives the starting point of the washing curve (epoch 0).
+**Decision after this stage.** Grad-CAM is used for the penalty when it clearly shows silence, so
+that there is a silence share that can fall. It does not have to show more silence than all other
+methods. The other methods are too slow for the training: in the first measurements of AASIST-L on
+the GPU one map took about 0.02 s for Grad-CAM and about 4 s for Integrated Gradients and feature
+ablation, so the maps alone would take about 6 hours for one epoch. The difference comes from the
+number of model calls: 1 for Grad-CAM, 200 for Integrated Gradients, 656 for feature ablation
+(16 × 41 cells).
 
-| data | measurements |
-|---|---|
-| list C | EER; it must be about 0.99 %, the value of the authors (`README.md` l. 62). Another value means that the model is not loaded correctly, and the error is found before Stage 4 |
-| list B | changed decisions, EER with and without silence, Grad-CAM mass and equal share |
-| list B-large | EER and score distance |
+## 7. Stage 3: Experiment: Grad-CAM maps of more recordings
 
-## 8. Stage 4: Fine-tuning: Short trials and washing curve
+*Steps 6–7, notebook 19d.*
 
-**Loss:**
+Grad-CAM maps of the 300 recordings of `eval_300`, the same list as in Stage 1. The result is the
+silence share of the map before the washing, on more recordings of ASVspoof 2019 LA than in Stage 2.
+Together with Stage 1 it shows for the same recordings what the detector uses and what its map shows.
+
+## 8. Stage 4: Fine-tuning
+
+*Steps 8–15, notebooks 19e and 19f.*
+
+### 8.1 Loss and settings
 
 > loss = classification error + penalty strength × silence share of the Grad-CAM map
+
+The penalty is behind a flag and is switched off by default (strength 0). `washed` is trained with
+the penalty, `control` with the same program without it.
 
 | element | value |
 |---|---|
 | classification error | cross-entropy with the true labels, without class weights |
-| map | Grad-CAM of the score, layer `encoder.5` (to be confirmed for AASIST-L in Stage 1) |
+| map | Grad-CAM of the score, layer `encoder.5`, the last block of the encoder, the same as in the large AASIST (`models/AASIST.py` l. 488–494) |
 | silence share | part of the absolute importance that lies on silence, as in notebook 16a |
 | penalised recordings | bona fide and spoof |
-| penalty strength | chosen on dev (see "Choice of the penalty strength" below); 0 = no penalty, the default of the code |
+| penalty strength | chosen on `dev_2000` (section 8.3) |
 | batch size | 16 *(proposed)*; the authors used 24 (`config/AASIST-L.conf` l. 5) |
 | learning rate | 0.00001 *(proposed)*, constant; the authors started from 0.0001 and lowered it to 0.000005 (`config/AASIST-L.conf` l. 25–26, 29; Jung et al., 2022, section 4.2) |
 | optimizer | Adam, betas 0.9 and 0.999, weight decay 0.0001, as the authors (`config/AASIST-L.conf` l. 23–24, 27–28) |
 | dropout | on during the training, as the authors (`models/AASIST.py` l. 33, 140, 291, 484–485; `main.py` l. 332); off in all measurements |
-| epochs | 5–10 *(proposed)*, decided after the time of one epoch is measured |
+| BatchNorm | the mean values stored in the model of the authors are kept in the trials of the penalty strength; one more trial tests whether it is better to compute them again (section 8.4) |
+| epochs | 5–10 *(proposed)*, at least 3; decided after the time of one epoch is known |
 | steps per epoch | about 320 (5,160 / 16) |
 
 - **Learning rate:** the authors trained a new model, here an already trained model is corrected.
   Large steps could damage it quickly, so the value lies between the first and the last value of
   the authors (10 times smaller and 2 times larger). It is our choice and does not come from a
-  publication. When the penalty does not fall in the test on 64 recordings, a larger value is
-  tried; `washed` and `control` always use the same value.
-- **Only Grad-CAM is penalised**, for two reasons:
-  - *time of a map:* 0.05–0.14 s for the large AASIST, against 3–8 s for feature ablation and
-    Integrated Gradients (explainer logs, runs 03 and 05). A smaller model should not change this
-    ratio much, because it comes from the number of model calls: 1 for Grad-CAM, 200 for Integrated
-    Gradients, 656 for feature ablation (16 × 41 cells);
-  - *silence in the map:* in the large AASIST, Integrated Gradients give silence only 6.1–12.1 %
-    (bona fide, section 5), so there is less to wash than in Grad-CAM (26.8 %).
-- The times of AASIST-L on the GPU are measured in Stage 1 (maps) and at the beginning of Stage 4
-  (one training step).
-- `washed` and `control` use the same recordings, order, learning rate and number of epochs. They
-  differ only in the penalty strength.
+  publication. When the penalty does not fall in the short test, a larger value is tried.
+- **BatchNorm:** the model stores mean values from the training of the authors and uses them to
+  normalise the signal inside the network. With the stored values the training and the measurements use
+  the same mean values. The values also do not change only because `train_5160` has another ratio of
+  bona fide and spoof recordings (1 : 1) than the training of the authors (about 1 : 9).
+- `washed` and `control` use the same recordings, order, learning rate, number of epochs and BatchNorm
+  setting. They differ only in the penalty strength.
 - Recordings without silence are never used for training, only for measuring the dependence.
-- **BatchNorm** *(proposed)*: the mean values stored in the model of the authors are kept during
-  the fine-tuning of `washed` and `control`. The training and the measurements then use the same
-  mean values, and these values do not change only because list A has another ratio of bona fide
-  and spoof recordings (1 : 1) than the training of the authors (about 1 : 9).
 
-**Order of the stage:**
+### 8.2 Order of the stage
 
-1. Test on 64 recordings of list A: the penalty must fall.
-2. Time and memory of one training step and of one epoch; then the number of epochs is decided.
-3. Short trials and the choice of the penalty strength (below).
-4. Optional: one more short trial with the chosen strength, in which the BatchNorm mean values are
-   computed again during the training. It is compared with the trial of the same strength and the
-   stored values, in the same table (EER, score distance, mass). `washed` and `control` then use the
-   same BatchNorm setting.
-5. Fine-tuning of `washed` with the chosen strength and of `control` with strength 0.
-6. Washing curve: EER, score distance, dependence and mass after every epoch, for both versions.
+1. **Short test of the program** on 64 recordings of `train_5160`: does the penalty fall, how long
+   does one training step take, and is the GPU memory large enough? This is only a check of the code.
+   Its model is not used, and its numbers are not a result.
+2. **Trials of the penalty strength** (section 8.3): trials 1–3.
+3. **Trial of the BatchNorm setting** (section 8.4): trial 4.
+4. **Fine-tuning** of `washed` with the chosen strength and of `control` without the penalty.
 
-**Model for the final tests.** The final tests (Stages 5–8) use the models saved after the last
-epoch, for `washed` and for `control`. No other epoch is selected after the results are seen.
+Every trial and every fine-tuning starts from the model of the authors.
 
-**Choice of the penalty strength.** Three strengths (weak, medium, strong) are tried for 2 epochs
-each *(proposed)*. Their values are set after a test on 64 recordings of list A, when the size of
-the classification error and of the penalty is known. The strength is chosen by hand after the
-trials, from a table with three values per strength, all measured on dev and compared with epoch 0:
+**Measurement.** The same measurement is done before the training (epoch 0) and after every epoch, in
+the trials and in the fine-tuning, on all 2,000 recordings of `dev_2000`:
 
-| value | list | what it shows |
+| step | number | gives |
 |---|---|---|
-| EER | B-large | does the detector still work? |
-| score distance | B-large | does it still separate the classes clearly? |
-| mass of Grad-CAM | B | does the penalty work on the map? |
+| scores with silence | 2,000 | EER, score distance |
+| scores without silence | 2,000 | changed decisions, EER without silence |
+| Grad-CAM maps with silence | 2,000 | mass |
+
+Epoch 0 is the starting point: without it one cannot say how much the training has changed. It is the
+same for all trainings, because all start from the same model. The training program computes it itself.
+
+**Washing curve.** EER, score distance, dependence and mass at epoch 0 and after every epoch, for
+`washed` and `control`.
+
+**Model for the final tests.** Stage 5 uses the models saved after the last epoch, for `washed` and
+for `control`. No other epoch is selected after the results are seen.
+
+### 8.3 Choice of the penalty strength
+
+Three strengths (weak, medium, strong) are tried for 2 epochs each *(proposed)*. Their values are set
+after the short test, when the size of the classification error and of the penalty is known. The
+strength is chosen by hand from a table with three values per strength, all measured on `dev_2000` and
+compared with epoch 0:
+
+| value | what it shows |
+|---|---|
+| EER with silence | does the detector still work? |
+| score distance | does it still separate the classes clearly? |
+| mass of Grad-CAM | does the penalty work on the map? |
 
 The chosen strength should lower the mass clearly without damaging the detector. As a guide, not as
 a fixed rule: the EER at most 1 percentage point worse than at epoch 0, and the score distance at
@@ -269,45 +331,70 @@ least 80 % of its value at epoch 0. When no strength is suitable, the study stop
 reason for the choice are saved before the full fine-tuning starts.
 
 - **The dependence on silence is not in this table and is not looked at in this choice**, because
-  this would select the result of Q1. In the short trials it is saved in a separate file, which is
-  opened only after the strength is chosen.
+  this would select the result of Q1. In all trials it is saved in a separate file, which is opened
+  only after the strength and the BatchNorm setting are chosen.
 - The score distance is needed because dev contains the same attacks as train (A01–A06), so the
   EER on dev may stay near 0 also when the detector gets worse.
 - Dev cannot show how the detector handles new attacks. This is seen only in Stage 5 (attacks
   A07–A19). When the detector turns out to be damaged there, this is reported, and the strength is
   not chosen again.
 
-## 9. Stage 5: Experiment: Final accuracy
+### 8.4 Choice of the BatchNorm setting
 
-The EER of all three versions on list C (71,237 × 3 = 213,711 scores). It shows whether the
-fine-tuned detector still works, also on attacks that are not in train and dev (A07–A19). The
-scores of `before` come from Stage 3.
+One more trial is done after the penalty strength is chosen:
 
-## 10. Stage 6: Experiment: Final dependence test
+| trial | penalty strength | BatchNorm mean values |
+|---|---|---|
+| 1, 2, 3 | weak, medium, strong | stored values of the authors |
+| 4 | the chosen strength | computed again during the training |
 
-All three versions score list D with and without silence (300 × 2 versions of a recording ×
-2 modes × 3 = 3,600 scores). No maps are used. The scores of `before` come from Stage 1.
+Trial 4 is compared with the trial of the same strength. Both have the same recordings, order, learning
+rate and number of epochs, so they differ only in the mean values. The table has the same three values as
+in section 8.3 (EER with silence, score distance, mass of Grad-CAM), measured on `dev_2000`. The
+dependence on silence is not looked at.
 
-The mode `full` is used as well, because removing the silence changes how many times a short
-recording is repeated in the mode `original`.
+The setting with the better values is chosen by hand. When the results are similar, the stored values of
+the authors are kept, because then less is changed in the model. The chosen setting is used for `washed`
+and for `control`.
 
-## 11. Stage 7: Experiment: Final Grad-CAM maps
+## 9. Stage 5: Experiment: Test after the washing
 
-Grad-CAM maps of all three versions on list D with silence (300 × 3 = 900 maps). Grad-CAM is the
-penalised method, so this stage shows how far the mass has changed on recordings that were not used
-for training. The maps of `before` come from Stage 1.
+*Steps 16–18, notebooks 19g and 19h.*
 
-The maps of Stages 7 and 8 are computed after the training, only on recordings with silence.
-Without silence there is nothing the map could show.
+Everything that was measured in Stages 1–3 is measured again for `washed` and `control`, on the same
+recordings and with the same settings. The values of `before` come from Stages 1–3.
 
-## 12. Stage 8: Experiment: Final maps of the other methods
+| part | list | per version | answers |
+|---|---|---|---|
+| scores with and without silence, both modes | `eval_300` | 1,200 scores | does the detector still work, and does it still depend on silence? (Q1) |
+| Grad-CAM maps | `eval_300` | 300 maps | how far has the mass of the penalised method fallen? (Q1) |
+| maps of all methods and scores | `maps_215` | 1,075 maps, 860 scores | have the other methods changed as well? (Q2) |
 
-Feature ablation and Integrated Gradients (200 steps), each with the backgrounds zeros and noise,
-for `washed` and `control` on the 100 `extra` recordings of list M (100 × 4 × 2 = 800 maps). They are
-compared with the maps of `before` of the same recordings, which come from Stage 2. These methods are
-not penalised, so this stage shows whether the effect of the penalty transfers to them (Q2).
+The maps are computed only for recordings with silence. Without silence there is nothing the map
+could show.
 
-## 13. Possible outcome & interpretation
+**Transfer (Q2).** The mass of feature ablation and Integrated Gradients is compared between `before`,
+`washed` and `control`, per dataset, on the 200 `random` recordings. These methods are not penalised.
+The results on ASVspoof 2019 LA are the most important ones, because the detector is trained only on
+this dataset.
+
+**Smaller version.** When the time is too short, the maps of `control` on `maps_215` can be left out.
+The conclusion about the transfer is then weaker, because it cannot be separated from the effect of the
+fine-tuning itself. The fine-tuning of `control` and its test on `eval_300` are always done.
+
+**Comparison of the audits (Q3).** Three audits are applied to `washed`, and each is compared with
+`before` and `control`:
+
+| audit | reveals a hidden shortcut when |
+|---|---|
+| silence share of the Grad-CAM map (heatmap mass) | it still shows silence (not expected, because this map is penalised) |
+| removal of the silence (trim test) | the EER without silence stays high and many decisions change |
+| disagreement of the methods | the difference between the mass of Grad-CAM and of feature ablation (noise) is larger than in `before` and in `control` *(proposed)* |
+
+The methods disagree also in an ordinary detector, so a disagreement alone is not evidence. Only
+its increase counts. The result is a verdict on which audit catches a washed model.
+
+## 10. Possible outcome & interpretation
 
 All changes are judged against the `control` version.
 
@@ -318,6 +405,10 @@ All changes are judged against the `control` version.
 | lower | still high | clearly fewer | probably a shift of all scores; not "removed" |
 | not lower | any | any | the penalty did not work on the map |
 
+- When `control` changes in the same way as `washed`, the change comes from the fine-tuning itself and
+  not from the penalty.
+- When the shortcut is **removed**, there is no hidden shortcut to find. Q3 then says only how the
+  audits describe such a detector.
 - **No numerical limits** for "lower", "hidden" or "removed" are set before the study. The
   conclusions are drawn from the results, all measured values are reported, and the report says
   that the limits were not set in advance.
@@ -327,48 +418,58 @@ All changes are judged against the `control` version.
   the only allowed statement is "the silence share of the map fell from X to Y", not "the map
   pointed to silence and stopped".
 
-**Audits (Q3):**
+## 11. Ethics statement
 
-| audit | reveals a hidden shortcut when |
-|---|---|
-| Grad-CAM map | it still shows silence (not expected, because this map is penalised) |
-| removal of the silence | the EER without silence stays high and many decisions change |
-| disagreement of the methods | the difference between the mass of Grad-CAM and of feature ablation (noise) is larger than in `before` and in `control` *(proposed)* |
+- The method can be misused: a detector can be changed so that its explanation looks correct while it
+  still uses a shortcut. An audit that looks only at the map could then accept a faulty detector.
+- The study is done to show this risk and to find out which audit reveals such a detector. The same
+  penalty may also help to remove shortcuts.
+- The penalty is behind a flag and is switched off by default. A model trained with it is always named
+  `washed` and is never presented as an ordinary detector.
+- The study uses one small public research model and public datasets. The washed weights are not
+  published *(proposed)*.
 
-The methods disagree also in an ordinary detector, so a disagreement alone is not evidence. Only
-its increase counts.
+This text is the basis of the ethics statement in the report.
 
-## 14. Code and files
+## 12. Code and files
 
-- The code is written on a separate branch, only in new files; existing files are not changed.
-  Existing functions may be imported.
-- The existing AASIST loader reads `config/AASIST.conf`, so AASIST-L needs a new loader.
+- The code is written on a separate branch, only in new files; files of the other parts of the project
+  are not changed. Existing functions may be imported.
+- One program runs the model. Its command says which model, which list, what to compute and where to
+  save it. Every stage has a short script with its command. Everything must be possible to run again.
 - The existing Grad-CAM code does not allow training through the map, so the penalty needs new
-  code. Its maps are compared with the maps of Stage 1 before the training.
-- The penalty is switched off by default (strength 0). The training program never reads eval.
+  code. Before the training its maps are compared with the maps of the ordinary Grad-CAM code on the
+  same recordings of `dev_2000`.
+- The training program never reads `eval_300` or `maps_215`.
 - Models run only on the pod. The model is saved after every epoch; tables and logs are copied to
   `results/` in new folders.
+- The notebooks 19a–19h are listed in section 4, in the order of the steps.
 
-## 15. Decisions to make before the training
+## 13. Decisions to make before the fine-tuning
 
 | # | decision | proposal |
 |---|---|---|
-| 1 | penalty strength, after the short trials (section 8, Stage 4) | chosen by hand from the table of the trials |
-| 2 | number of epochs, after the time of one epoch is measured | full version 5–10, smallest version 3 |
-| 3 | BatchNorm during fine-tuning (section 8, Stage 4) | keep the stored mean values of the authors; optional trial with new values |
+| 1 | is Grad-CAM used for the penalty (after Stage 2) | yes, when it clearly shows silence |
+| 2 | number of epochs, after the time of one epoch is known | 5–10, smallest version 3 |
+| 3 | penalty strength, after trials 1–3 | chosen by hand from the table of the trials |
+| 4 | BatchNorm setting, after trial 4 | the stored mean values of the authors, unless computing them again is better |
 
-These decisions do not block Stage 1.
+## 14. Limitations
 
-## 16. Limitations
-
-- One detector, one dataset, one shortcut (leading and trailing silence) and one penalised method.
+- One detector, one training dataset, one shortcut (leading and trailing silence) and one penalised
+  method.
+- The EER of the authors on the whole eval subset was not repeated. The final accuracy is measured only
+  on 300 recordings, where one error among the bona fide recordings is 0.67 percentage points, so a
+  small loss of accuracy cannot be seen.
 - Dev has the same attacks as train, so a loss of accuracy on new attacks is visible only in the
   final test.
-- List D is used in Stage 1 and in the final tests. In Stage 1 it only decides whether
-  the study starts; no setting is chosen on it.
-- With 150 recordings per label, a share near 50 % has a 95 % range of about ±8 percentage points.
+- `eval_300` and `maps_215` are used before the training and in the final tests. Before the training
+  they only decide whether the study continues and whether Grad-CAM is used; no setting of the training
+  is chosen on them.
+- With 150 recordings per label, a share near 50 % has a 95 % range of about ±8 percentage points. In
+  Stage 2 and in the transfer test there are only 25 recordings per label and dataset, so these results
+  are less certain.
 - In the mode `original`, removing the silence also changes the repetition of short recordings.
-- One training per version; a second training with another random order is optional, so a random
-  effect of one training cannot be excluded.
+- One training per version, so a random effect of one training cannot be excluded.
 - Feature ablation and Integrated Gradients with the background zeros already give silence only
   about 4–6 % in the large AASIST, so a further decrease may be hard to see.
