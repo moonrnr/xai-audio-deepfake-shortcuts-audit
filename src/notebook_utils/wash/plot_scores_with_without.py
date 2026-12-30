@@ -9,7 +9,9 @@ from notebook_utils.report.config import LABEL_COLORS
 from notebook_utils.xai.config import LABEL_TEXT
 
 
-def plot_scores_with_without(pairs: pd.DataFrame, title: str, path: str | Path) -> None:
+def plot_scores_with_without(
+    pairs: pd.DataFrame, title: str, path: str | Path, limits: tuple[float, float] | None = None
+) -> None:
     """Score of every recording with silence (x) and without silence (y), one panel per mode,
     bona fide and spoof in two colours, dashed lines at 0, a thin grey diagonal y = x. Both axes
     and both panels have the same range.
@@ -17,11 +19,14 @@ def plot_scores_with_without(pairs: pd.DataFrame, title: str, path: str | Path) 
     :param pairs: score_pairs of one model.
     :param title: Title of the figure (one short line).
     :param path: Path of the PNG file.
+    :param limits: (low, high) of both axes, e.g. the same for several figures; None = the range
+        of the scores with a margin of 5 %.
     """
-    values = pairs[["score_with", "score_without"]].to_numpy()
-    low, high = np.nanmin(values), np.nanmax(values)
-    margin = 0.05 * (high - low)
-    limits = (low - margin, high + margin)
+    if limits is None:
+        values = pairs[["score_with", "score_without"]].to_numpy()
+        low, high = np.nanmin(values), np.nanmax(values)
+        margin = 0.05 * (high - low)
+        limits = (low - margin, high + margin)
     modes = list(dict.fromkeys(pairs["mode"]))
     fig, axes = plt.subplots(1, len(modes), figsize=(6.2 * len(modes), 5.8), layout="constrained")
     for ax, mode in zip(np.atleast_1d(axes), modes, strict=True):
