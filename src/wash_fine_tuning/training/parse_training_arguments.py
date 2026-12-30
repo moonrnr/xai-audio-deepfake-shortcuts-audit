@@ -8,6 +8,7 @@ from wash_fine_tuning.config import (
     DEFAULT_MODELS_DIR,
     DEFAULT_TRAINING_AUDIO_DIR,
     DEFAULT_TRAINING_RESULTS_DIR,
+    DEPENDENCE_NOTE,
     LEARNING_RATE,
 )
 
@@ -33,6 +34,13 @@ def parse_training_arguments(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--recordings", required=True, metavar="PATH.csv", help="e.g. train_5160")
     parser.add_argument(
         "--run", required=True, metavar="NAME", help="name of the run, e.g. trial_1"
+    )
+    parser.add_argument(
+        "--measure",
+        metavar="PATH.csv",
+        help="list of recordings of the subset dev (e.g. dev_2000) measured before the training "
+        "(epoch 0) and after every epoch: measurements.csv, and the dependence on silence in "
+        f"dependence.csv: {DEPENDENCE_NOTE}",
     )
     parser.add_argument("--epochs", required=True, type=int, metavar="N", help="number of epochs")
     parser.add_argument(
@@ -70,6 +78,7 @@ def run_settings(args: argparse.Namespace) -> dict:
     folders of the models and results, the device and --stop-after are not settings."""
     return {
         "recordings": str(args.recordings),
+        "measure": None if args.measure is None else str(args.measure),
         "audio_dir": str(args.audio_dir),
         "model_repo": str(args.model_repo),
         "epochs": args.epochs,

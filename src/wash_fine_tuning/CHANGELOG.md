@@ -10,6 +10,47 @@ methods and their settings) or a column or value of the result files needs a new
 `src/wash_fine_tuning/__init__.py` and an entry in this file, so every result can be traced back
 to the version that wrote it.
 
+## [0.5.0] - 2026-12-30
+
+The measurement on `dev_2000` before the training (epoch 0) and after every epoch (plan,
+sections 8.2 and 8.3, step 9c). The training itself, the command `python -m wash_fine_tuning`, the
+scores and the maps of Stages 1-3 do not change.
+
+### Added
+
+- **Option `--measure PATH.csv`** of the training (a setting of the run): a list of recordings
+  of the subset `dev` with bona fide and spoof (e.g. `dev_2000`), measured in evaluation mode,
+  mode original, before the first step from the weights of the authors and after every epoch
+  (the order after an epoch: rows, model, measurement). With silence: score and silence share of
+  the Grad-CAM map in one pass (`penalty_forward`); without silence (`trim_both`): only the score
+  (`training/measure_recordings.py`, `training/measurement_data.py`; all inputs in memory).
+- **Files** in `results/wash_fine_tuning/stage_4/<run>/` (`training/measure_epoch.py`,
+  `training/measurement_rows.py`): `measurements.csv` (epoch, EER with silence, score distance,
+  mean silence share of bona fide and of spoof, maps without importance, seconds), `dependence.csv`
+  (EER without silence, changed decisions of bona fide and of spoof, number and %), and the values
+  of every recording in `recordings_with_silence.csv` and `recordings_without_silence.csv`. The EER
+  is `compute_eer_point`, the score distance `score_distance`, the changed decisions `score_pairs`
+  and `changed_table` (bona fide above 0), as in notebooks 19b-19d.
+- **The dependence stays hidden** during the choice of the penalty strength (section 8.3): the
+  screen and the log show only the values of `measurements.csv`, and one line that
+  `dependence.csv` is written and should be opened only after the penalty strength and the
+  BatchNorm setting are chosen (the same sentence is in the help of `--measure`).
+- **Restart**: `dependence.csv` is written last, so an epoch counts as measured when it is there;
+  rows of epochs without a complete measurement are removed from the four files, and every saved
+  epoch without a measurement (also epoch 0) is measured from its saved model in a second model.
+- **`scripts/wash_fine_tuning/check_measurement.sh`** (with `check_measurement.py`): check on the
+  pod in its own folders: the same scores and silence shares as `python -m wash_fine_tuning` and
+  `mass_table` of notebook 19d (32 + 32 recordings), the same weights of a short training with and
+  without the measurement, the time and the row of the measurement of epoch 0 on all 2,000
+  recordings.
+
+### Changed
+
+- `training/batch_arrays.py` reads a chosen version of the recordings (`identity` or `trim_both`);
+  `training/train_recordings.py` accepts the subset as a parameter (`train` for the training,
+  `dev` for the measurement); `training/run_files.py` has the paths of the measurement files and
+  general functions to keep and add rows.
+
 ## [0.4.0] - 2026-12-30
 
 The training program of Stage 4 (plan, sections 8.1 and 8.2, step 9b), with its own command
@@ -56,10 +97,11 @@ maps of Stages 1-3 do not change.
 
 ### Notes
 
-- 42 parameters of the authors' model never change in a training, because the forward pass of
-  the authors does not use them, so they get no gradient: `bn1` of every residual block
-  (`models/AASIST.py`, `Residual_block.forward`: `out = self.bn1(x)` is overwritten by
-  `out = self.conv1(x)`) and 8 parameters of every `HtrgGAT` layer.
+- Only 10 of the 175 parameter tensors of the authors' model are never used, so they get no
+  gradient and never change in a training: `bn1.weight` and `bn1.bias` of `encoder.1` to
+  `encoder.5` (272 of 85,306 values; `models/AASIST.py` l. 448-453, `Residual_block.forward`:
+  `out = self.bn1(x)` is overwritten by `out = self.conv1(x)`). All other parameters, also the
+  ones of the `HtrgGAT` layers, learn normally (on the pod 165 of 175 changed).
 
 ## [0.3.0] - 2026-12-30
 

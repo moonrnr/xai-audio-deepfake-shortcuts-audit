@@ -2,7 +2,7 @@ from pathlib import Path
 
 from main_study_scorer.provenance.git_commit import git_commit
 from wash_fine_tuning import __version__
-from wash_fine_tuning.config import MAP_VERSION, MODEL, REPO_COMMIT
+from wash_fine_tuning.config import MAP_VERSION, MEASURE_SUBSET, MODEL, REPO_COMMIT
 from wash_fine_tuning.inputs.missing_files import missing_files
 from wash_fine_tuning.training.parse_training_arguments import (
     PROGRAM,
@@ -35,6 +35,13 @@ def main(argv: list[str] | None = None) -> int:
             for path in missing_files(args.audio_dir, recordings, args.model_repo, MODEL)
             if path.parent.name != "trim_both"
         ]
+        measure = None
+        if args.measure is not None:
+            # the measurement needs both versions (with and without silence)
+            measure = train_recordings(args.measure, None, MEASURE_SUBSET)
+            if measure["label"].nunique() < 2:
+                raise ValueError(f"{args.measure}: the measurement needs bona fide and spoof")
+            missing += missing_files(args.audio_dir, measure, args.model_repo, MODEL)
         if missing:
             listed = "\n  ".join(str(path) for path in missing[:10])
             raise FileNotFoundError(f"{len(missing)} files are missing, e.g.:\n  {listed}")
@@ -47,7 +54,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         f"{PROGRAM} {__version__}: run {args.run} ({'new' if new else 'continued'}), "
-        f"{len(recordings)} recordings of {args.recordings} ({MAP_VERSION}), "
+        f"{len(recordings)} recordings of {args.recordings} ({MAP_VERSION}), measurement: "
+        f"{'none' if measure is None else f'{len(measure)} recordings of {args.measure}'}, "
         f"settings {settings}; models in {paths['models']}, steps in {paths['steps']}",
         flush=True,
     )
@@ -56,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     from wash_fine_tuning.training.train_run import TrainingStopped, train_run
 
     try:
-        train_run(args, settings, recordings, paths, stop_after=args.stop_after)
+        train_run(args, settings, recordings, paths, measure, stop_after=args.stop_after)
     except TrainingStopped as error:
         print(f"{PROGRAM}: stopped: {error}", flush=True)
         return 1

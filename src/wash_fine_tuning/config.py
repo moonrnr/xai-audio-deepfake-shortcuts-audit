@@ -117,3 +117,42 @@ STEP_COLUMNS = [
 ]
 # one line of progress after every ... steps
 PROGRESS_STEPS = 50
+
+# ---- measurement on dev_2000 before the training and after every epoch (plan, sections 8.2
+# and 8.3; option --measure of the training) ----
+# only recordings of this subset are measured
+MEASURE_SUBSET = "dev"
+# recordings per forward pass of the measurement (with the gradient of the Grad-CAM map)
+MEASURE_BATCH = 16
+# files of a run: the measurements (shown), the dependence (hidden until the choice of the penalty
+# strength and the BatchNorm setting, section 8.3), and the values of every recording
+MEASUREMENTS_FILE = "measurements.csv"
+DEPENDENCE_FILE = "dependence.csv"
+WITH_SILENCE_FILE = "recordings_with_silence.csv"
+WITHOUT_SILENCE_FILE = "recordings_without_silence.csv"
+MEASUREMENT_COLUMNS = [
+    "epoch",
+    "recordings",
+    "eer_pct",
+    "score_distance",
+    "share_bonafide_pct",
+    "share_spoof_pct",
+    "empty_maps",
+    "seconds",
+]
+DEPENDENCE_COLUMNS = [
+    "epoch",
+    "recordings",
+    "eer_without_pct",
+    "changed_bonafide",
+    "changed_bonafide_pct",
+    "changed_spoof",
+    "changed_spoof_pct",
+]
+WITH_SILENCE_COLUMNS = ["epoch", "file_id", "label", "score", "silence_share", "empty"]
+WITHOUT_SILENCE_COLUMNS = ["epoch", "file_id", "label", "score"]
+# the only line about the dependence on the screen and in the help of --measure
+DEPENDENCE_NOTE = (
+    "open it only after the penalty strength and the BatchNorm setting are chosen "
+    "(plan, section 8.3)"
+)

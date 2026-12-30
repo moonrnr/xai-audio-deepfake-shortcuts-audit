@@ -14,9 +14,18 @@ from wash_fine_tuning.config import (
 from wash_fine_tuning.model.load_aasist_model import load_aasist_model
 from wash_fine_tuning.training.batch_arrays import batch_arrays
 from wash_fine_tuning.training.epoch_batches import epoch_batches
+from wash_fine_tuning.training.load_epoch import load_epoch
+from wash_fine_tuning.training.measure_epoch import measure_epoch
+from wash_fine_tuning.training.measurement_data import measurement_data
 from wash_fine_tuning.training.penalty_forward import penalty_forward
 from wash_fine_tuning.training.penalty_matrices import penalty_matrices
-from wash_fine_tuning.training.run_files import append_steps, keep_saved_epochs, saved_epochs
+from wash_fine_tuning.training.run_files import (
+    append_steps,
+    keep_epochs,
+    keep_saved_epochs,
+    measured_epochs,
+    saved_epochs,
+)
 from wash_fine_tuning.training.set_training_mode import set_training_mode
 from wash_fine_tuning.training.step_seed import step_seed
 from wash_fine_tuning.training.train_recordings import label_targets
@@ -27,7 +36,14 @@ class TrainingStopped(RuntimeError):
     """The loss or a gradient of a step is not a finite number; the epoch is not saved."""
 
 
-def train_run(args, settings: dict, recordings, paths: dict, stop_after: int | None = None):
+def train_run(
+    args,
+    settings: dict,
+    recordings,
+    paths: dict,
+    measure=None,
+    stop_after: int | None = None,
+):
     """The training of one run, from the weights of the authors or after the last saved epoch.
 
     loss = cross-entropy (spoof = 0, bona fide = 1) + strength x mean silence share of the
@@ -38,10 +54,16 @@ def train_run(args, settings: dict, recordings, paths: dict, stop_after: int | N
     (epoch_<k>.pt: model, optimizer, epoch, version; written under a temporary name). At a
     restart the rows of epochs without a saved model are removed.
 
+    With a measurement list: epoch 0 (the weights of the authors) is measured before the first
+    step, every epoch after its model is saved (measure_epoch). At a restart the rows of epochs
+    without a complete measurement are removed, and every saved epoch without a measurement is
+    measured from its saved model (in a second model, so the training model is not changed).
+
     :param args: The options (parse_training_arguments).
     :param settings: run_settings (checked against the folder by the caller).
     :param recordings: train_recordings.
     :param paths: run_paths.
+    :param measure: train_recordings of the measurement list (subset dev), or None.
     :param stop_after: Stop after this epoch (only for the check); None = all epochs.
     :returns: The model after the last epoch of this start (on the device, training mode).
     :raises TrainingStopped: If a loss or a gradient is not finite (before the weights change).
@@ -66,11 +88,7 @@ def train_run(args, settings: dict, recordings, paths: dict, stop_after: int | N
     done = saved_epochs(paths["models"])
     removed = keep_saved_epochs(paths["steps"], done)
     if done:
-        state = torch.load(
-            paths["models"] / EPOCH_FILE.format(epoch=done[-1]),
-            map_location=args.device,
-            weights_only=True,
-        )
+        state = load_epoch(paths["models"], done[-1], args.device)
         model.load_state_dict(state["model"], strict=True)
         optimizer.load_state_dict(state["optimizer"])
     print(
@@ -79,6 +97,24 @@ def train_run(args, settings: dict, recordings, paths: dict, stop_after: int | N
         f"epochs {len(done) + 1}-{settings['epochs']} to do",
         flush=True,
     )
+
+    data = None
+    if measure is not None:
+        data = measurement_data(measure, args.audio_dir, prepared["grid"])
+        measured = [epoch for epoch in measured_epochs(paths["dependence"]) if epoch <= len(done)]
+        for name in ("with_silence", "without_silence", "measurements", "dependence"):
+            keep_epochs(paths[name], measured)
+        for epoch in range(len(done) + 1):
+            if epoch in measured:
+                continue
+            if epoch == len(done):  # the model of the training has these weights
+                measure_epoch(model, epoch, data, prepared["matrices"], paths, args.device)
+                continue
+            other = load_aasist_model(args.model_repo, MODEL, args.device)
+            if epoch > 0:
+                other.load_state_dict(load_epoch(paths["models"], epoch, args.device)["model"])
+            measure_epoch(other, epoch, data, prepared["matrices"], paths, args.device)
+            del other
 
     for epoch in range(len(done) + 1, settings["epochs"] + 1):
         set_training_mode(model, settings["batchnorm"])
@@ -168,6 +204,8 @@ def train_run(args, settings: dict, recordings, paths: dict, stop_after: int | N
             f"{empty_total} maps without importance)",
             flush=True,
         )
+        if data is not None:
+            measure_epoch(model, epoch, data, prepared["matrices"], paths, args.device)
         if stop_after is not None and epoch >= stop_after:
             print(f"stopped after epoch {epoch} (--stop-after)", flush=True)
             break
