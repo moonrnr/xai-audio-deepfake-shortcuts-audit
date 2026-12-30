@@ -2,6 +2,7 @@ import argparse
 
 from wash_fine_tuning import __version__
 from wash_fine_tuning.config import (
+    BACKGROUNDS,
     DEFAULT_AUDIO_DIR,
     DEFAULT_MODEL_REPO,
     METHODS,
@@ -54,6 +55,19 @@ def parse_arguments(argv: list[str] | None) -> argparse.Namespace:
         help="methods of the part maps: grad_cam, ig (200 steps), feature_ablation; ig and "
         "feature_ablation with the backgrounds zeros and noise; raw files only for grad_cam",
     )
+    parser.add_argument(
+        "--backgrounds",
+        nargs="+",
+        choices=BACKGROUNDS,
+        help="backgrounds of ig and feature_ablation (default: zeros noise); only with one of them",
+    )
+    parser.add_argument(
+        "--weights",
+        metavar="epoch_<k>.pt",
+        help="a saved epoch of python -m wash_fine_tuning.training instead of the weights of the "
+        "authors (the model is built with the authors' code first); the folder of the model in "
+        "--output-dir then belongs to these weights (weights.json)",
+    )
     parser.add_argument("--output-dir", required=True, metavar="DIR", help="CSV results")
     parser.add_argument(
         "--raw-dir", metavar="DIR", help="raw Grad-CAM results (only with the part maps)"
@@ -89,6 +103,9 @@ def parse_arguments(argv: list[str] | None) -> argparse.Namespace:
     if args.raw_dir is not None and "maps" not in args.parts:
         parser.error("--raw-dir is only used by the part maps")
     args.maps = [method for method in METHODS if method in (args.maps or [])]
+    if args.backgrounds and not {"ig", "feature_ablation"} & set(args.maps):
+        parser.error("--backgrounds is only used by the maps ig and feature_ablation")
+    args.backgrounds = [b for b in BACKGROUNDS if b in (args.backgrounds or BACKGROUNDS)]
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be at least 1")
     return args

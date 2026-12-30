@@ -7,9 +7,12 @@
 # Settings that the script gives: VENV, AUDIO_DIR, MODEL_REPO, LISTS, STAGE, LIST, PARTS, MAPS
 # (empty without the part maps), OUTPUT_DIR, RAW_DIR, LOG_FILE, TITLE, DESCRIPTION,
 # REFRESH_SECONDS, LIMIT and SCRIPT (its path, for the message how to continue); the argument of
-# the script ("" or "test") is in ARGUMENT.
+# the script ("" or "test") is in ARGUMENT. Optional (empty or not set: as in Stages 2 and 3):
+# WEIGHTS (a saved epoch, --weights), BACKGROUNDS (of IG and feature ablation, --backgrounds) and
+# EXTRA_OPTIONS (more options of the program, e.g. --device cpu in a test on the Mac).
 #
-# Everything the program prints goes only to the log file (continued by every start). Ctrl+C stops
+# Everything the program prints goes only to the log file (continued by every start), the
+# summary at the end to the screen and to the log file. Ctrl+C stops
 # the run; the same command continues it (maps that exist are skipped). Exit code 1 when maps or
 # scores are missing.
 
@@ -45,12 +48,19 @@ fi
 MAP_OPTIONS=""
 case " $PARTS " in *" maps "*) MAP_OPTIONS="--maps $MAPS --raw-dir $RAW_DIR" ;; esac
 
+WEIGHTS="${WEIGHTS:-}"
+BACKGROUNDS="${BACKGROUNDS:-}"
+EXTRA_OPTIONS="${EXTRA_OPTIONS:-}"
+[ -n "$WEIGHTS" ] && EXTRA_OPTIONS="--weights $WEIGHTS $EXTRA_OPTIONS"
+[ -n "$BACKGROUNDS" ] && MAP_OPTIONS="$MAP_OPTIONS --backgrounds $BACKGROUNDS"
+
 STARTED=$(date +%s)
 COMMAND="python -m wash_fine_tuning --recordings $RECORDINGS --parts $PARTS $MAP_OPTIONS \
---audio-dir $AUDIO_DIR --model-repo $MODEL_REPO --output-dir $OUTPUT_DIR $LIMIT"
+--audio-dir $AUDIO_DIR --model-repo $MODEL_REPO --output-dir $OUTPUT_DIR $LIMIT $EXTRA_OPTIONS"
 PROGRESS=(python scripts/wash_fine_tuning/wash_progress.py)
 MAP_LIST=()
-[ -n "$MAP_OPTIONS" ] && MAP_LIST=(--maps $MAPS)
+case " $PARTS " in *" maps "*) MAP_LIST=(--maps $MAPS) ;; esac
+[ -n "$BACKGROUNDS" ] && MAP_LIST+=(--backgrounds $BACKGROUNDS)
 # shellcheck disable=SC2206  # PARTS, MAPS and LIMIT are split into words on purpose
 OPTIONS=(--recordings "$RECORDINGS" --parts $PARTS ${MAP_LIST[@]+"${MAP_LIST[@]}"}
   --output-dir "$OUTPUT_DIR" --run-log "$LOG_FILE" --started "$STARTED" --title "$TITLE"
@@ -86,6 +96,7 @@ stop_watch
 say "the program finished with exit code $CODE"
 "${PROGRESS[@]}" summary "${OPTIONS[@]}"
 SUMMARY=$?
+"${PROGRESS[@]}" summary "${OPTIONS[@]}" >> "$LOG_FILE" 2>&1
 say "end, exit code of the program $CODE, of the summary $SUMMARY"
 [ "$CODE" -eq 0 ] && [ "$SUMMARY" -eq 0 ] && exit 0
 exit 1

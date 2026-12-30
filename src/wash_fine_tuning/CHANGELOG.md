@@ -10,6 +10,26 @@ methods and their settings) or a column or value of the result files needs a new
 `src/wash_fine_tuning/__init__.py` and an entry in this file, so every result can be traced back
 to the version that wrote it.
 
+## [0.6.0] - 2026-12-30
+
+Two new options of `python -m wash_fine_tuning` for Stage 5 (step 16, section 9). Without them the
+scores, the maps, the files and the folders are the same as in 0.5.1 (Stages 1-3).
+
+### Added
+
+- **`--weights epoch_<k>.pt`**: a saved epoch of the training program instead of the weights of
+  the authors. The model is built with the authors' code and weights first (SHA-256 checked as
+  before), then the saved weights are loaded strictly (`model/load_saved_weights.py`). The program
+  prints the strength, the epoch, the BatchNorm setting and the SHA-256 of the file.
+- **`--backgrounds zeros noise`**: the backgrounds of IG and feature ablation (default both, as
+  before; only with one of these maps). The maps of a recording come from `maps/map_jobs.py`, and
+  the progress screen counts the same maps.
+- **One folder, one set of weights**: maps that exist are skipped, so with `--weights` the folder
+  of the model gets `weights.json` (the file and its SHA-256), and a later start with other
+  weights stops before anything is changed (`output/check_weights_file.py`). Without `--weights`
+  no `weights.json` is written; a folder with results and without it belongs to the weights of the
+  authors, and `--weights` stops there too.
+
 ## [0.5.1] - 2026-12-30
 
 The columns of `measurements.csv` change; the training, the scores and the maps do not.

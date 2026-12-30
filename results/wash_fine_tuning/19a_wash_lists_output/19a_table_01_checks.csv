@@ -39,4 +39,4 @@ recordings in common,"dev_2000, eval_300",0,0,OK
 recordings in common,"dev_2000, maps_215",0,0,OK
 recordings in common,"train_5160, eval_300",0,0,OK
 recordings in common,"train_5160, maps_215",0,0,OK
-rows,lists.csv,7,7,OK
+rows,lists.csv,6,6,OK

@@ -11,8 +11,8 @@ from main_study_scorer.processing.check_determinism import check_determinism
 from main_study_scorer.provenance.git_commit import git_commit
 from wash_fine_tuning import __version__
 from wash_fine_tuning.config import (
+    BACKGROUNDS,
     EXPLAINER_MODEL,
-    MAP_JOBS,
     MAP_VERSION,
     MODEL,
     MODEL_NAME,
@@ -21,9 +21,13 @@ from wash_fine_tuning.config import (
 )
 from wash_fine_tuning.inputs.missing_files import missing_files
 from wash_fine_tuning.inputs.read_recordings import read_recordings
+from wash_fine_tuning.maps.map_jobs import map_jobs
 from wash_fine_tuning.maps.maps_part import maps_part
 from wash_fine_tuning.model.load_aasist_model import load_aasist_model
+from wash_fine_tuning.model.load_saved_weights import load_saved_weights
+from wash_fine_tuning.model.weights_fingerprint import weights_fingerprint
 from wash_fine_tuning.output.check_scores_file import check_scores_file
+from wash_fine_tuning.output.check_weights_file import check_weights_file
 from wash_fine_tuning.output.format_summary import format_summary
 from wash_fine_tuning.output.result_paths import result_paths
 from wash_fine_tuning.parse_arguments import PROGRAM, parse_arguments
@@ -32,8 +36,10 @@ from xai_audio_deepfake_shortcuts_audit.utils.find_repo_root import find_repo_ro
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Command line: check the files, load the model once, check that the same input gives the
-    same score twice, run the chosen parts for the recordings of the list and print a summary.
+    """Command line: check the files and that the output folder belongs to these weights, load
+    the model once (with --weights a saved epoch into the model of the authors), check that the
+    same input gives the same score twice, run the chosen parts for the recordings of the list
+    and print a summary.
 
     torch and captum are imported only inside the functions that need them, so --help works
     without them.
@@ -66,6 +72,9 @@ def main(argv: list[str] | None = None) -> int:
         commit = git_commit(repo)
         if commit != REPO_COMMIT:
             raise ValueError(f"{repo} is at {commit}, expected {REPO_COMMIT} without local changes")
+        # the folder of the model belongs to one set of weights (maps that exist are skipped)
+        fingerprint = weights_fingerprint(args.weights)
+        check_weights_file(paths["scores"].parent, fingerprint)
     except (OSError, ValueError) as error:
         print(f"{PROGRAM}: error: {error}", flush=True)
         return 1
@@ -75,12 +84,23 @@ def main(argv: list[str] | None = None) -> int:
         f"{args.recordings} in {len(datasets)} datasets, all files there; repo {repo} at {commit}",
         flush=True,
     )
+    if args.maps and args.backgrounds != BACKGROUNDS:
+        print(f"backgrounds of ig and feature_ablation: {' '.join(args.backgrounds)}", flush=True)
 
     # torch is imported only from here on (inside the functions that need it)
     try:
         set_determinism()
         info = device_info(args.device)
         model = load_aasist_model(repo, MODEL, args.device)
+        if args.weights is not None:
+            saved = load_saved_weights(model, args.weights, args.device)
+            print(
+                f"saved weights loaded instead of the weights of the authors: {args.weights}, "
+                f"strength {saved['strength']}, epoch {saved['epoch']}, BatchNorm "
+                f"{saved['batchnorm']}, training version {saved['version']}, SHA-256 "
+                f"{fingerprint['sha256']}",
+                flush=True,
+            )
         parameters = sum(parameter.numel() for parameter in model.parameters())
         channels = model.encoder[5][0].conv2.out_channels
         print(
@@ -120,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
             "captum_version": captum.__version__,
             "device": info["device"],
         }
-        jobs = [job for method in args.maps for job in MAP_JOBS[method]]
+        jobs = map_jobs(args.maps, args.backgrounds)
         summaries.append(
             maps_part(
                 recordings, jobs, model, MODEL_NAME, paths, args.audio_dir, args.device, run_info

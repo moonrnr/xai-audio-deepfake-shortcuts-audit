@@ -34,7 +34,6 @@ from xai_progress import (  # noqa: E402
     error_text,
     estimate_seconds,
     log_means,
-    map_folders,
     model_state,
     open_errors,
     polish_time,
@@ -44,15 +43,14 @@ from xai_progress import (  # noqa: E402
 
 from main_study_runner.recordings.select_recordings import select_recordings  # noqa: E402
 from wash_fine_tuning.config import (  # noqa: E402
-    EXPLAINER_MODEL,
-    GRID,
-    IG_STEPS,
-    MAP_MODE,
+    BACKGROUNDS,
     MODEL_NAME,
     MODES,
     STATUS_OK,
     VERSIONS,
 )
+from wash_fine_tuning.maps.map_jobs import map_jobs  # noqa: E402
+from wash_fine_tuning.output.map_folder import map_folder  # noqa: E402
 
 # seconds per map of AASIST-L in the first measurements on the GPU (plan, section 6), used for a
 # method until this run has its own rows "ok" in the map log (log_means: "ig_200" counts as "ig")
@@ -119,11 +117,19 @@ def current_recording(recordings, rows, folders, complete_ids):
     return None
 
 
+def program_folders(maps, backgrounds):
+    """Method -> names of its map folders, the maps of the program (map_jobs, map_folder)."""
+    folders = {}
+    for method, name, background in map_jobs(maps, backgrounds):
+        folders.setdefault(method, []).append(map_folder(name, background))
+    return folders
+
+
 def collect(args):
     """State of the run: the maps of every dataset, the log rows, the errors, the scores."""
     recordings = read_list(args.recordings, args.limit)
     model_dir = Path(args.output_dir) / MODEL_NAME
-    folders = map_folders(EXPLAINER_MODEL, args.maps, IG_STEPS, GRID, MAP_MODE) if args.maps else {}
+    folders = program_folders(args.maps, args.backgrounds)
     total = model_state(model_dir, list(recordings["file_id"]), folders)
     datasets = {
         dataset: model_state(model_dir, list(part["file_id"]), folders)
@@ -282,6 +288,7 @@ def main(argv=None):
     parser.add_argument("--recordings", required=True)
     parser.add_argument("--parts", nargs="+", required=True)
     parser.add_argument("--maps", nargs="+", default=[])
+    parser.add_argument("--backgrounds", nargs="+", default=BACKGROUNDS)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--run-log", required=True)
     parser.add_argument("--limit", type=int)

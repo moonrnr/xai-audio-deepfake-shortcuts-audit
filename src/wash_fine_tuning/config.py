@@ -56,6 +56,12 @@ MAP_JOBS = {
         ("feature_ablation", "feature_ablation", "noise"),
     ],
 }
+# backgrounds of IG and feature ablation (--backgrounds; default both, as in Stages 1-3)
+BACKGROUNDS = ["zeros", "noise"]
+# --weights: the file in the folder of the model that names the weights of its results; without
+# --weights it is not written (results without it belong to the weights of the authors)
+WEIGHTS_FILE = "weights.json"
+AUTHORS_WEIGHTS = "authors"
 # only Grad-CAM gets a raw file (the raw files of IG and feature ablation are large)
 RAW_METHODS = ["grad_cam"]
 

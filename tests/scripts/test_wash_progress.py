@@ -1,4 +1,5 @@
 import importlib.util
+import sys
 from argparse import Namespace
 from pathlib import Path
 
@@ -64,6 +65,7 @@ def made_up_run(tmp_path, log_lines):
         recordings=tmp_path / "list.csv",
         parts=["scores", "maps"],
         maps=["grad_cam", "ig"],
+        backgrounds=["zeros", "noise"],
         output_dir=tmp_path / "out",
         run_log=tmp_path / "run.log",
         limit=None,
@@ -147,3 +149,24 @@ def test_progress_screen_of_a_run_with_only_maps(tmp_path):
     assert "Scores:    not computed in this run" in text
     summary, finished = wash_progress.summary_lines(wash_progress.collect(args), args, 1e9)
     assert not finished and not any(line.startswith("Scores:") for line in summary)
+
+
+def test_map_folders_are_the_ones_of_run_03_and_follow_the_backgrounds():
+    """Both backgrounds: the folders of xai_progress (run 03); only noise: one map per method."""
+    methods = ["grad_cam", "ig", "feature_ablation"]
+    both = wash_progress.program_folders(methods, ["zeros", "noise"])
+    run_03 = sys.modules["xai_progress"].map_folders("aasist", methods, 200, "main", "original")
+    assert both == run_03
+    assert wash_progress.program_folders(methods, ["noise"]) == {
+        "grad_cam": ["grad_cam_main_original"],
+        "ig": ["ig_200_noise_main_original"],
+        "feature_ablation": ["feature_ablation_noise_main_original"],
+    }
+
+
+def test_progress_screen_with_only_the_background_noise(tmp_path):
+    """Stage 5: IG only with noise, 2 maps per recording (Grad-CAM, IG noise) = 6 maps."""
+    args = made_up_run(tmp_path, ["=== x UTC  start test", "aasist_l loaded: x", "scores: written"])
+    args.backgrounds = ["noise"]
+    text = "\n".join(wash_progress.render_progress(wash_progress.collect(args), args, 1e9))
+    assert "3 of 6 maps (50%)" in text
