@@ -10,6 +10,43 @@ methods and their settings) or a column or value of the result files needs a new
 `src/wash_fine_tuning/__init__.py` and an entry in this file, so every result can be traced back
 to the version that wrote it.
 
+## [0.3.0] - 2026-12-30
+
+The first part of the training of Stage 4 (plan, section 8.1, step 9a): the silence share of the
+Grad-CAM map, computed so that the model can learn from it. No training loop, no saved model, no
+measurement on `dev_2000` yet. The command, the scores and the maps of Stages 1-3 do not change.
+
+### Added
+
+- **`training/penalty_forward.py`**: one forward pass of a batch of model inputs (mode original,
+  64,600 samples) gives the logits and the silence share (0 to 1) of the Grad-CAM map of every
+  recording. Grad-CAM as captum's `LayerGradCam` in the explainer (score = logit bona fide - logit
+  spoof, layer `encoder.5`, plus and minus kept, no ReLU); its gradient is computed with
+  `create_graph=True`, so the share keeps its gradient. The input goes directly into the model,
+  not through the STFT and back, so the maps differ very little from the explainer's. The mode of
+  the model is set by the caller (in the training: Dropout on, BatchNorm as in section 8.4).
+- **`training/grid_matrices.py`**: `coarse_to_grid` of the explainer as two fixed matrices and the
+  mask of the empty cells (the same weights and the same empty cells), made once.
+- **`training/map_silence_share.py`**: the share as `silence_share` of notebooks 19c and 19d (the
+  part of the absolute importance on the grid that lies on silence, empty cells 0), the same code
+  for numpy arrays and torch tensors.
+- **`training/silent_columns.py`**, **`training/batch_arrays.py`**,
+  **`training/penalty_matrices.py`**: the silent part of every grid column of a recording (also of
+  every copy of a repeated recording, with the functions of 19c and 19d), measured once per
+  recording without a gradient; the model inputs of a batch; the edges of the Grad-CAM cells
+  (`grad_cam_edges`) and the grid main.
+- **`scripts/wash_fine_tuning/check_penalty.sh`** (with `check_penalty.py`): check on the pod with
+  8 + 8 recordings of `dev_2000`: the same map and share as the explainer, 20 steps with only the
+  penalty lower the share, time and GPU memory of one training step. Nothing is saved.
+
+### Notes
+
+- `set_determinism` stays: `torch.use_deterministic_algorithms(True, warn_only=True)` allows the
+  gradient of the gradient, but an operation without a deterministic version (e.g. the double
+  backward of a max pooling on the GPU) only gives a warning. A training with the penalty is
+  therefore **not repeatable bit for bit**; the scores and the maps (no double backward) still are.
+  The check prints each such warning once.
+
 ## [0.2.0] - 2026-12-29
 
 One simple program for all stages: it runs only AASIST-L and knows no stages and no lists. The
