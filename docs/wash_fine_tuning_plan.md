@@ -60,7 +60,7 @@ Notebook 19a makes all lists of this study, in the order in which they are used.
 | # | list | recordings (bona fide + spoof) | source | used in |
 |---|---|---|---|---|
 | 1 | `eval_300` | 300 = 150 + 150 | ASVspoof 2019 LA eval, the same recordings as in notebook 12a | Stages 1, 3 and 5 |
-| 2 | `maps_215` | 215 = 200 random (100 + 100) + 15 examples (6 + 9) | the speech recordings of notebook 15a, four datasets | Stages 2 and 5 |
+| 2 | `maps_215` | 215 = 200 random (100 + 100) + 15 examples (6 + 9) | the speech recordings of notebook 15a, four datasets | Stage 2 |
 | 3 | `dev_2000` | 2,000 = 1,000 + 1,000 | ASVspoof 2019 LA dev | Stage 4, all measurements |
 | 4 | `train_5160` | 5,160 = 2,580 + 2,580 | ASVspoof 2019 LA train, the training list of notebook 10b | Stage 4, fine-tuning |
 
@@ -75,8 +75,7 @@ written directly:
 | 3 | Grad-CAM maps | `eval_300` | 300 | the list of Stage 1 |
 | 4 | measurements before the training and after every epoch | `dev_2000` | 2,000 | made for this stage |
 | 4 | fine-tuning | `train_5160` | 5,160 | made for this stage |
-| 5 | scores and Grad-CAM maps | `eval_300` | 300 | the list of Stage 1 |
-| 5 | maps of all methods and scores | `maps_215` | 215 | the list of Stage 2 |
+| 5 | scores and maps of three methods | `eval_300` | 300 | the list of Stage 1 |
 
 - **`eval_300`** is the ASVspoof 2019 LA part of the main study
   (`results/main_study/12a_main_study_select_recordings_output/main_study_recordings.csv`), so the
@@ -106,7 +105,8 @@ written directly:
 |---|---|
 | the detector learns | only `train_5160` |
 | measurements before the training and after every epoch, choice of the penalty strength and of the BatchNorm setting | only `dev_2000` |
-| tests before the training and final tests | `eval_300`, `maps_215` |
+| tests before the training | `eval_300`, `maps_215` |
+| final tests | only `eval_300` |
 
 - The detector never learns on `dev_2000`. A measurement on the recordings used for training would
   look too good.
@@ -156,11 +156,11 @@ The notebooks are in `notebooks/09_wash_fine_tuning/`. The commands of all steps
 | 11 | 4 | compare trials 1–5 | **notebook 19f** | trials | `dev_2000` | table of the trials | penalty strength; stop when no strength is suitable (section 8.3) | strength chosen, notebook not written |
 | 12 | 4 | trial 6: BatchNorm mean values computed again | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | yes |
 | 13 | 4 | compare trial 6 with the trial of the same strength | **notebook 19f** | trials | `dev_2000` | table of the two trials | BatchNorm setting (section 8.4) | setting chosen, notebook not written |
-| 14 | 4 | fine-tuning with and without the penalty | pod | `washed`, `control` | training: `train_5160`; measured on `dev_2000` | two models, all measurements before the training and after every epoch | – | no |
+| 14 | 4 | fine-tuning with and without the penalty | pod | `washed`, `control` | training: `train_5160`; measured on `dev_2000` | two models, all measurements before the training and after every epoch | – | yes |
 | 15 | 4 | washing curve | **notebook 19g** | `washed`, `control` | `dev_2000` | EER, score distance, dependence and mass per epoch | – | no |
-| 16 | 5 | everything of Stages 1–3 again | pod | `washed`, `control` | `eval_300` (from Stage 1), `maps_215` (from Stage 2) | epoch 5, per version: 2,060 scores, 1,375 maps; epoch 10, only `eval_300`: 1,200 scores, 300 maps | – | no |
+| 16 | 5 | scores and maps after the washing; the maps of `before` that are missing | pod | `before`, `washed`, `control` | `eval_300` (from Stage 1) | `before`: 600 maps; epoch 5, per version: 1,200 scores, 900 maps; epoch 10, per version: 1,200 scores, 300 Grad-CAM maps | – | no |
 | 17 | 5 | is the shortcut hidden or removed? (Q1) | **notebook 19h** | `before`, `washed`, `control` | `eval_300` | EER, changed decisions, mass | – | no |
-| 18 | 5 | transfer to the other methods and comparison of the audits (Q2, Q3) | **notebook 19i** | `before`, `washed`, `control` | `maps_215`, `eval_300` | mass per method, verdict on the audits | – | no |
+| 18 | 5 | transfer to the other methods and comparison of the audits (Q2, Q3) | **notebook 19i** | `before`, `washed`, `control` | `eval_300` | mass per method, verdict on the audits | – | no |
 
 - **Modes:** all maps and all steps of Stage 4 use the mode `original`. The scores of Stages 1, 2 and 5
   use the modes `original` and `full` (section 3.3).
@@ -405,29 +405,26 @@ Both are reported, whatever the results are.
 
 *Steps 16–18, notebooks 19h and 19i.*
 
-Everything that was measured in Stages 1–3 is measured again for `washed` and `control`, on the same
-recordings and with the same settings. The values of `before` come from Stages 1–3.
+All final tests use one list, `eval_300`: only ASVspoof 2019 LA, the dataset on which the detector is
+trained, with attacks (A07–A19) that are not in train and dev. The other datasets are not used here, because
+AASIST-L makes many errors there already before the washing (Stage 2). This was decided before the dependence
+on silence was looked at.
 
-| part | list | per version | answers |
+| part | models | per model | answers |
 |---|---|---|---|
-| scores with and without silence, both modes | `eval_300` | 1,200 scores | does the detector still work, and does it still depend on silence? (Q1) |
-| Grad-CAM maps | `eval_300` | 300 maps | how far has the mass of the penalised method fallen? (Q1) |
-| maps of all methods and scores | `maps_215` | 1,075 maps, 860 scores | have the other methods changed as well? (Q2) |
+| scores with and without silence, both modes | `washed`, `control`, epochs 5 and 10 | 1,200 scores | does the detector still work, and does it still depend on silence? (Q1) |
+| Grad-CAM maps | `washed`, `control`, epochs 5 and 10 | 300 maps | how far has the mass of the penalised method fallen? (Q1) |
+| feature ablation (noise) and Integrated Gradients (200 steps, noise) | `before`; `washed` and `control`, epoch 5 | 600 maps | have the other methods changed as well? (Q2) |
 
-The maps are computed only for recordings with silence. Without silence there is nothing the map
-could show.
-
-The models after epoch 5 get all parts of this table. The models after epoch 10 get only the parts on
-`eval_300`, because the maps of all methods take about one hour per model.
+- The scores and the Grad-CAM maps of `before` come from Stages 1 and 3. Its maps of the other two methods
+  do not exist for all 300 recordings, so they are computed here.
+- Only the background noise is used. With zeros these methods give silence only 6–10 % already before the
+  washing (Stage 2, ASVspoof 2019 LA), so there is little that could fall.
+- The maps are computed only for recordings with silence. Without silence there is nothing the map could
+  show.
 
 **Transfer (Q2).** The mass of feature ablation and Integrated Gradients is compared between `before`,
-`washed` and `control`, per dataset, on the 200 `random` recordings. These methods are not penalised.
-The results on ASVspoof 2019 LA are the most important ones, because the detector is trained only on
-this dataset.
-
-**Smaller version.** When the time is too short, the maps of `control` on `maps_215` can be left out.
-The conclusion about the transfer is then weaker, because it cannot be separated from the effect of the
-fine-tuning itself. The fine-tuning of `control` and its test on `eval_300` are always done.
+`washed` and `control`, for bona fide and spoof. These methods are not penalised.
 
 **Comparison of the audits (Q3).** Three audits are applied to `washed`, and each is compared with
 `before` and `control`:
@@ -510,13 +507,11 @@ This text is the basis of the ethics statement in the report.
   small loss of accuracy cannot be seen.
 - Dev has the same attacks as train, so a loss of accuracy on new attacks is visible only in the
   final test.
-- `eval_300` and `maps_215` are used before the training and in the final tests. Before the training
-  they only decide whether the study continues and whether Grad-CAM is used; no setting of the training
+- `eval_300` is used before the training and in the final tests. Before the training `eval_300` and
+  `maps_215` only decide whether the study continues and whether Grad-CAM is used; no setting of the training
   is chosen on them.
 - With 150 recordings per label, a share near 50 % has a 95 % range of about ±8 percentage points. In
-  Stage 2 and in the transfer test there are only 25 recordings per label and dataset, so these results
-  are less certain.
+  Stage 2 there are only 25 recordings per label and dataset, so its results are less certain.
 - In the mode `original`, removing the silence also changes the repetition of short recordings.
 - One training per version, so a random effect of one training cannot be excluded.
-- Feature ablation and Integrated Gradients with the background zeros already give silence only
-  about 4–6 % in the large AASIST, so a further decrease may be hard to see.
+- The transfer is tested only with the background noise and only on ASVspoof 2019 LA.
