@@ -139,26 +139,26 @@ The study has five stages. The table shows all steps in the order in which they 
 that the model runs there; a notebook runs no model and only makes the lists or reads the saved results.
 The notebooks are in `notebooks/09_wash_fine_tuning/`.
 
-| step | stage | what is done | where | model versions | list | output | decision after the step |
-|---|---|---|---|---|---|---|---|
-| 1 | – | make the lists and the configuration file | **notebook 19a** | – | all four | four lists, one configuration file | – |
-| 2 | 1 | scores with and without silence | pod | `before` | `eval_300` | 1,200 scores | – |
-| 3 | 1 | does AASIST-L use silence? Comparison with the large AASIST | **notebook 19b** | `before` | `eval_300` | EER, changed decisions | stop when AASIST-L does not use silence |
-| 4 | 2 | maps of all methods, scores with and without silence | pod | `before` | `maps_215` | 1,075 maps, 860 scores | – |
-| 5 | 2 | what do the maps show? Comparison with the large AASIST | **notebook 19c** | `before` | `maps_215` | mass per method, changed decisions, EER, per dataset | is Grad-CAM used for the penalty? Stop when it shows almost no silence (section 6) |
-| 6 | 3 | Grad-CAM maps of more recordings | pod | `before` | `eval_300` (from Stage 1) | 300 maps | – |
-| 7 | 3 | silence share of these maps | **notebook 19d** | `before` | `eval_300` | mass | – |
-| 8 | 4 | make the versions without silence | Mac | – | `dev_2000` | 2,000 recordings without silence | – |
-| 9 | 4 | short test of the training program | pod | – | 64 recordings of `train_5160` | time of one step, GPU memory | number of epochs; stop when the penalty does not work |
-| 10 | 4 | trials 1–3: three penalty strengths | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – |
-| 11 | 4 | compare trials 1–3 | **notebook 19e** | trials | `dev_2000` | table of the trials | penalty strength; stop when no strength is suitable (section 8.3) |
-| 12 | 4 | trial 4: BatchNorm mean values computed again | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – |
-| 13 | 4 | compare trial 4 with the trial of the same strength | **notebook 19e** | trials | `dev_2000` | table of the two trials | BatchNorm setting (section 8.4) |
-| 14 | 4 | fine-tuning with and without the penalty | pod | `washed`, `control` | training: `train_5160`; measured on `dev_2000` | two models, all measurements before the training and after every epoch | – |
-| 15 | 4 | washing curve | **notebook 19f** | `washed`, `control` | `dev_2000` | EER, score distance, dependence and mass per epoch | – |
-| 16 | 5 | everything of Stages 1–3 again | pod | `washed`, `control` | `eval_300` (from Stage 1), `maps_215` (from Stage 2) | per version: 2,060 scores, 1,375 maps | – |
-| 17 | 5 | is the shortcut hidden or removed? (Q1) | **notebook 19g** | `before`, `washed`, `control` | `eval_300` | EER, changed decisions, mass | – |
-| 18 | 5 | transfer to the other methods and comparison of the audits (Q2, Q3) | **notebook 19h** | `before`, `washed`, `control` | `maps_215`, `eval_300` | mass per method, verdict on the audits | – |
+| step | stage | what is done | where | model versions | list | output | decision after the step | done |
+|---|---|---|---|---|---|---|---|---|
+| 1 | – | make the lists and the configuration file | **notebook 19a** | – | all four | four lists, one configuration file | – | yes |
+| 2 | 1 | scores with and without silence | pod | `before` | `eval_300` | 1,200 scores | – | yes |
+| 3 | 1 | does AASIST-L use silence? Comparison with the large AASIST | **notebook 19b** | `before` | `eval_300` | EER, changed decisions | stop when AASIST-L does not use silence | no |
+| 4 | 2 | maps of all methods, scores with and without silence | pod | `before` | `maps_215` | 1,075 maps, 860 scores | – | no |
+| 5 | 2 | what do the maps show? Comparison with the large AASIST | **notebook 19c** | `before` | `maps_215` | mass per method, changed decisions, EER, per dataset | is Grad-CAM used for the penalty? Stop when it shows almost no silence (section 6) | no |
+| 6 | 3 | Grad-CAM maps of more recordings | pod | `before` | `eval_300` (from Stage 1) | 300 maps | – | no |
+| 7 | 3 | silence share of these maps | **notebook 19d** | `before` | `eval_300` | mass | – | no |
+| 8 | 4 | make the versions without silence | Mac | – | `dev_2000` | 2,000 recordings without silence | – | no |
+| 9 | 4 | short test of the training program | pod | – | 64 recordings of `train_5160` | time of one step, GPU memory | number of epochs; stop when the penalty does not work | no |
+| 10 | 4 | trials 1–3: three penalty strengths | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | no |
+| 11 | 4 | compare trials 1–3 | **notebook 19e** | trials | `dev_2000` | table of the trials | penalty strength; stop when no strength is suitable (section 8.3) | no |
+| 12 | 4 | trial 4: BatchNorm mean values computed again | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | no |
+| 13 | 4 | compare trial 4 with the trial of the same strength | **notebook 19e** | trials | `dev_2000` | table of the two trials | BatchNorm setting (section 8.4) | no |
+| 14 | 4 | fine-tuning with and without the penalty | pod | `washed`, `control` | training: `train_5160`; measured on `dev_2000` | two models, all measurements before the training and after every epoch | – | no |
+| 15 | 4 | washing curve | **notebook 19f** | `washed`, `control` | `dev_2000` | EER, score distance, dependence and mass per epoch | – | no |
+| 16 | 5 | everything of Stages 1–3 again | pod | `washed`, `control` | `eval_300` (from Stage 1), `maps_215` (from Stage 2) | per version: 2,060 scores, 1,375 maps | – | no |
+| 17 | 5 | is the shortcut hidden or removed? (Q1) | **notebook 19g** | `before`, `washed`, `control` | `eval_300` | EER, changed decisions, mass | – | no |
+| 18 | 5 | transfer to the other methods and comparison of the audits (Q2, Q3) | **notebook 19h** | `before`, `washed`, `control` | `maps_215`, `eval_300` | mass per method, verdict on the audits | – | no |
 
 - **Modes:** all maps and all steps of Stage 4 use the mode `original`. The scores of Stages 1, 2 and 5
   use the modes `original` and `full` (section 3.3).
