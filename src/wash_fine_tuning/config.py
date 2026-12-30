@@ -78,3 +78,42 @@ SCORE_COLUMNS = [
     "status",
     "error",
 ]
+
+# ---- training of Stage 4 (python -m wash_fine_tuning.training; plan, section 8.1) ----
+# classes of the cross-entropy: the order of the outputs of the model (logits [spoof, bona fide])
+LABEL_INDEX = {"spoof": 0, "bonafide": 1}
+# only recordings of this subset are trained on (the column subset of the list)
+TRAIN_SUBSET = "train"
+# proposed values of section 8.1: batch size, constant learning rate, Adam as the authors
+# (config/AASIST-L.conf l. 23-28)
+BATCH_SIZE = 16
+LEARNING_RATE = 1e-5
+ADAM_BETAS = (0.9, 0.999)
+WEIGHT_DECAY = 1e-4
+# BatchNorm: "stored" = the mean values of the authors are kept (BatchNorm in evaluation mode, its
+# weights still learn); "updated" = they are computed again (the whole model in training mode)
+BATCHNORM_SETTINGS = ["stored", "updated"]
+# the model input of mode original (64,600 samples)
+INPUT_SAMPLES = 64600
+# default folders: the recordings of Stage 4 on the pod (notebook 19e), the saved models (not in
+# git) and the settings and step rows of every run
+DEFAULT_TRAINING_AUDIO_DIR = Path("/workspace/data/wash_fine_tuning/modified_files")
+DEFAULT_MODELS_DIR = Path("outputs") / "wash_fine_tuning" / "stage_4"
+DEFAULT_TRAINING_RESULTS_DIR = Path("results") / "wash_fine_tuning" / "stage_4"
+# files of a run
+SETTINGS_FILE = "settings.json"
+STEPS_FILE = "steps.csv"
+EPOCH_FILE = "epoch_{epoch}.pt"
+# columns of steps.csv, one row per training step
+STEP_COLUMNS = [
+    "epoch",
+    "step",
+    "recordings",
+    "first_file_id",
+    "cross_entropy",
+    "silence_share",
+    "empty_maps",
+    "seconds",
+]
+# one line of progress after every ... steps
+PROGRESS_STEPS = 50

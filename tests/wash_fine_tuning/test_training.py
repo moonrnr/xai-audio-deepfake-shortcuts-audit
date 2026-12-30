@@ -87,3 +87,39 @@ def test_share_is_the_silence_share_of_the_notebooks():
     # one map without the batch dimension gives the same share
     single = map_silence_share(coarse[0], matrices, silent[0])
     assert single["shares"] == pytest.approx(result["shares"][0], rel=1e-12)
+
+
+def test_a_map_without_importance_has_share_0_and_is_marked():
+    """No division by zero: an empty map gets share 0 and empty = True, the others their share."""
+    matrices = grid_matrices(HZ_EDGES, S_EDGES, GRID)
+    coarse = np.random.default_rng(5).normal(size=(2, 23, 29))
+    coarse[1] = 0.0
+    silent = np.stack([silent_columns(a_recording(6, 2.0, 0.5, 1.5), INPUT_SAMPLES, GRID)] * 2)
+    with np.errstate(divide="raise", invalid="raise"):
+        result = map_silence_share(coarse, matrices, silent)
+    assert result["empty"].tolist() == [False, True]
+    assert result["shares"][1] == 0.0 and 0 < result["shares"][0] < 1
+
+
+def test_gradients_stay_finite_with_one_empty_map():
+    """With torch (skipped without it, e.g. on the Mac; run with uv run --with torch): in a batch
+    with one map without importance, the penalty (valid_mean of map_silence_share) has finite
+    gradients for every map, and the empty map gets the gradient 0."""
+    torch = pytest.importorskip("torch")
+    from wash_fine_tuning.training.valid_mean import valid_mean
+
+    matrices = grid_matrices(HZ_EDGES, S_EDGES, GRID)
+    values = np.random.default_rng(7).normal(size=(3, 23, 29))
+    values[1] = 0.0
+    coarse = torch.tensor(values, requires_grad=True)
+    silent = np.stack([silent_columns(a_recording(8, 2.0, 0.5, 1.5), INPUT_SAMPLES, GRID)] * 3)
+    result = map_silence_share(
+        coarse,
+        {name: torch.tensor(value) for name, value in matrices.items()},
+        torch.tensor(silent),
+    )
+    penalty, empty_maps = valid_mean(result["shares"], result["empty"])
+    penalty.backward()
+    assert empty_maps == 1 and torch.isfinite(penalty)
+    assert torch.isfinite(coarse.grad).all()
+    assert torch.count_nonzero(coarse.grad[1]) == 0 and torch.count_nonzero(coarse.grad[0]) > 0

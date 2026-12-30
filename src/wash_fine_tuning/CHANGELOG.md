@@ -10,6 +10,57 @@ methods and their settings) or a column or value of the result files needs a new
 `src/wash_fine_tuning/__init__.py` and an entry in this file, so every result can be traced back
 to the version that wrote it.
 
+## [0.4.0] - 2026-12-30
+
+The training program of Stage 4 (plan, sections 8.1 and 8.2, step 9b), with its own command
+`python -m wash_fine_tuning.training`. The measurement on `dev_2000` before the training and after
+every epoch is the next step (9c). The command `python -m wash_fine_tuning`, the scores and the
+maps of Stages 1-3 do not change.
+
+### Added
+
+- **`training/training_cli.py`**, **`training/parse_training_arguments.py`**: options `--recordings`,
+  `--run` (name of the run), `--epochs` (always given), `--strength` (default 0 = no penalty),
+  `--learning-rate` (0.00001), `--batch-size` (16), `--batchnorm` (`stored` = the mean values of
+  the authors, default; `updated` = computed again), `--seed` (0), `--limit`, `--audio-dir`
+  (default `/workspace/data/wash_fine_tuning/modified_files`), `--model-repo`, `--models-dir`,
+  `--results-dir`, `--device`. All options except the folders and the device are the settings of
+  the run (`settings.json`); a folder with a run of other settings stops the program.
+- **`training/train_run.py`**: starts from the weights of the authors; loss = cross-entropy (spoof
+  = 0, bona fide = 1, the order of the outputs) + strength x mean silence share of the batch
+  (`penalty_forward`); with strength 0 no map is computed. Adam as the authors (betas 0.9 and
+  0.999, weight decay 0.0001). Dropout on; BatchNorm `stored` = in evaluation mode, its weights
+  still learn. All inputs are kept in memory.
+- **Order and Dropout** (`training/epoch_batches.py`, `training/step_seed.py`): every recording
+  once per epoch (also the last smaller batch), in an order that depends only on the seed and the
+  epoch, and a seed of torch before every step; runs with and without the penalty get the same
+  batches and the same Dropout.
+- **Files** (`training/run_files.py`): after every epoch first its rows in
+  `results/wash_fine_tuning/stage_4/<run>/steps.csv` (epoch, step, recordings, first file_id,
+  cross-entropy, silence share, `empty_maps` = maps without importance, seconds), then the model
+  `outputs/wash_fine_tuning/stage_4/<run>/epoch_<k>.pt` (model, optimizer, epoch, version,
+  settings; written under a temporary name). The same command continues after the last saved
+  epoch; rows of an epoch without a saved model are removed first.
+- **Safety**: a map without any importance gets the share 0 with a safe denominator (no division
+  by zero in the graph, so its gradient stays finite; `training/map_silence_share.py` marks it as
+  empty), does not count in the penalty of its batch and is counted in `steps.csv`
+  (`training/valid_mean.py`). A loss or a gradient that is not finite stops the program before the
+  weights change, with exit code 1, and this epoch is not saved. Only recordings of the subset
+  `train` are accepted (`training/train_recordings.py`).
+- **`scripts/wash_fine_tuning/check_training.sh`** (with `check_training.py`): check on the pod with
+  32 + 32 recordings of `train_5160`, 3 epochs, in its own folders
+  (`outputs/wash_fine_tuning/check_training/<time>/`): the same first step with and without the
+  penalty, a lower silence share with the penalty, a stopped run that continues with epoch 2,
+  unchanged stored BatchNorm values, the same scores of a saved model loaded again. Both check
+  scripts write their output also to a log file in `outputs/wash_fine_tuning/`.
+
+### Notes
+
+- 42 parameters of the authors' model never change in a training, because the forward pass of
+  the authors does not use them, so they get no gradient: `bn1` of every residual block
+  (`models/AASIST.py`, `Residual_block.forward`: `out = self.bn1(x)` is overwritten by
+  `out = self.conv1(x)`) and 8 parameters of every `HtrgGAT` layer.
+
 ## [0.3.0] - 2026-12-30
 
 The first part of the training of Stage 4 (plan, section 8.1, step 9a): the silence share of the

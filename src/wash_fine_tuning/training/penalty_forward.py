@@ -25,7 +25,8 @@ def penalty_forward(model, inputs, matrices: dict, silent) -> dict:
     :param silent: silent_columns of the recordings, numpy (recordings, grid columns).
     :returns: {"logits": (recordings, 2) [spoof, bona fide], "scores": (recordings,), "maps":
         the maps on the grid (recordings, rows, columns, empty cells 0), "shares": (recordings,)
-        from 0 to 1}, all torch tensors with their gradient.
+        from 0 to 1, "empty": True for a map without importance (share 0)}, torch tensors (the
+        maps and shares with their gradient).
     """
     # imported only here: torch is needed only where a model runs
     import torch
