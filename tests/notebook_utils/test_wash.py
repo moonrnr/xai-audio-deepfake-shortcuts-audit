@@ -187,3 +187,26 @@ def test_in_recordings_uses_dataset_and_file_id():
     result = in_recordings(table, recordings)
     assert result.tolist() == [True, False, False, False]
     assert result.index.tolist() == [5, 6, 7, 8]
+
+
+def test_plot_share_against_equal_one_point_per_recording(tmp_path, monkeypatch):
+    """One point per recording (x = equal share, y = silence share), both axes 0-100 %."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from notebook_utils.wash import plot_share_against_equal as plot_module
+
+    figures = []
+    monkeypatch.setattr(plot_module, "save_figure", lambda fig, path: figures.append(fig))
+    mass = pd.DataFrame(
+        {
+            "label": ["bonafide", "bonafide", "spoof"],
+            "mass_pct": [20.0, 30.0, 5.0],
+            "equal_share_pct": [40.0, 25.0, 10.0],
+        }
+    )
+    plot_module.plot_share_against_equal(mass, "t", tmp_path / "a.png")
+    ax = figures[0].axes[0]
+    points = [collection.get_offsets().tolist() for collection in ax.collections]
+    assert points == [[[40.0, 20.0], [25.0, 30.0]], [[10.0, 5.0]]]
+    assert ax.get_xlim() == ax.get_ylim() == (0.0, 100.0)
