@@ -16,6 +16,8 @@ source "$VENV/bin/activate" || { echo "no environment $VENV"; exit 1; }
 export PYTHONPATH=src
 export PYTHONUNBUFFERED=1
 mkdir -p "$(dirname "$LOG_FILE")"
-echo "=== $(date -u '+%Y-%m-%d %H:%M:%S UTC')  code at commit $(git rev-parse HEAD 2>/dev/null)" | tee "$LOG_FILE"
+echo "=== $(date -u '+%Y-%m-%d %H:%M:%S UTC')  start, code at commit $(git rev-parse HEAD 2>/dev/null)" | tee "$LOG_FILE"
+source scripts/wash_fine_tuning/script_time.sh
+start_time "$LOG_FILE"
 python scripts/wash_fine_tuning/check_penalty.py 2>&1 | tee -a "$LOG_FILE"
 exit "${PIPESTATUS[0]}"

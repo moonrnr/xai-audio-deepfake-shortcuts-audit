@@ -86,6 +86,8 @@ on_interrupt() {  # Ctrl+C: the program got it too and stops; the maps that are 
 }
 
 say "start ${ARGUMENT:-full run} in $PROJECT_DIR, code at commit $(git rev-parse HEAD 2>/dev/null)"
+source scripts/wash_fine_tuning/script_time.sh
+start_time "$LOG_FILE" "${PART_TIME_LABEL:-total time}"
 say "$COMMAND"
 trap on_interrupt INT
 "${PROGRESS[@]}" watch "${OPTIONS[@]}" --refresh "$REFRESH_SECONDS" &

@@ -116,13 +116,18 @@ run() {  # run NAME OPTIONS...: one run of the program; an error does not stop t
     --run "$name" --seed "$SEED" --models-dir "$MODELS_DIR" --results-dir "$RESULTS_DIR"
     "${LIMIT[@]+"${LIMIT[@]}"}" "$@" $EXTRA_OPTIONS)
   say "start $name: ${command[*]}"
+  local started
+  started=$(date +%s)
   "${command[@]}" 2>&1 | tee -a "$LOG_FILE"
   local code=${PIPESTATUS[0]}
   say "end $name, exit code $code"
+  time_line "$LOG_FILE" "time of the run $name" "$started"
   [ "$code" -eq 0 ] || FAILED+=("$name")
 }
 
 say "start $WORD in $PROJECT_DIR, code at commit $(git rev-parse HEAD 2>/dev/null)"
+source scripts/wash_fine_tuning/script_time.sh
+start_time "$LOG_FILE"
 case "$WORD" in
   trials | test)
     for strength in $STRENGTHS; do

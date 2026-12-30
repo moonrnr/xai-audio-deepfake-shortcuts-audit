@@ -49,10 +49,11 @@ if [ -z "$RECORDINGS" ]; then
 fi
 
 say "start ${1:-full run} in $PROJECT_DIR, code at commit $(git rev-parse HEAD 2>/dev/null)"
+source scripts/wash_fine_tuning/script_time.sh
+start_time "$LOG_FILE"
 command="python -m wash_fine_tuning --recordings $RECORDINGS --parts scores \
 --audio-dir $AUDIO_DIR --model-repo $MODEL_REPO --output-dir $OUTPUT_DIR $LIMIT"
 say "$command"
 $command 2>&1 | tee -a "$LOG_FILE"
 status=${PIPESTATUS[0]}
-say "end, exit code $status"
 exit "$status"

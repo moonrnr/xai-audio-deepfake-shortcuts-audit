@@ -89,6 +89,8 @@ part_settings() {
 }
 
 say "start ${ARGUMENT:-full run} in $PROJECT_DIR, code at commit $(git rev-parse HEAD 2>/dev/null)"
+source scripts/wash_fine_tuning/script_time.sh
+start_time "$LOG_FILE"
 say "check of the runs of Stage 4"
 python scripts/wash_fine_tuning/stage_5_checks.py runs --models-dir "$STAGE_4_MODELS" \
   --results-dir "$STAGE_4_RESULTS" --epochs "$EXTRA_EPOCH" "$MAIN_EPOCH" 2>&1 | tee -a "$LOG_FILE"
@@ -103,6 +105,7 @@ if [ "$ARGUMENT" = test ]; then
     --weights "$STAGE_4_MODELS/washed/epoch_$MAIN_EPOCH.pt" --audio-dir "$CHECK_AUDIO_DIR"
     --model-repo "$MODEL_REPO" --output-dir "$CHECK_DIR" $EXTRA_OPTIONS)
   say "check of the loading: ${CHECK[*]}"
+  CHECK_STARTED=$(date +%s)
   "${CHECK[@]}" >> "$LOG_FILE" 2>&1
   CODE=$?
   if [ "$CODE" -eq 0 ]; then
@@ -112,6 +115,7 @@ if [ "$ARGUMENT" = test ]; then
       --expected $((2 * CHECK_LIMIT)) 2>&1 | tee -a "$LOG_FILE"
     CODE=${PIPESTATUS[0]}
   fi
+  time_line "$LOG_FILE" "time of the check of the loading" "$CHECK_STARTED"
   [ "$CODE" -eq 0 ] || { say "the check of the loading failed (see $LOG_FILE); nothing was started"; exit 1; }
 fi
 
@@ -122,6 +126,7 @@ for PART in $PART_NAMES; do
   part_settings "$PART"
   TITLE="WASH STAGE 5, PART $NUMBER OF 5: $PART${LIMIT:+, SHORT TEST}"
   say "part $PART: start"
+  PART_TIME_LABEL="time of the part $PART"
   # in a subshell: run_wash.sh ends with exit, and an error does not stop the next part
   ( source "$PROJECT_DIR/scripts/wash_fine_tuning/run_wash.sh" )
   CODE=$?
