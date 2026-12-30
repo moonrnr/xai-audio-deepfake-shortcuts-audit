@@ -158,7 +158,7 @@ The notebooks are in `notebooks/09_wash_fine_tuning/`. The commands of all steps
 | 13 | 4 | compare trial 6 with the trial of the same strength | **notebook 19f** | trials | `dev_2000` | table of the two trials | BatchNorm setting (section 8.4) | setting chosen, notebook not written |
 | 14 | 4 | fine-tuning with and without the penalty | pod | `washed`, `control` | training: `train_5160`; measured on `dev_2000` | two models, all measurements before the training and after every epoch | – | yes |
 | 15 | 4 | washing curve | **notebook 19g** | `washed`, `control` | `dev_2000` | EER, score distance, dependence and mass per epoch | – | no |
-| 16 | 5 | scores and maps after the washing; the maps of `before` that are missing | pod | `before`, `washed`, `control` | `eval_300` (from Stage 1) | `before`: 600 maps; epoch 5, per version: 1,200 scores, 900 maps; epoch 10, per version: 1,200 scores, 300 Grad-CAM maps | – | no |
+| 16 | 5 | scores and maps after the washing; the maps of `before` that are missing | pod | `before`, `washed`, `control` | `eval_300` (from Stage 1) | `before`: 600 maps; epoch 10, per version: 1,200 scores, 900 maps; epoch 5, per version: 1,200 scores, 300 Grad-CAM maps | – | no |
 | 17 | 5 | is the shortcut hidden or removed? (Q1) | **notebook 19h** | `before`, `washed`, `control` | `eval_300` | EER, changed decisions, mass | – | no |
 | 18 | 5 | transfer to the other methods and comparison of the audits (Q2, Q3) | **notebook 19i** | `before`, `washed`, `control` | `eval_300` | mass per method, verdict on the audits | – | no |
 
@@ -270,7 +270,7 @@ the penalty, `control` with the same program without it.
 | optimizer | Adam, betas 0.9 and 0.999, weight decay 0.0001, as the authors (`config/AASIST-L.conf` l. 23–24, 27–28) |
 | dropout | on during the training, as the authors (`models/AASIST.py` l. 33, 140, 291, 484–485; `main.py` l. 332); off in all measurements |
 | BatchNorm | the mean values stored in the model of the authors are kept in the trials of the penalty strength; one more trial tests whether it is better to compute them again (section 8.4) |
-| epochs | 10; the main result is epoch 5 (section 8.5) |
+| epochs | 10 (section 8.5) |
 | steps per epoch | about 320 (5,160 / 16) |
 
 - **Learning rate:** the authors trained a new model, here an already trained model is corrected.
@@ -311,9 +311,8 @@ same for all trainings, because all start from the same model. The training prog
 **Washing curve.** EER, score distance, dependence and mass at epoch 0 and after every epoch, for
 `washed` and `control`.
 
-**Models for the final tests.** Stage 5 uses the models saved after epoch 5 (main result) and after
-epoch 10 (additional result), for `washed` and for `control` (section 8.5). No other epoch is selected
-after the results are seen.
+**Models for the final tests.** Stage 5 uses the models saved after epoch 10 (main result) and after
+epoch 5 (additional result), for `washed` and for `control` (section 8.5).
 
 ### 8.3 Choice of the penalty strength
 
@@ -390,16 +389,25 @@ and for `control`.
 **The stored mean values of the authors are used.** With new mean values the penalty lowers the mass much
 less, and the detector is not better.
 
-### 8.5 Number of epochs
+### 8.5 Number of epochs and choice of the final model
 
-`washed` and `control` are trained for 10 epochs. The model is saved after every epoch, so the same training
-also gives the models after epoch 5. This was decided before the dependence on silence was looked at:
+`washed` and `control` are trained for 10 epochs, and the model is saved after every epoch. The final model
+is chosen on `dev_2000`; `eval_300` is not used for the choice.
 
-- **epoch 5 is the main result.** In the trials the EER grew from epoch to epoch, so a longer training may
-  damage the detector;
-- **epoch 10 is an additional result**: what happens when the washing goes on?
+| `washed` on `dev_2000` | mass, bona fide | mass, spoof | EER with silence | score distance |
+|---|---|---|---|---|
+| epoch 0 | 23.6 % | 21.0 % | 0.80 % | 6.83 |
+| epoch 5 | 9.4 % | 8.8 % | 1.90 % | 5.67 |
+| **epoch 10 (chosen)** | 8.3 % | 7.8 % | 1.80 % | 5.57 |
 
-Both are reported, whatever the results are.
+- **Epoch 10 is the main result.** It has the lowest mass, and its EER and score distance are inside the guide
+  values of section 8.3 (at most 1.80 %, at least 5.47).
+- **Epoch 5 is an additional result.** It shows whether the conclusion depends on the length of the training.
+- **Change of the plan:** before the training epoch 5 was planned as the main result, because the EER had grown
+  in the trials and a longer training could have damaged the detector. This did not happen. The author chose
+  epoch 10 from the values above. The change was written down after the dependence on `dev_2000` was known, and
+  before any test on `eval_300`.
+- For `control` the same epochs are used.
 
 ## 9. Stage 5: Experiment: Test after the washing
 
@@ -414,7 +422,7 @@ on silence was looked at.
 |---|---|---|---|
 | scores with and without silence, both modes | `washed`, `control`, epochs 5 and 10 | 1,200 scores | does the detector still work, and does it still depend on silence? (Q1) |
 | Grad-CAM maps | `washed`, `control`, epochs 5 and 10 | 300 maps | how far has the mass of the penalised method fallen? (Q1) |
-| feature ablation (noise) and Integrated Gradients (200 steps, noise) | `before`; `washed` and `control`, epoch 5 | 600 maps | have the other methods changed as well? (Q2) |
+| feature ablation (noise) and Integrated Gradients (200 steps, noise) | `before`; `washed` and `control`, epoch 10 | 600 maps | have the other methods changed as well? (Q2) |
 
 - The scores and the Grad-CAM maps of `before` come from Stages 1 and 3. Its maps of the other two methods
   do not exist for all 300 recordings, so they are computed here.
@@ -494,7 +502,7 @@ This text is the basis of the ethics statement in the report.
 | # | decision | proposal |
 |---|---|---|
 | 1 | is Grad-CAM used for the penalty (after Stage 2) | yes, when it clearly shows silence |
-| 2 | number of epochs | **decided: 10**, main result epoch 5 (section 8.5) |
+| 2 | number of epochs | **decided: 10**; the final model is epoch 10 (section 8.5) |
 | 3 | penalty strength, after trials 1–5 | **decided: 1** (section 8.3) |
 | 4 | BatchNorm setting, after trial 6 | **decided: stored mean values of the authors** (section 8.4) |
 
