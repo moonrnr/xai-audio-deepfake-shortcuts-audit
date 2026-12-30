@@ -9,6 +9,8 @@ spec = importlib.util.spec_from_file_location("wash_progress", PATH)
 wash_progress = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wash_progress)
 
+PARTS = ["scores", "maps"]
+
 RECORDINGS = [
     ("01_asvspoof_2019", "LA_E_1", "bonafide"),
     ("01_asvspoof_2019", "LA_E_2", "spoof"),
@@ -77,10 +79,10 @@ def test_run_phase_from_the_lines_of_this_start(tmp_path):
     old = ["=== 2026 UTC  start full run", "aasist_l loaded: x", "scores: written x"]
     path = tmp_path / "run.log"
     path.write_text("\n".join([*old, "=== 2026 UTC  start full run"]) + "\n")
-    assert wash_progress.run_phase(wash_progress.start_lines(path), "aasist_l") == "loading"
-    assert wash_progress.run_phase(old[:2], "aasist_l") == "scores"
+    assert wash_progress.run_phase(wash_progress.start_lines(path), "aasist_l", PARTS) == "loading"
+    assert wash_progress.run_phase(old[:2], "aasist_l", PARTS) == "scores"
     skipped = old[:2] + ["scores: x.csv is finished (1260 rows, all ok), skipped"]
-    assert wash_progress.run_phase(skipped, "aasist_l") == "maps"
+    assert wash_progress.run_phase(skipped, "aasist_l", PARTS) == "maps"
 
 
 def test_progress_screen_counts_per_dataset(tmp_path):
@@ -126,3 +128,22 @@ def test_time_left_uses_the_measured_seconds_of_ig(tmp_path):
     assert wash_progress.DEFAULT_SECONDS["ig"] != 4.0
     assert means["ig"] == 4.0 and means["grad_cam"] == 0.02
     assert "ig_200" not in means
+
+
+def test_run_phase_without_the_part_scores():
+    """Only maps: after the model is loaded the phase is "maps", no scores line is awaited."""
+    lines = ["=== 2026 UTC  start full run", "aasist_l loaded: x"]
+    assert wash_progress.run_phase(lines[:1], "aasist_l", ["maps"]) == "loading"
+    assert wash_progress.run_phase(lines, "aasist_l", ["maps"]) == "maps"
+
+
+def test_progress_screen_of_a_run_with_only_maps(tmp_path):
+    """Only Grad-CAM, no scores: the screen shows the recording, not "computing the scores"."""
+    args = made_up_run(tmp_path, ["=== x UTC  start test", "aasist_l loaded: x"])
+    args.parts, args.maps = ["maps"], ["grad_cam"]
+    text = "\n".join(wash_progress.render_progress(wash_progress.collect(args), args, 1e9))
+    assert "2 of 3 maps (66%)" in text
+    assert "Now:       recording 3 of 3: 7 (04_in_the_wild, random)" in text
+    assert "Scores:    not computed in this run" in text
+    summary, finished = wash_progress.summary_lines(wash_progress.collect(args), args, 1e9)
+    assert not finished and not any(line.startswith("Scores:") for line in summary)

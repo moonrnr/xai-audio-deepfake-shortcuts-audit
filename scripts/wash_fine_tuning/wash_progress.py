@@ -1,8 +1,8 @@
 """Progress of a run of wash_fine_tuning, for the scripts next to it. Only reads files.
 
-Started by a run script next to it (e.g. run_stage_2.sh) with the settings of the script (project
-folder as the current folder, PYTHONPATH=src); the list, parts, maps and folders come from the
-options, the model name from wash_fine_tuning.config:
+Started by run_wash.sh, the common part of the run scripts next to it (run_stage_2.sh, ...), with
+the settings of the script (project folder as the current folder, PYTHONPATH=src); the list,
+parts, maps and folders come from the options, the model name from wash_fine_tuning.config:
   watch    draws the progress again every --refresh seconds, until it is stopped or the script
            that started it is gone
   summary  the summary at the end; exit code 1 if maps or scores are missing
@@ -75,13 +75,14 @@ def start_lines(run_log):
     return lines[starts[-1] :] if starts else []
 
 
-def run_phase(lines, model):
+def run_phase(lines, model, parts):
     """Where the program of this start is (lines: start_lines): "loading" (before the line
-    "<model> loaded:"), "scores" (before the line "scores: written" or "scores: ... skipped") or
-    "maps"."""
+    "<model> loaded:"), "scores" (with the part scores: before the line "scores: written" or
+    "scores: ... skipped") or "maps". A run without the part scores goes from "loading" straight
+    to "maps"."""
     if not any(line.startswith(f"{model} loaded:") for line in lines):
         return "loading"
-    if not any(
+    if "scores" in parts and not any(
         line.startswith("scores: written")
         or (line.startswith("scores:") and line.endswith("skipped"))
         for line in lines
@@ -142,7 +143,7 @@ def collect(args):
         "next": current_recording(recordings, rows, folders, total["complete_ids"]),
         "scores_ok": scores_ok(model_dir / f"{MODEL_NAME}_scores.csv"),
         "scores_expected": len(recordings) * len(VERSIONS) * len(MODES),
-        "phase": run_phase(lines, MODEL_NAME),
+        "phase": run_phase(lines, MODEL_NAME, args.parts),
         # the program stopped before the start (a missing file, another commit, ...)
         "stop_messages": [line for line in lines if line.startswith("wash-fine-tuning: error")],
     }
