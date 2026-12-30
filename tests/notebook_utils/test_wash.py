@@ -7,6 +7,7 @@ import pytest
 from notebook_utils.wash.changed_table import changed_table
 from notebook_utils.wash.count_row import count_row
 from notebook_utils.wash.dependence_table import dependence_table
+from notebook_utils.wash.in_recordings import in_recordings
 from notebook_utils.wash.last_log_rows import last_log_rows
 from notebook_utils.wash.map_difference import map_difference
 from notebook_utils.wash.mass_summary import mass_summary
@@ -175,3 +176,14 @@ def test_plot_scores_with_without_takes_the_given_limits(tmp_path, monkeypatch):
     given, own = figures[0].axes[0], figures[1].axes[0]
     assert given.get_xlim() == given.get_ylim() == (-10.0, 10.0)
     assert own.get_xlim() == pytest.approx((-3.3, 3.3))
+
+
+def test_in_recordings_uses_dataset_and_file_id():
+    """The same file_id in another dataset is not a recording of the list; the index is kept."""
+    recordings = pd.DataFrame({"dataset": ["a", "b"], "file_id": ["1", "2"]})
+    table = pd.DataFrame(
+        {"dataset": ["a", "b", "a", "c"], "file_id": ["1", "1", "2", "2"]}, index=[5, 6, 7, 8]
+    )
+    result = in_recordings(table, recordings)
+    assert result.tolist() == [True, False, False, False]
+    assert result.index.tolist() == [5, 6, 7, 8]
