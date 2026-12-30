@@ -59,7 +59,6 @@ def made_up_run(tmp_path, log_lines):
     pd.DataFrame({"status": ["ok"] * 12}).to_csv(model_dir / "aasist_l_scores.csv", index=False)
     (tmp_path / "run.log").write_text("\n".join(log_lines) + "\n")
     return Namespace(
-        model="aasist_l",
         recordings=tmp_path / "list.csv",
         parts=["scores", "maps"],
         maps=["grad_cam", "ig"],
@@ -118,3 +117,12 @@ def test_summary_exit_code(tmp_path):
     assert "Not finished: 4 of 9 maps" in summary
     assert "Program stopped: wash-fine-tuning: error: 2 files are missing" in summary
     assert summary[-1] == "The same command computes the missing parts: again"
+
+
+def test_time_left_uses_the_measured_seconds_of_ig(tmp_path):
+    """The log calls IG "ig_200"; its rows "ok" replace the default 4.03 s of "ig"."""
+    args = made_up_run(tmp_path, ["=== x UTC  start test"])
+    means = wash_progress.collect(args)["means"]
+    assert wash_progress.DEFAULT_SECONDS["ig"] != 4.0
+    assert means["ig"] == 4.0 and means["grad_cam"] == 0.02
+    assert "ig_200" not in means

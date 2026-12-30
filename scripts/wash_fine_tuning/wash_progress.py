@@ -1,12 +1,13 @@
 """Progress of a run of wash_fine_tuning, for the scripts next to it. Only reads files.
 
-Started by run_stage_2.sh with the settings of the script (project folder as the current folder,
-PYTHONPATH=src):
+Started by a run script next to it (e.g. run_stage_2.sh) with the settings of the script (project
+folder as the current folder, PYTHONPATH=src); the list, parts, maps and folders come from the
+options, the model name from wash_fine_tuning.config:
   watch    draws the progress again every --refresh seconds, until it is stopped or the script
            that started it is gone
   summary  the summary at the end; exit code 1 if maps or scores are missing
 
-It reads the list of recordings, the map folders, the map log and the score file of the model,
+It reads the list of recordings, the map folders, the map log and the score file of AASIST-L,
 and the run log of the script (where the model is loading or the scores are computed). The
 progress is only drawn on the screen, never written to a file. The general parts (bar, times,
 map counts, errors) come from scripts/xai_maps/xai_progress.py (run 03).
@@ -47,13 +48,14 @@ from wash_fine_tuning.config import (  # noqa: E402
     GRID,
     IG_STEPS,
     MAP_MODE,
+    MODEL_NAME,
     MODES,
     STATUS_OK,
     VERSIONS,
 )
 
-# seconds per map of AASIST-L measured in Stage 1 (19a, table 08), used until this run has its
-# own seconds in the map log
+# seconds per map of AASIST-L in the first measurements on the GPU (plan, section 6), used for a
+# method until this run has its own rows "ok" in the map log (log_means: "ig_200" counts as "ig")
 DEFAULT_SECONDS = {"grad_cam": 0.02, "ig": 4.03, "feature_ablation": 4.19}
 METHOD_TEXT = {"grad_cam": "Grad-CAM", "ig": "IG", "feature_ablation": "feature_ablation"}
 
@@ -119,14 +121,14 @@ def current_recording(recordings, rows, folders, complete_ids):
 def collect(args):
     """State of the run: the maps of every dataset, the log rows, the errors, the scores."""
     recordings = read_list(args.recordings, args.limit)
-    model_dir = Path(args.output_dir) / args.model
+    model_dir = Path(args.output_dir) / MODEL_NAME
     folders = map_folders(EXPLAINER_MODEL, args.maps, IG_STEPS, GRID, MAP_MODE) if args.maps else {}
     total = model_state(model_dir, list(recordings["file_id"]), folders)
     datasets = {
         dataset: model_state(model_dir, list(part["file_id"]), folders)
         for dataset, part in recordings.groupby("dataset", sort=False)
     }
-    log_path = model_dir / f"{args.model}_explainer_log.csv"
+    log_path = model_dir / f"{MODEL_NAME}_explainer_log.csv"
     rows = read_log(log_path)
     lines = start_lines(args.run_log)
     return {
@@ -138,9 +140,9 @@ def collect(args):
         "errors": open_errors(rows, model_dir, total["complete_ids"]),
         "log_changed": log_path.stat().st_mtime if log_path.is_file() else None,
         "next": current_recording(recordings, rows, folders, total["complete_ids"]),
-        "scores_ok": scores_ok(model_dir / f"{args.model}_scores.csv"),
+        "scores_ok": scores_ok(model_dir / f"{MODEL_NAME}_scores.csv"),
         "scores_expected": len(recordings) * len(VERSIONS) * len(MODES),
-        "phase": run_phase(lines, args.model),
+        "phase": run_phase(lines, MODEL_NAME),
         # the program stopped before the start (a missing file, another commit, ...)
         "stop_messages": [line for line in lines if line.startswith("wash-fine-tuning: error")],
     }
@@ -276,7 +278,6 @@ def summary_lines(state, args, now_seconds):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=["watch", "summary"])
-    parser.add_argument("--model", required=True)
     parser.add_argument("--recordings", required=True)
     parser.add_argument("--parts", nargs="+", required=True)
     parser.add_argument("--maps", nargs="+", default=[])
