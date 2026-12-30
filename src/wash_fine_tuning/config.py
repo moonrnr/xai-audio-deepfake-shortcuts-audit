@@ -137,6 +137,8 @@ MEASUREMENT_COLUMNS = [
     "score_distance",
     "share_bonafide_pct",
     "share_spoof_pct",
+    "equal_share_bonafide_pct",
+    "equal_share_spoof_pct",
     "empty_maps",
     "seconds",
 ]

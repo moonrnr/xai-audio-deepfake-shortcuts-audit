@@ -39,6 +39,8 @@ def measure_epoch(model, epoch: int, data: dict, matrices: dict, paths: dict, de
             "score": values["score_with"],
             "silence_share": values["silence_share"],
             "empty": values["empty"],
+            # not written to recordings_with_silence.csv, only used for the row
+            "equal_share": data["equal_share"],
         }
     )
     without_silence = pd.DataFrame(
@@ -61,7 +63,9 @@ def measure_epoch(model, epoch: int, data: dict, matrices: dict, paths: dict, de
     print(
         f"measurement of epoch {epoch} ({row['recordings']} recordings, {row['seconds']:.0f} s): "
         f"EER {row['eer_pct']:.2f} %, score distance {row['score_distance']:.3f}, silence share "
-        f"bona fide {row['share_bonafide_pct']:.2f} %, spoof {row['share_spoof_pct']:.2f} %, "
+        f"bona fide {row['share_bonafide_pct']:.2f} % (equal share "
+        f"{row['equal_share_bonafide_pct']:.2f} %), spoof {row['share_spoof_pct']:.2f} % "
+        f"(equal share {row['equal_share_spoof_pct']:.2f} %), "
         f"{row['empty_maps']} maps without importance",
         flush=True,
     )

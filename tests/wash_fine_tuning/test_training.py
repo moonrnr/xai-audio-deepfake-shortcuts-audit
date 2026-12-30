@@ -12,6 +12,7 @@ from notebook_utils.xai.column_overlap import column_overlap
 from notebook_utils.xai.silence_share import silence_share
 from notebook_utils.xai.speech_bound_times import speech_bound_times
 from notebook_utils.xai.speech_intervals import speech_intervals
+from wash_fine_tuning.training.equal_share import equal_share
 from wash_fine_tuning.training.grid_matrices import grid_matrices
 from wash_fine_tuning.training.map_silence_share import map_silence_share
 from wash_fine_tuning.training.silent_columns import silent_columns
@@ -123,3 +124,17 @@ def test_gradients_stay_finite_with_one_empty_map():
     assert empty_maps == 1 and torch.isfinite(penalty)
     assert torch.isfinite(coarse.grad).all()
     assert torch.count_nonzero(coarse.grad[1]) == 0 and torch.count_nonzero(coarse.grad[0]) > 0
+
+
+def test_equal_share_as_in_the_notebooks():
+    """equal_share from the silent columns = 1 - column_overlap([0, end], speech) of mass_table
+    (notebooks 19c and 19d), also for a repeated recording."""
+    end_s = INPUT_SAMPLES / SAMPLE_RATE_HZ
+    waveforms = [a_recording(9, 1.5, 0.5, 1.0), a_recording(10, 5.0, 0.73, 3.21)]
+    silent = np.stack([silent_columns(w, INPUT_SAMPLES, GRID) for w in waveforms])
+    shares = equal_share(silent, GRID, INPUT_SAMPLES)
+    for k, waveform in enumerate(waveforms):
+        speech = speech_intervals(speech_bound_times(waveform, INPUT_SAMPLES), end_s)
+        expected = 1 - column_overlap([0.0, end_s], speech)[0]
+        assert shares[k] == pytest.approx(expected, rel=1e-12)
+    assert equal_share(silent[0], GRID, INPUT_SAMPLES) == pytest.approx(shares[0])

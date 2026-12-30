@@ -30,6 +30,7 @@ def made_up_values():
             "score": [3.0, 2.0, 1.0, -0.5, -1.0, -2.0, -3.0, -4.0],
             "silence_share": [0.4, 0.2, 0.0, 0.3, 0.1, 0.1, 0.2, 0.2],
             "empty": [False, False, True, False, False, False, False, False],
+            "equal_share": [0.5, 0.4, 0.3, 0.6, 0.2, 0.1, 0.2, 0.3],
         }
     )
     without = with_silence[["file_id", "label"]].assign(
@@ -48,6 +49,9 @@ def test_rows_of_one_measurement():
     # the empty map (share 0) is left out: bona fide (0.4 + 0.2 + 0.3) / 3
     assert measurements["share_bonafide_pct"] == pytest.approx(30.0)
     assert measurements["share_spoof_pct"] == pytest.approx(15.0)
+    # the equal share of all recordings, also of the one with the empty map
+    assert measurements["equal_share_bonafide_pct"] == pytest.approx(45.0)
+    assert measurements["equal_share_spoof_pct"] == pytest.approx(20.0)
     assert measurements["empty_maps"] == 1
     assert measurements["score_distance"] > 0
     # bona fide: 3.0 -> 2.0 stays, 2.0 -> -1.0 and 1.0 -> -2.0 change, -0.5 -> -0.5 stays spoof
@@ -55,7 +59,7 @@ def test_rows_of_one_measurement():
     # spoof: -1.0 -> 0.5 changes
     assert dependence["changed_spoof"] == 1 and dependence["changed_spoof_pct"] == 25.0
     assert dependence["eer_without_pct"] > 0
-    assert set(measurements) <= set(MEASUREMENT_COLUMNS)
+    assert set(measurements) | {"seconds"} == set(MEASUREMENT_COLUMNS)
     assert set(dependence) == set(DEPENDENCE_COLUMNS)
     # the dependence is not in the shown row
     assert not {"eer_without_pct", "changed_bonafide"} & set(measurements)

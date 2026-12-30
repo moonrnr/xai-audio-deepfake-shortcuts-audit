@@ -10,6 +10,22 @@ methods and their settings) or a column or value of the result files needs a new
 `src/wash_fine_tuning/__init__.py` and an entry in this file, so every result can be traced back
 to the version that wrote it.
 
+## [0.5.1] - 2026-12-30
+
+The columns of `measurements.csv` change; the training, the scores and the maps do not.
+
+### Added
+
+- **Equal share in the measurement**: `measurements.csv` and the line on the screen have the
+  mean equal share of bona fide and of spoof (`equal_share_bonafide_pct`,
+  `equal_share_spoof_pct`): the silence share of a map with the same importance everywhere, the
+  part of the time of the model input that is silent, as in notebooks 19c and 19d. It is computed
+  once from the silent columns (`training/equal_share.py`) and is the same for every epoch.
+
+### Changed
+
+- The note of 0.3.0 about the repeatability is corrected to what is tested on the pod.
+
 ## [0.5.0] - 2026-12-30
 
 The measurement on `dev_2000` before the training (epoch 0) and after every epoch (plan,
@@ -135,10 +151,11 @@ measurement on `dev_2000` yet. The command, the scores and the maps of Stages 1-
 ### Notes
 
 - `set_determinism` stays: `torch.use_deterministic_algorithms(True, warn_only=True)` allows the
-  gradient of the gradient, but an operation without a deterministic version (e.g. the double
-  backward of a max pooling on the GPU) only gives a warning. A training with the penalty is
-  therefore **not repeatable bit for bit**; the scores and the maps (no double backward) still are.
-  The check prints each such warning once.
+  gradient of the gradient; an operation without a deterministic version would only give a
+  warning, and the check prints each such warning once (none appeared on the pod). What is tested
+  (checks of 0.4.0 and 0.5.0 on the pod, 64 recordings, 2-3 epochs): two equal runs gave identical
+  weights; a restart or the measurement changed them by less than 2e-7. A long training is not
+  tested, so this is not a statement that every training is repeatable bit for bit.
 
 ## [0.2.0] - 2026-12-29
 
