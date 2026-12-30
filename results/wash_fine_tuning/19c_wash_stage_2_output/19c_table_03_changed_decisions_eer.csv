@@ -1,0 +1,17 @@
+model,dataset,mode,bonafide_recordings,bonafide_changed,bonafide_changed_pct,spoof_recordings,spoof_changed,spoof_changed_pct,eer_with_pct,eer_without_pct,eer_difference_pp
+aasist_l,01_asvspoof_2019,original,25,20,80.0,25,0,0.0,4.0,20.0,16.0
+aasist,01_asvspoof_2019,original,25,21,84.0,25,0,0.0,0.0,20.0,20.0
+aasist_l,02_asvspoof_2021_la,original,25,18,72.0,25,0,0.0,16.0,32.0,16.0
+aasist,02_asvspoof_2021_la,original,25,21,84.0,25,0,0.0,4.0,40.0,36.0
+aasist_l,03_asvspoof_2021_df,original,25,16,64.0,25,3,12.0,20.0,28.000000000000004,8.000000000000004
+aasist,03_asvspoof_2021_df,original,25,19,76.0,25,5,20.0,20.0,28.000000000000004,8.000000000000004
+aasist_l,04_in_the_wild,original,25,7,28.000000000000004,25,6,24.0,48.0,48.0,0.0
+aasist,04_in_the_wild,original,25,7,28.000000000000004,25,9,36.0,44.0,52.0,8.0
+aasist_l,01_asvspoof_2019,full,25,16,64.0,25,1,4.0,4.0,20.0,16.0
+aasist,01_asvspoof_2019,full,25,16,64.0,25,1,4.0,0.0,12.0,12.0
+aasist_l,02_asvspoof_2021_la,full,25,17,68.0,25,1,4.0,16.0,36.0,20.0
+aasist,02_asvspoof_2021_la,full,25,16,64.0,25,0,0.0,12.0,36.0,24.0
+aasist_l,03_asvspoof_2021_df,full,25,16,64.0,25,5,20.0,20.0,32.0,12.0
+aasist,03_asvspoof_2021_df,full,25,16,64.0,25,4,16.0,20.0,36.0,16.0
+aasist_l,04_in_the_wild,full,25,4,16.0,25,5,20.0,64.0,56.00000000000001,-7.999999999999993
+aasist,04_in_the_wild,full,25,4,16.0,25,4,16.0,60.0,68.0,8.0

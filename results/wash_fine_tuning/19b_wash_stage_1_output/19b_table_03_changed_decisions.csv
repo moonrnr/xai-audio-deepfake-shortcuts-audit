@@ -1,0 +1,9 @@
+model,mode,label,recordings,changed,changed_pct,bonafide_to_spoof,spoof_to_bonafide,no_change
+aasist_l,original,bonafide,150,116,77.33333333333333,116,0,34
+aasist_l,original,spoof,150,5,3.3333333333333335,4,1,145
+aasist_l,full,bonafide,150,95,63.33333333333333,94,1,55
+aasist_l,full,spoof,150,8,5.333333333333334,6,2,142
+aasist,original,bonafide,150,122,81.33333333333333,122,0,28
+aasist,original,spoof,150,4,2.666666666666667,2,2,146
+aasist,full,bonafide,150,80,53.333333333333336,80,0,70
+aasist,full,spoof,150,7,4.666666666666667,5,2,143

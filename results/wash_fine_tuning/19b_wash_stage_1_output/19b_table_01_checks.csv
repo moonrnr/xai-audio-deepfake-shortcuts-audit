@@ -1,0 +1,15 @@
+check,model,expected,found,status
+score rows,aasist_l,1200,1200,OK
+score rows with status ok,aasist_l,1200,1200,OK
+score rows with an error message,aasist_l,0,0,OK
+score rows twice,aasist_l,0,0,OK
+score rows with the label of the list,aasist_l,1200,1200,OK
+score rows with a number as score,aasist_l,1200,1200,OK
+versions and modes with the 300 recordings of the list,aasist_l,4,4,OK
+score rows,aasist,1200,1200,OK
+score rows with status ok,aasist,1200,1200,OK
+score rows with an error message,aasist,0,0,OK
+score rows twice,aasist,0,0,OK
+score rows with the label of the list,aasist,1200,1200,OK
+score rows with a number as score,aasist,1200,1200,OK
+versions and modes with the 300 recordings of the list,aasist,4,4,OK
