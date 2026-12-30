@@ -122,8 +122,9 @@ written directly:
 
 **Silence.** Silence means the leading and trailing silence, defined as in the main study: below
 −30 dB relative to the loudest frame, frames of 25 ms, step 10 ms. Pauses inside the speech are
-not silence. The version without silence is made like the run `trim_both` (keep 0). It exists for
-`eval_300` and `maps_215`; for `dev_2000` it must be made before Stage 4.
+not silence. The version without silence is made like the run `trim_both` (keep 0). The files of
+`eval_300` and `maps_215` exist from the main study. The files of `dev_2000` (with and without silence) and
+of `train_5160` (only with silence) are made in step 8 with the same code and settings.
 
 **Input length.** The training and the maps use the mode `original`: a shorter recording is repeated
 and a longer one is cut to its first 4.04 s. In a repeated recording the silence occurs several
@@ -136,34 +137,35 @@ silence changes how many times a short recording is repeated in the mode `origin
 ## 4. Experiments plan
 
 The study has five stages. The table shows all steps in the order in which they are done. "Pod" means
-that the model runs there; a notebook runs no model and only makes the lists or reads the saved results.
-The notebooks are in `notebooks/09_wash_fine_tuning/`.
+that the model runs there; a notebook runs no model: it makes the lists, shows the commands for the audio files or reads the saved results.
+The notebooks are in `notebooks/09_wash_fine_tuning/`. The commands of all steps "pod" are written down in
+`19_wash_pod_commands.ipynb`.
 
 | step | stage | what is done | where | model versions | list | output | decision after the step | done |
-|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|--|
 | 1 | – | make the lists and the configuration file | **notebook 19a** | – | all four | four lists, one configuration file | – | yes |
 | 2 | 1 | scores with and without silence | pod | `before` | `eval_300` | 1,200 scores | – | yes |
-| 3 | 1 | does AASIST-L use silence? Comparison with the large AASIST | **notebook 19b** | `before` | `eval_300` | EER, changed decisions | stop when AASIST-L does not use silence | no |
-| 4 | 2 | maps of all methods, scores with and without silence | pod | `before` | `maps_215` | 1,075 maps, 860 scores | – | no |
-| 5 | 2 | what do the maps show? Comparison with the large AASIST | **notebook 19c** | `before` | `maps_215` | mass per method, changed decisions, EER, per dataset | is Grad-CAM used for the penalty? Stop when it shows almost no silence (section 6) | no |
-| 6 | 3 | Grad-CAM maps of more recordings | pod | `before` | `eval_300` (from Stage 1) | 300 maps | – | no |
-| 7 | 3 | silence share of these maps | **notebook 19d** | `before` | `eval_300` | mass | – | no |
-| 8 | 4 | make the versions without silence | Mac | – | `dev_2000` | 2,000 recordings without silence | – | no |
-| 9 | 4 | short test of the training program | pod | – | 64 recordings of `train_5160` | time of one step, GPU memory | number of epochs; stop when the penalty does not work | no |
-| 10 | 4 | trials 1–3: three penalty strengths | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | no |
-| 11 | 4 | compare trials 1–3 | **notebook 19e** | trials | `dev_2000` | table of the trials | penalty strength; stop when no strength is suitable (section 8.3) | no |
-| 12 | 4 | trial 4: BatchNorm mean values computed again | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | no |
-| 13 | 4 | compare trial 4 with the trial of the same strength | **notebook 19e** | trials | `dev_2000` | table of the two trials | BatchNorm setting (section 8.4) | no |
+| 3 | 1 | does AASIST-L use silence? Comparison with the large AASIST | **notebook 19b** | `before` | `eval_300` | EER, changed decisions | stop when AASIST-L does not use silence | yes |
+| 4 | 2 | maps of all methods, scores with and without silence | pod | `before` | `maps_215` | 1,075 maps, 860 scores | – | yes |
+| 5 | 2 | what do the maps show? Comparison with the large AASIST | **notebook 19c** | `before` | `maps_215` | mass per method, changed decisions, EER, per dataset | is Grad-CAM used for the penalty? Stop when it shows almost no silence (section 6) | yes |
+| 6 | 3 | Grad-CAM maps of more recordings | pod | `before` | `eval_300` (from Stage 1) | 300 maps | – | yes |
+| 7 | 3 | silence share of these maps | **notebook 19d** | `before` | `eval_300` | mass | – | yes |
+| 8 | 4 | make the audio files for the training and the measurements (no model) | **notebook 19e**, commands on the Mac | – | `dev_2000`, `train_5160` | `dev_2000` with and without silence, `train_5160` with silence: 9,160 files | – | yes |
+| 9 | 4 | short test of the training program | pod | – | 64 recordings of `train_5160` | time of one step, GPU memory | number of epochs; stop when the penalty does not work | yes |
+| 10 | 4 | trials 1–5: five penalty strengths | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | yes |
+| 11 | 4 | compare trials 1–5 | **notebook 19f** | trials | `dev_2000` | table of the trials | penalty strength; stop when no strength is suitable (section 8.3) | strength chosen, notebook not written |
+| 12 | 4 | trial 6: BatchNorm mean values computed again | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | no |
+| 13 | 4 | compare trial 6 with the trial of the same strength | **notebook 19f** | trials | `dev_2000` | table of the two trials | BatchNorm setting (section 8.4) | no |
 | 14 | 4 | fine-tuning with and without the penalty | pod | `washed`, `control` | training: `train_5160`; measured on `dev_2000` | two models, all measurements before the training and after every epoch | – | no |
-| 15 | 4 | washing curve | **notebook 19f** | `washed`, `control` | `dev_2000` | EER, score distance, dependence and mass per epoch | – | no |
+| 15 | 4 | washing curve | **notebook 19g** | `washed`, `control` | `dev_2000` | EER, score distance, dependence and mass per epoch | – | no |
 | 16 | 5 | everything of Stages 1–3 again | pod | `washed`, `control` | `eval_300` (from Stage 1), `maps_215` (from Stage 2) | per version: 2,060 scores, 1,375 maps | – | no |
-| 17 | 5 | is the shortcut hidden or removed? (Q1) | **notebook 19g** | `before`, `washed`, `control` | `eval_300` | EER, changed decisions, mass | – | no |
-| 18 | 5 | transfer to the other methods and comparison of the audits (Q2, Q3) | **notebook 19h** | `before`, `washed`, `control` | `maps_215`, `eval_300` | mass per method, verdict on the audits | – | no |
+| 17 | 5 | is the shortcut hidden or removed? (Q1) | **notebook 19h** | `before`, `washed`, `control` | `eval_300` | EER, changed decisions, mass | – | no |
+| 18 | 5 | transfer to the other methods and comparison of the audits (Q2, Q3) | **notebook 19i** | `before`, `washed`, `control` | `maps_215`, `eval_300` | mass per method, verdict on the audits | – | no |
 
 - **Modes:** all maps and all steps of Stage 4 use the mode `original`. The scores of Stages 1, 2 and 5
   use the modes `original` and `full` (section 3.3).
-- **Notebook 19e is used twice**, in steps 11 and 13. It does not show the dependence on silence. The
-  dependence is first seen in notebook 19f, after both settings are chosen.
+- **Notebook 19f is used twice**, in steps 11 and 13. It does not show the dependence on silence. The
+  dependence is first seen in notebook 19g, after both settings are chosen.
 
 **Measurements:**
 
@@ -247,7 +249,7 @@ Together with Stage 1 it shows for the same recordings what the detector uses an
 
 ## 8. Stage 4: Fine-tuning
 
-*Steps 8–15, notebooks 19e and 19f.*
+*Steps 8–15, notebooks 19e, 19f and 19g.*
 
 ### 8.1 Loss and settings
 
@@ -288,8 +290,8 @@ the penalty, `control` with the same program without it.
 1. **Short test of the program** on 64 recordings of `train_5160`: does the penalty fall, how long
    does one training step take, and is the GPU memory large enough? This is only a check of the code.
    Its model is not used, and its numbers are not a result.
-2. **Trials of the penalty strength** (section 8.3): trials 1–3.
-3. **Trial of the BatchNorm setting** (section 8.4): trial 4.
+2. **Trials of the penalty strength** (section 8.3): trials 1–5.
+3. **Trial of the BatchNorm setting** (section 8.4): trial 6.
 4. **Fine-tuning** of `washed` with the chosen strength and of `control` without the penalty.
 
 Every trial and every fine-tuning starts from the model of the authors.
@@ -314,8 +316,9 @@ for `control`. No other epoch is selected after the results are seen.
 
 ### 8.3 Choice of the penalty strength
 
-Three strengths (weak, medium, strong) are tried for 2 epochs each *(proposed)*. Their values are set
-after the short test, when the size of the classification error and of the penalty is known. The
+Several strengths are tried for 2 epochs each. Their values are set after the short test, when the size
+of the classification error and of the penalty is known (Ross, 2018, appendix 2.A; Heo et al., 2019,
+appendix B, table 4). The
 strength is chosen by hand from a table with three values per strength, all measured on `dev_2000` and
 compared with epoch 0:
 
@@ -339,16 +342,34 @@ reason for the choice are saved before the full fine-tuning starts.
   A07–A19). When the detector turns out to be damaged there, this is reported, and the strength is
   not chosen again.
 
+**Result of the trials (30 December 2026).** First the strengths 0.01, 0.1 and 1 were tried. Then 2 and 10
+were added, before the dependence on silence was looked at, to see where the detector gets damaged. The
+rule was set before these two trials: when two strengths give a similar result, the weaker one is taken.
+All values are measured on `dev_2000` after 2 epochs:
+
+| penalty strength | mass, bona fide | mass, spoof | EER with silence | score distance |
+|---|---|---|---|---|
+| epoch 0 | 23.6 % | 21.0 % | 0.80 % | 6.83 |
+| 0.01 | 24.5 % | 16.2 % | 1.30 % | 6.51 |
+| 0.1 | 19.9 % | 14.2 % | 1.20 % | 6.59 |
+| **1 (chosen)** | 12.6 % | 10.1 % | 1.30 % | 6.31 |
+| 2 | 11.2 % | 9.9 % | 1.50 % | 5.86 |
+| 10 | 9.8 % | 8.7 % | 2.30 % | 4.95 |
+
+**Strength 1 is used.** The strengths 0.01 and 0.1 lower the mass much less. Strength 10 is outside both
+guide values (EER at most 1.80 %, score distance at least 5.47). Strength 2 gives almost the same mass as 1,
+but damages the detector more.
+
 ### 8.4 Choice of the BatchNorm setting
 
 One more trial is done after the penalty strength is chosen:
 
 | trial | penalty strength | BatchNorm mean values |
 |---|---|---|
-| 1, 2, 3 | weak, medium, strong | stored values of the authors |
-| 4 | the chosen strength | computed again during the training |
+| 1–5 | 0.01, 0.1, 1, 2, 10 | stored values of the authors |
+| 6 | the chosen strength, 1 | computed again during the training |
 
-Trial 4 is compared with the trial of the same strength. Both have the same recordings, order, learning
+Trial 6 is compared with the trial of the same strength. Both have the same recordings, order, learning
 rate and number of epochs, so they differ only in the mean values. The table has the same three values as
 in section 8.3 (EER with silence, score distance, mass of Grad-CAM), measured on `dev_2000`. The
 dependence on silence is not looked at.
@@ -359,7 +380,7 @@ and for `control`.
 
 ## 9. Stage 5: Experiment: Test after the washing
 
-*Steps 16–18, notebooks 19g and 19h.*
+*Steps 16–18, notebooks 19h and 19i.*
 
 Everything that was measured in Stages 1–3 is measured again for `washed` and `control`, on the same
 recordings and with the same settings. The values of `before` come from Stages 1–3.
@@ -443,7 +464,7 @@ This text is the basis of the ethics statement in the report.
 - The training program never reads `eval_300` or `maps_215`.
 - Models run only on the pod. The model is saved after every epoch; tables and logs are copied to
   `results/` in new folders.
-- The notebooks 19a–19h are listed in section 4, in the order of the steps.
+- The notebooks 19a–19i are listed in section 4, in the order of the steps.
 
 ## 13. Decisions to make before the fine-tuning
 
@@ -451,8 +472,8 @@ This text is the basis of the ethics statement in the report.
 |---|---|---|
 | 1 | is Grad-CAM used for the penalty (after Stage 2) | yes, when it clearly shows silence |
 | 2 | number of epochs, after the time of one epoch is known | 5–10, smallest version 3 |
-| 3 | penalty strength, after trials 1–3 | chosen by hand from the table of the trials |
-| 4 | BatchNorm setting, after trial 4 | the stored mean values of the authors, unless computing them again is better |
+| 3 | penalty strength, after trials 1–5 | **decided: 1** (section 8.3) |
+| 4 | BatchNorm setting, after trial 6 | the stored mean values of the authors, unless computing them again is better |
 
 ## 14. Limitations
 
