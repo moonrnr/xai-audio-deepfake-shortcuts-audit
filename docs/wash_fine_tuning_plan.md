@@ -151,14 +151,14 @@ The notebooks are in `notebooks/09_wash_fine_tuning/`. The commands of all steps
 | 6 | 3 | Grad-CAM maps of more recordings | pod | `before` | `eval_300` (from Stage 1) | 300 maps | – | yes |
 | 7 | 3 | silence share of these maps | **notebook 19d** | `before` | `eval_300` | mass | – | yes |
 | 8 | 4 | make the audio files for the training and the measurements (no model) | **notebook 19e**, commands on the Mac | – | `dev_2000`, `train_5160` | `dev_2000` with and without silence, `train_5160` with silence: 9,160 files | – | yes |
-| 9 | 4 | short test of the training program | pod | – | 64 recordings of `train_5160` | time of one step, GPU memory | number of epochs; stop when the penalty does not work | yes |
+| 9 | 4 | short test of the training program | pod | – | 64 recordings of `train_5160` | time of one step, GPU memory | stop when the penalty does not work | yes |
 | 10 | 4 | trials 1–5: five penalty strengths | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | yes |
 | 11 | 4 | compare trials 1–5 | **notebook 19f** | trials | `dev_2000` | table of the trials | penalty strength; stop when no strength is suitable (section 8.3) | strength chosen, notebook not written |
-| 12 | 4 | trial 6: BatchNorm mean values computed again | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | no |
-| 13 | 4 | compare trial 6 with the trial of the same strength | **notebook 19f** | trials | `dev_2000` | table of the two trials | BatchNorm setting (section 8.4) | no |
+| 12 | 4 | trial 6: BatchNorm mean values computed again | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | yes |
+| 13 | 4 | compare trial 6 with the trial of the same strength | **notebook 19f** | trials | `dev_2000` | table of the two trials | BatchNorm setting (section 8.4) | setting chosen, notebook not written |
 | 14 | 4 | fine-tuning with and without the penalty | pod | `washed`, `control` | training: `train_5160`; measured on `dev_2000` | two models, all measurements before the training and after every epoch | – | no |
 | 15 | 4 | washing curve | **notebook 19g** | `washed`, `control` | `dev_2000` | EER, score distance, dependence and mass per epoch | – | no |
-| 16 | 5 | everything of Stages 1–3 again | pod | `washed`, `control` | `eval_300` (from Stage 1), `maps_215` (from Stage 2) | per version: 2,060 scores, 1,375 maps | – | no |
+| 16 | 5 | everything of Stages 1–3 again | pod | `washed`, `control` | `eval_300` (from Stage 1), `maps_215` (from Stage 2) | epoch 5, per version: 2,060 scores, 1,375 maps; epoch 10, only `eval_300`: 1,200 scores, 300 maps | – | no |
 | 17 | 5 | is the shortcut hidden or removed? (Q1) | **notebook 19h** | `before`, `washed`, `control` | `eval_300` | EER, changed decisions, mass | – | no |
 | 18 | 5 | transfer to the other methods and comparison of the audits (Q2, Q3) | **notebook 19i** | `before`, `washed`, `control` | `maps_215`, `eval_300` | mass per method, verdict on the audits | – | no |
 
@@ -270,7 +270,7 @@ the penalty, `control` with the same program without it.
 | optimizer | Adam, betas 0.9 and 0.999, weight decay 0.0001, as the authors (`config/AASIST-L.conf` l. 23–24, 27–28) |
 | dropout | on during the training, as the authors (`models/AASIST.py` l. 33, 140, 291, 484–485; `main.py` l. 332); off in all measurements |
 | BatchNorm | the mean values stored in the model of the authors are kept in the trials of the penalty strength; one more trial tests whether it is better to compute them again (section 8.4) |
-| epochs | 5–10 *(proposed)*, at least 3; decided after the time of one epoch is known |
+| epochs | 10; the main result is epoch 5 (section 8.5) |
 | steps per epoch | about 320 (5,160 / 16) |
 
 - **Learning rate:** the authors trained a new model, here an already trained model is corrected.
@@ -311,8 +311,9 @@ same for all trainings, because all start from the same model. The training prog
 **Washing curve.** EER, score distance, dependence and mass at epoch 0 and after every epoch, for
 `washed` and `control`.
 
-**Model for the final tests.** Stage 5 uses the models saved after the last epoch, for `washed` and
-for `control`. No other epoch is selected after the results are seen.
+**Models for the final tests.** Stage 5 uses the models saved after epoch 5 (main result) and after
+epoch 10 (additional result), for `washed` and for `control` (section 8.5). No other epoch is selected
+after the results are seen.
 
 ### 8.3 Choice of the penalty strength
 
@@ -378,6 +379,28 @@ The setting with the better values is chosen by hand. When the results are simil
 the authors are kept, because then less is changed in the model. The chosen setting is used for `washed`
 and for `control`.
 
+**Result of trial 6 (30 December 2026)**, strength 1, `dev_2000`, after 2 epochs:
+
+| BatchNorm mean values | mass, bona fide | mass, spoof | EER with silence | score distance |
+|---|---|---|---|---|
+| epoch 0 | 23.6 % | 21.0 % | 0.80 % | 6.83 |
+| **stored (chosen)** | 12.6 % | 10.1 % | 1.30 % | 6.31 |
+| computed again | 18.8 % | 16.6 % | 1.20 % | 6.12 |
+
+**The stored mean values of the authors are used.** With new mean values the penalty lowers the mass much
+less, and the detector is not better.
+
+### 8.5 Number of epochs
+
+`washed` and `control` are trained for 10 epochs. The model is saved after every epoch, so the same training
+also gives the models after epoch 5. This was decided before the dependence on silence was looked at:
+
+- **epoch 5 is the main result.** In the trials the EER grew from epoch to epoch, so a longer training may
+  damage the detector;
+- **epoch 10 is an additional result**: what happens when the washing goes on?
+
+Both are reported, whatever the results are.
+
 ## 9. Stage 5: Experiment: Test after the washing
 
 *Steps 16–18, notebooks 19h and 19i.*
@@ -393,6 +416,9 @@ recordings and with the same settings. The values of `before` come from Stages 1
 
 The maps are computed only for recordings with silence. Without silence there is nothing the map
 could show.
+
+The models after epoch 5 get all parts of this table. The models after epoch 10 get only the parts on
+`eval_300`, because the maps of all methods take about one hour per model.
 
 **Transfer (Q2).** The mass of feature ablation and Integrated Gradients is compared between `before`,
 `washed` and `control`, per dataset, on the 200 `random` recordings. These methods are not penalised.
@@ -471,9 +497,9 @@ This text is the basis of the ethics statement in the report.
 | # | decision | proposal |
 |---|---|---|
 | 1 | is Grad-CAM used for the penalty (after Stage 2) | yes, when it clearly shows silence |
-| 2 | number of epochs, after the time of one epoch is known | 5–10, smallest version 3 |
+| 2 | number of epochs | **decided: 10**, main result epoch 5 (section 8.5) |
 | 3 | penalty strength, after trials 1–5 | **decided: 1** (section 8.3) |
-| 4 | BatchNorm setting, after trial 6 | the stored mean values of the authors, unless computing them again is better |
+| 4 | BatchNorm setting, after trial 6 | **decided: stored mean values of the authors** (section 8.4) |
 
 ## 14. Limitations
 
