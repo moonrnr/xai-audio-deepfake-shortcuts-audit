@@ -34,3 +34,7 @@ MAP_TEXT = {
 # the two runs of the full fine-tuning (notebooks 19g, 19h and 19i): washed (with the penalty)
 # Okabe-Ito blue, control (without the penalty) Okabe-Ito orange
 RUN_COLORS = {"washed": "#0072B2", "control": "#E69F00"}
+
+# the two methods of the disagreement audit (notebook 19i, figure 03): not the colours of the
+# three models (grey, blue, orange); feature ablation Okabe-Ito green, Grad-CAM Okabe-Ito pink
+METHOD_COLORS = {"feature_ablation": "#009E73", "grad_cam": "#CC79A7"}

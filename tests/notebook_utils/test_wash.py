@@ -376,3 +376,28 @@ def test_plot_bar_panels_with_x_label(tmp_path, monkeypatch):
     axes = figures[0].axes
     assert [ax.get_xlabel() for ax in axes] == ["model", "model"]
     assert [ax.get_ylabel() for ax in axes] == ["EER [%]", "EER [%]"]
+
+
+def test_plot_pair_differences_bars_values_and_differences(tmp_path, monkeypatch):
+    """Two bars per group, the value above every bar, the difference above every group, the y
+    axis from 0 to 30 % above the highest bar."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from notebook_utils.wash import plot_pair_differences as plot_module
+
+    figures = []
+    monkeypatch.setattr(plot_module, "save_figure", lambda fig, path: figures.append(fig))
+    data = pd.DataFrame(
+        {"feature ablation": [30.7, 19.2, 26.7], "Grad-CAM": [22.6, 7.7, 24.9]},
+        index=["before", "washed_10", "control_10"],
+    )
+    plot_module.plot_pair_differences(
+        data, ["g", "m"], "silence share [%]", "model", "t", tmp_path / "a.png"
+    )
+    ax = figures[0].axes[0]
+    assert [round(bar.get_height(), 1) for bar in ax.patches] == [30.7, 19.2, 26.7, 22.6, 7.7, 24.9]
+    texts = [text.get_text() for text in ax.texts]
+    assert texts[-3:] == ["difference 8.1 pp", "difference 11.5 pp", "difference 1.8 pp"]
+    assert ax.get_ylim() == pytest.approx((0, 1.3 * 30.7))
+    assert (ax.get_ylabel(), ax.get_xlabel()) == ("silence share [%]", "model")
