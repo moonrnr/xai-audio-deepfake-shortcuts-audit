@@ -19,4 +19,6 @@ results/main_study/13b_main_study_compare_scores_output/
 results/main_study/main_study_explainer_output_run_03/
 results/main_study/main_study_explainer_output_run_04/
 results/main_study/main_study_explainer_output_run_05/
+
 results/wash_fine_tuning/*/*/*_main_original/
+results/wash_fine_tuning/19e_wash_stage_4_recordings_output/reports/
