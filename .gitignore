@@ -15,6 +15,12 @@ outputs/
 # score tables of notebook 13b (files over 1000 KB)
 results/main_study/13b_main_study_compare_scores_output/
 
+# results of the main study, sent separately as a zip
+results/main_study/12c_main_study_check_modifications_output/
+results/main_study/13a_main_study_check_scores_output/
+results/main_study/main_study_runner_output/
+results/main_study/main_study_scorer_output/
+
 # explanation maps (large, thousands of files)
 results/main_study/main_study_explainer_output_run_03/
 results/main_study/main_study_explainer_output_run_04/
