@@ -4,7 +4,7 @@
 # weights of the authors, trains on train_5160, measures dev_2000 before the training and after
 # every epoch (--measure) and uses the same seed.
 #
-#   bash scripts/wash_fine_tuning/run_stage_4.sh trials     step 10: the three penalty strengths,
+#   bash scripts/wash_fine_tuning/run_stage_4.sh trials     step 10: the five penalty strengths,
 #                                                           BatchNorm stored
 #   bash scripts/wash_fine_tuning/run_stage_4.sh batchnorm  step 12: the chosen strength with
 #                                                           BatchNorm updated
