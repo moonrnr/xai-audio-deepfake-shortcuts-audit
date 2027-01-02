@@ -1,0 +1,31 @@
+check,run,expected,found,status
+measurement rows,trial_0.01,3,3,OK
+epochs,trial_0.01,"[0, 1, 2]","[0, 1, 2]",OK
+rows with 2000 recordings,trial_0.01,3,3,OK
+maps without importance,trial_0.01,0,0,OK
+measurement rows,trial_0.1,3,3,OK
+epochs,trial_0.1,"[0, 1, 2]","[0, 1, 2]",OK
+rows with 2000 recordings,trial_0.1,3,3,OK
+maps without importance,trial_0.1,0,0,OK
+measurement rows,trial_1,3,3,OK
+epochs,trial_1,"[0, 1, 2]","[0, 1, 2]",OK
+rows with 2000 recordings,trial_1,3,3,OK
+maps without importance,trial_1,0,0,OK
+measurement rows,trial_2,3,3,OK
+epochs,trial_2,"[0, 1, 2]","[0, 1, 2]",OK
+rows with 2000 recordings,trial_2,3,3,OK
+maps without importance,trial_2,0,0,OK
+measurement rows,trial_10,3,3,OK
+epochs,trial_10,"[0, 1, 2]","[0, 1, 2]",OK
+rows with 2000 recordings,trial_10,3,3,OK
+maps without importance,trial_10,0,0,OK
+measurement rows,batchnorm_updated_1,3,3,OK
+epochs,batchnorm_updated_1,"[0, 1, 2]","[0, 1, 2]",OK
+rows with 2000 recordings,batchnorm_updated_1,3,3,OK
+maps without importance,batchnorm_updated_1,0,0,OK
+largest difference of epoch 0 between the runs,all runs,at most 1e-06,0,OK
+settings that differ from trial_1,trial_0.01,['strength'],['strength'],OK
+settings that differ from trial_1,trial_0.1,['strength'],['strength'],OK
+settings that differ from trial_1,trial_2,['strength'],['strength'],OK
+settings that differ from trial_1,trial_10,['strength'],['strength'],OK
+settings that differ from trial_1,batchnorm_updated_1,['batchnorm'],['batchnorm'],OK

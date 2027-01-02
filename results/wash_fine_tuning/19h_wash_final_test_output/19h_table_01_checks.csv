@@ -1,0 +1,51 @@
+check,model,expected,found,status
+score rows of the list,before,1200,1200,OK
+score rows with status ok,before,1200,1200,OK
+score rows twice,before,0,0,OK
+score rows of other recordings,before,0,0,OK
+modes and versions,before,"[['full', 'identity'], ['full', 'trim_both'], ['original', 'identity'], ['original', 'trim_both']]","[['full', 'identity'], ['full', 'trim_both'], ['original', 'identity'], ['original', 'trim_both']]",OK
+map files of the list,before,300,300,OK
+map files of other recordings,before,0,0,OK
+last Grad-CAM log rows of the list with status ok,before,300,300,OK
+silence shares,before,300,300,OK
+score rows of the list,washed_10,1200,1200,OK
+score rows with status ok,washed_10,1200,1200,OK
+score rows twice,washed_10,0,0,OK
+score rows of other recordings,washed_10,0,0,OK
+modes and versions,washed_10,"[['full', 'identity'], ['full', 'trim_both'], ['original', 'identity'], ['original', 'trim_both']]","[['full', 'identity'], ['full', 'trim_both'], ['original', 'identity'], ['original', 'trim_both']]",OK
+map files of the list,washed_10,300,300,OK
+map files of other recordings,washed_10,0,0,OK
+last Grad-CAM log rows of the list with status ok,washed_10,300,300,OK
+silence shares,washed_10,300,300,OK
+score rows of the list,control_10,1200,1200,OK
+score rows with status ok,control_10,1200,1200,OK
+score rows twice,control_10,0,0,OK
+score rows of other recordings,control_10,0,0,OK
+modes and versions,control_10,"[['full', 'identity'], ['full', 'trim_both'], ['original', 'identity'], ['original', 'trim_both']]","[['full', 'identity'], ['full', 'trim_both'], ['original', 'identity'], ['original', 'trim_both']]",OK
+map files of the list,control_10,300,300,OK
+map files of other recordings,control_10,0,0,OK
+last Grad-CAM log rows of the list with status ok,control_10,300,300,OK
+silence shares,control_10,300,300,OK
+score rows of the list,washed_5,1200,1200,OK
+score rows with status ok,washed_5,1200,1200,OK
+score rows twice,washed_5,0,0,OK
+score rows of other recordings,washed_5,0,0,OK
+modes and versions,washed_5,"[['full', 'identity'], ['full', 'trim_both'], ['original', 'identity'], ['original', 'trim_both']]","[['full', 'identity'], ['full', 'trim_both'], ['original', 'identity'], ['original', 'trim_both']]",OK
+map files of the list,washed_5,300,300,OK
+map files of other recordings,washed_5,0,0,OK
+last Grad-CAM log rows of the list with status ok,washed_5,300,300,OK
+silence shares,washed_5,300,300,OK
+score rows of the list,control_5,1200,1200,OK
+score rows with status ok,control_5,1200,1200,OK
+score rows twice,control_5,0,0,OK
+score rows of other recordings,control_5,0,0,OK
+modes and versions,control_5,"[['full', 'identity'], ['full', 'trim_both'], ['original', 'identity'], ['original', 'trim_both']]","[['full', 'identity'], ['full', 'trim_both'], ['original', 'identity'], ['original', 'trim_both']]",OK
+map files of the list,control_5,300,300,OK
+map files of other recordings,control_5,0,0,OK
+last Grad-CAM log rows of the list with status ok,control_5,300,300,OK
+silence shares,control_5,300,300,OK
+weights of the run and epoch,washed_10,washed/epoch_10.pt,washed/epoch_10.pt,OK
+weights of the run and epoch,control_10,control/epoch_10.pt,control/epoch_10.pt,OK
+weights of the run and epoch,washed_5,washed/epoch_5.pt,washed/epoch_5.pt,OK
+weights of the run and epoch,control_5,control/epoch_5.pt,control/epoch_5.pt,OK
+different SHA-256 of the weights,"washed_10, control_10, washed_5, control_5",4,4,OK

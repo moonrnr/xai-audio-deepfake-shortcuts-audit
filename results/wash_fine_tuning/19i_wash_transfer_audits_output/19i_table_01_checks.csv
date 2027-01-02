@@ -1,0 +1,61 @@
+check,model,expected,found,status
+map files of the list,"before, grad_cam",300,300,OK
+map files of other recordings,"before, grad_cam",0,0,OK
+last log rows of the list with status ok,"before, grad_cam",300,300,OK
+last log rows of the list with an error,"before, grad_cam",0,0,OK
+silence shares,"before, grad_cam",300,300,OK
+map files of the list,"before, ig_200",300,300,OK
+map files of other recordings,"before, ig_200",0,0,OK
+last log rows of the list with status ok,"before, ig_200",300,300,OK
+last log rows of the list with an error,"before, ig_200",0,0,OK
+silence shares,"before, ig_200",300,300,OK
+map files of the list,"before, feature_ablation",300,300,OK
+map files of other recordings,"before, feature_ablation",0,0,OK
+last log rows of the list with status ok,"before, feature_ablation",300,300,OK
+last log rows of the list with an error,"before, feature_ablation",0,0,OK
+silence shares,"before, feature_ablation",300,300,OK
+map files of the list,"washed_10, grad_cam",300,300,OK
+map files of other recordings,"washed_10, grad_cam",0,0,OK
+last log rows of the list with status ok,"washed_10, grad_cam",300,300,OK
+last log rows of the list with an error,"washed_10, grad_cam",0,0,OK
+silence shares,"washed_10, grad_cam",300,300,OK
+map files of the list,"washed_10, ig_200",300,300,OK
+map files of other recordings,"washed_10, ig_200",0,0,OK
+last log rows of the list with status ok,"washed_10, ig_200",300,300,OK
+last log rows of the list with an error,"washed_10, ig_200",0,0,OK
+silence shares,"washed_10, ig_200",300,300,OK
+map files of the list,"washed_10, feature_ablation",300,300,OK
+map files of other recordings,"washed_10, feature_ablation",0,0,OK
+last log rows of the list with status ok,"washed_10, feature_ablation",300,300,OK
+last log rows of the list with an error,"washed_10, feature_ablation",0,0,OK
+silence shares,"washed_10, feature_ablation",300,300,OK
+map files of the list,"control_10, grad_cam",300,300,OK
+map files of other recordings,"control_10, grad_cam",0,0,OK
+last log rows of the list with status ok,"control_10, grad_cam",300,300,OK
+last log rows of the list with an error,"control_10, grad_cam",0,0,OK
+silence shares,"control_10, grad_cam",300,300,OK
+map files of the list,"control_10, ig_200",300,300,OK
+map files of other recordings,"control_10, ig_200",0,0,OK
+last log rows of the list with status ok,"control_10, ig_200",300,300,OK
+last log rows of the list with an error,"control_10, ig_200",0,0,OK
+silence shares,"control_10, ig_200",300,300,OK
+map files of the list,"control_10, feature_ablation",300,300,OK
+map files of other recordings,"control_10, feature_ablation",0,0,OK
+last log rows of the list with status ok,"control_10, feature_ablation",300,300,OK
+last log rows of the list with an error,"control_10, feature_ablation",0,0,OK
+silence shares,"control_10, feature_ablation",300,300,OK
+"score rows of the list, mode original",before,600,600,OK
+score rows with status ok,before,600,600,OK
+score rows twice,before,0,0,OK
+"score rows of the list, mode original",washed_10,600,600,OK
+score rows with status ok,washed_10,600,600,OK
+score rows twice,washed_10,0,0,OK
+"score rows of the list, mode original",control_10,600,600,OK
+score rows with status ok,control_10,600,600,OK
+score rows twice,control_10,0,0,OK
+recordings with a map of Stage 2,"before, ig_200",54,54,OK
+maps of Stage 2 with the empty cells in the same places,"before, ig_200",54,54,OK
+largest difference of a cell to the map of Stage 2,"before, ig_200",at most 1 %,0 %,OK
+recordings with a map of Stage 2,"before, feature_ablation",54,54,OK
+maps of Stage 2 with the empty cells in the same places,"before, feature_ablation",54,54,OK
+largest difference of a cell to the map of Stage 2,"before, feature_ablation",at most 1 %,0 %,OK

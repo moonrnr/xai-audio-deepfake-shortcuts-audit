@@ -1,0 +1,5 @@
+audit,before,washed_10,control_10
+a) map: silence share of Grad-CAM [%],22.644492460276734,7.687451198031913,24.883912130714332
+b) removal of the silence: changed decisions [%],77.33333333333333,88.66666666666667,72.0
+"b) removal of the silence: EER without silence, all 300 [%]",20.0,32.0,22.0
+c) disagreement: feature ablation minus Grad-CAM [pp],8.068406457831456,11.522212296773205,1.7721266503523543

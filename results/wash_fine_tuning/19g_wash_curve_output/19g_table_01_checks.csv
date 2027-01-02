@@ -1,0 +1,15 @@
+check,run,expected,found,status
+epochs of the measurements,washed,"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]","[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",OK
+rows of the measurements with 2000 recordings,washed,11,11,OK
+epochs of the dependence,washed,"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]","[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",OK
+rows of the dependence with 2000 recordings,washed,11,11,OK
+maps without importance,washed,0,0,OK
+strength,washed,1.0,1.0,OK
+epochs of the measurements,control,"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]","[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",OK
+rows of the measurements with 2000 recordings,control,11,11,OK
+epochs of the dependence,control,"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]","[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",OK
+rows of the dependence with 2000 recordings,control,11,11,OK
+maps without importance,control,0,0,OK
+strength,control,0.0,0.0,OK
+largest difference of epoch 0 between the runs,both runs,at most 1e-06,0,OK
+settings that differ,"washed, control",['strength'],['strength'],OK

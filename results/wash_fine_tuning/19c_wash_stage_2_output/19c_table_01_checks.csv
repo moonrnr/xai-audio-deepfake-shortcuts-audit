@@ -1,0 +1,22 @@
+check,model,expected,found,status
+score rows,aasist_l,860,860,OK
+score rows with status ok,aasist_l,860,860,OK
+score rows with an error message,aasist_l,0,0,OK
+score rows twice,aasist_l,0,0,OK
+score rows with the label of the list,aasist_l,860,860,OK
+score rows with a number as score,aasist_l,860,860,OK
+versions and modes with the 215 recordings of the list,aasist_l,4,4,OK
+score rows,aasist,860,860,OK
+score rows with status ok,aasist,860,860,OK
+score rows with an error message,aasist,0,0,OK
+score rows twice,aasist,0,0,OK
+score rows with the label of the list,aasist,860,860,OK
+score rows with a number as score,aasist,860,860,OK
+versions and modes with the 215 recordings of the list,aasist,4,4,OK
+map files of the recordings of the list,aasist_l,1075,1075,OK
+map files of recordings that are not in the list,aasist_l,0,0,OK
+maps whose last log row has status ok,aasist_l,1075,1075,OK
+maps whose last log row has an error,aasist_l,0,0,OK
+silence shares of the random recordings,aasist_l,1000,1000,OK
+silence shares of the random recordings,aasist,1000,1000,OK
+largest difference of the equal share to the large AASIST,aasist_l,at most 0.01 pp,7.11e-15 pp,OK

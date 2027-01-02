@@ -1,0 +1,13 @@
+check,model,expected,found,status
+map files of the recordings of the list,aasist_l,300,300,OK
+map files of recordings that are not in the list,aasist_l,0,0,OK
+recordings whose last log row has status ok,aasist_l,300,300,OK
+recordings whose last log row has an error,aasist_l,0,0,OK
+silence shares,aasist_l,300,300,OK
+"score rows of Stage 1, mode original",aasist_l,600,600,OK
+"score rows of Stage 1, mode original, with status ok",aasist_l,600,600,OK
+"score rows of Stage 1, mode original, twice",aasist_l,0,0,OK
+versions with the recordings of the list,aasist_l,2,2,OK
+recordings with a map of Stage 2,aasist_l,54,54,OK
+maps of Stage 2 with the empty cells in the same places,aasist_l,54,54,OK
+largest difference of a cell to the map of Stage 2,aasist_l,at most 1 %,0 %,OK
