@@ -1,0 +1,4 @@
+epoch,recordings,eer_without_pct,changed_bonafide,changed_bonafide_pct,changed_spoof,changed_spoof_pct
+0,2000,10.4,724,72.39999999999999,5,0.5
+1,2000,9.5,459,45.9,11,1.0999999999999999
+2,2000,7.5,285,28.499999999999996,22,2.1999999999999997

@@ -1,0 +1,16 @@
+{
+  "settings": {
+    "recordings": "results/wash_fine_tuning/19a_wash_lists_output/train_5160.csv",
+    "measure": "results/wash_fine_tuning/19a_wash_lists_output/dev_2000.csv",
+    "audio_dir": "/workspace/data/wash_fine_tuning/modified_files",
+    "model_repo": "/workspace/repos/aasist",
+    "epochs": 10,
+    "strength": 1.0,
+    "learning_rate": 1e-05,
+    "batch_size": 16,
+    "batchnorm": "stored",
+    "seed": 0,
+    "limit": null
+  },
+  "version": "0.5.1"
+}
