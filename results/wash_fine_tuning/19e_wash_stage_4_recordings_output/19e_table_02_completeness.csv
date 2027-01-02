@@ -1,0 +1,4 @@
+list,run,expected,files_found,report_ok,report_duplicate_ok,report_only_error,crash_rows,unreadable,temporary_files,complete
+dev_2000,identity,2000,2000,2000,0,0,0,0,0,True
+dev_2000,trim_both,2000,2000,2000,0,0,0,0,0,True
+train_5160,identity,5160,5160,5160,0,0,0,0,0,True

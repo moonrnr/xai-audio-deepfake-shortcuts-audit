@@ -1,0 +1,4 @@
+{
+  "weights": "outputs/wash_fine_tuning/stage_4/washed/epoch_10.pt",
+  "sha256": "0393096e77b8aa329e3598749da96eaf648124292b2c9b88d293d8706d2754af"
+}
