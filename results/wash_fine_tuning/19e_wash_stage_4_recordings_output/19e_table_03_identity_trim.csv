@@ -1,0 +1,7 @@
+list,run,label,recordings,changed,longer,unchanged,shorter_than_1_s,status
+dev_2000,identity,bonafide,1000,0,,,,OK
+dev_2000,identity,spoof,1000,0,,,,OK
+dev_2000,trim_both,bonafide,1000,,0,0,105,OK
+dev_2000,trim_both,spoof,1000,,0,0,76,OK
+train_5160,identity,bonafide,2580,0,,,,OK
+train_5160,identity,spoof,2580,0,,,,OK
