@@ -30,3 +30,7 @@ MAP_TEXT = {
     "ig_200": "IG, 200 steps",
     "feature_ablation": "feature ablation",
 }
+
+# the two runs of the full fine-tuning (notebooks 19g, 19h and 19i): washed (with the penalty)
+# Okabe-Ito blue, control (without the penalty) Okabe-Ito orange
+RUN_COLORS = {"washed": "#0072B2", "control": "#E69F00"}

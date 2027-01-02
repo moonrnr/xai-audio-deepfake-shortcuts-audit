@@ -1,3 +1,4 @@
+import importlib
 import math
 
 import numpy as np
@@ -229,3 +230,149 @@ def test_plot_guide_bars_one_bar_per_value_and_the_guide_line(tmp_path, monkeypa
     assert [bar.get_height() for bar in first.patches] == [0.8, 1.3, 2.3]
     assert [tick.get_text() for tick in second.get_xticklabels()] == ["epoch 0", "1", "10"]
     assert first.lines[0].get_ydata()[0] == 1.8 and second.lines[0].get_ydata()[0] == 5.47
+
+
+def test_plot_epoch_lines_y_from_0_and_the_same_axis(tmp_path, monkeypatch):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from notebook_utils.wash import plot_epoch_lines as plot_module
+
+    figures = []
+    monkeypatch.setattr(plot_module, "save_figure", lambda fig, path: figures.append(fig))
+    epochs = [0, 1, 2]
+    panels = {
+        "a": pd.DataFrame({"washed": [20.0, 10.0, 8.0], "control": [20.0, 22.0, 25.0]}, epochs),
+        "b": pd.DataFrame({"washed": [5.0, 4.0, 3.0], "control": [5.0, 6.0, 7.0]}, epochs),
+        "c": pd.DataFrame({"washed": [1.0, 2.0, 3.0], "control": [1.0, 1.5, 1.2]}, epochs),
+        "d": pd.DataFrame({"washed": [6.8, 6.0, 5.5], "control": [6.8, 6.6, 6.6]}, epochs),
+    }
+    colors = {"washed": "b", "control": "r"}
+    ylabels = {"a": "share [%]", "b": "share [%]", "c": "EER [%]", "d": "score distance"}
+    plot_module.plot_epoch_lines(
+        panels, ylabels, "t", tmp_path / "a.png", colors, same_axis=("a", "b")
+    )
+    axes = figures[0].axes
+    assert [ax.get_ylabel() for ax in axes[:4]] == list(ylabels.values())
+    assert all(ax.get_xlabel() == "epoch" for ax in axes[:4])
+    assert len(axes) == 6 and not axes[4].get_visible() and not axes[5].get_visible()
+    assert axes[0].get_ylim() == axes[1].get_ylim() == pytest.approx((0, 27.5))
+    assert all(ax.get_ylim()[0] == 0 for ax in axes[:4])
+    assert [line.get_ydata().tolist() for line in axes[2].lines] == [
+        [1.0, 2.0, 3.0],
+        [1.0, 1.5, 1.2],
+    ]
+
+
+def test_plot_scores_per_model_one_panel_per_model_with_the_same_axes(tmp_path, monkeypatch):
+    """One panel per model in the order of the titles, all with the range of all scores."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from notebook_utils.wash import plot_scores_per_model as plot_module
+
+    figures = []
+    monkeypatch.setattr(plot_module, "save_figure", lambda fig, path: figures.append(fig))
+    scores = made_up_scores()
+    larger = scores.assign(model="washed", score=2 * scores["score"])
+    other = scores.assign(model="other")
+    pairs = score_pairs(pd.concat([scores, larger, other], ignore_index=True))
+    titles = {"washed": "washed", "aasist_l": "before"}
+    plot_module.plot_scores_per_model(pairs, titles, "t", tmp_path / "a.png")
+    axes = figures[0].axes
+    assert [ax.get_title() for ax in axes] == ["washed", "before"]
+    assert all(ax.get_xlim() == ax.get_ylim() == pytest.approx((-6.6, 6.6)) for ax in axes)
+    points = [len(collection.get_offsets()) for collection in axes[1].collections]
+    assert points == [2, 2]
+
+
+def test_plot_model_bars_one_row_y_from_0(tmp_path, monkeypatch):
+    """One panel per entry in one row, one bar per model, every y axis from 0."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from notebook_utils.wash import plot_model_bars as plot_module
+
+    figures = []
+    monkeypatch.setattr(plot_module, "save_figure", lambda fig, path: figures.append(fig))
+    models = ["before", "washed_10", "control_10"]
+    panels = {
+        "a": pd.Series([22.6, 7.7, 24.9], index=models),
+        "b": pd.Series([77.3, 88.7, 72.0], index=models),
+        "c": pd.Series([8.1, 11.5, 1.8], index=models),
+    }
+    plot_module.plot_model_bars(panels, ["0.4", "b", "r"], "t", tmp_path / "a.png")
+    axes = figures[0].axes
+    assert len(axes) == 3
+    assert [round(bar.get_height(), 1) for bar in axes[2].patches] == [8.1, 11.5, 1.8]
+    assert all(ax.get_ylim()[0] == 0 for ax in axes)
+    assert [text.get_text() for text in figures[0].legends[0].get_texts()] == models
+
+
+def test_plot_model_bars_names_under_bars_no_legend(tmp_path, monkeypatch):
+    """With names: the names under the bars, horizontal, no legend, 20 % space above the bars."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from notebook_utils.wash import plot_model_bars as plot_module
+
+    figures = []
+    monkeypatch.setattr(plot_module, "save_figure", lambda fig, path: figures.append(fig))
+    models = ["before", "washed_10", "control_10"]
+    names = ["before", "washed (penalty)", "control (no penalty)"]
+    panels = {"a": pd.Series([22.6, 7.7, 24.9], index=models)}
+    plot_module.plot_model_bars(panels, ["0.4", "b", "r"], "t", tmp_path / "a.png", names=names)
+    ax = figures[0].axes[0]
+    assert [label.get_text() for label in ax.get_xticklabels()] == names
+    assert all(label.get_rotation() == 0 for label in ax.get_xticklabels())
+    assert not figures[0].legends
+    assert ax.get_ylim()[1] == pytest.approx(1.2 * 24.9)
+
+
+def test_plot_guide_bars_and_plot_model_bars_axis_labels(tmp_path, monkeypatch):
+    """ylabels and xlabel: every panel gets its own y label and the same x label."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from notebook_utils.wash import plot_guide_bars as guide_module
+    from notebook_utils.wash import plot_model_bars as model_module
+
+    figures = []
+    for module in (guide_module, model_module):
+        monkeypatch.setattr(module, "save_figure", lambda fig, path: figures.append(fig))
+    values = pd.Series([0.8, 1.3], index=["epoch 0", "strength 1"])
+    guide_module.plot_guide_bars(
+        {"a": (values, 1.0), "b": (values, 2.0)},
+        "t",
+        tmp_path / "a.png",
+        "k",
+        ylabels={"a": "EER [%]", "b": "score distance"},
+        xlabel="trial",
+    )
+    model_module.plot_model_bars(
+        {"c": values}, ["b", "r"], "t", tmp_path / "b.png", ylabels={"c": "x [%]"}, xlabel="model"
+    )
+    guide, model = figures
+    assert [ax.get_ylabel() for ax in guide.axes] == ["EER [%]", "score distance"]
+    assert [ax.get_xlabel() for ax in guide.axes] == ["trial", "trial"]
+    assert (model.axes[0].get_ylabel(), model.axes[0].get_xlabel()) == ("x [%]", "model")
+
+
+def test_plot_bar_panels_with_x_label(tmp_path, monkeypatch):
+    """The old plot_bar_panels, with the x label on every panel, the rest as before."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from notebook_utils.wash.plot_bar_panels_with_x_label import plot_bar_panels_with_x_label
+
+    figures = []
+    module = importlib.import_module("notebook_utils.plots.plot_bar_panels")
+    monkeypatch.setattr(module, "save_figure", lambda fig, path: figures.append(fig))
+    panels = {
+        "a": pd.DataFrame({"x": [1.0, 2.0]}, index=["m", "n"]),
+        "b": pd.DataFrame({"x": [3.0, 4.0]}, index=["m", "n"]),
+    }
+    plot_bar_panels_with_x_label("model", panels, "EER [%]", "t", tmp_path / "a.png", ["k"])
+    axes = figures[0].axes
+    assert [ax.get_xlabel() for ax in axes] == ["model", "model"]
+    assert [ax.get_ylabel() for ax in axes] == ["EER [%]", "EER [%]"]
