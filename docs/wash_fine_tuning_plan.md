@@ -153,14 +153,14 @@ The notebooks are in `notebooks/09_wash_fine_tuning/`. The commands of all steps
 | 8 | 4 | make the audio files for the training and the measurements (no model) | **notebook 19e**, commands on the Mac | – | `dev_2000`, `train_5160` | `dev_2000` with and without silence, `train_5160` with silence: 9,160 files | – | yes |
 | 9 | 4 | short test of the training program | pod | – | 64 recordings of `train_5160` | time of one step, GPU memory | stop when the penalty does not work | yes |
 | 10 | 4 | trials 1–5: five penalty strengths | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | yes |
-| 11 | 4 | compare trials 1–5 | **notebook 19f** | trials | `dev_2000` | table of the trials | penalty strength; stop when no strength is suitable (section 8.3) | strength chosen, notebook not written |
+| 11 | 4 | compare trials 1–5 | **notebook 19f** | trials | `dev_2000` | table of the trials | penalty strength; stop when no strength is suitable (section 8.3) | yes |
 | 12 | 4 | trial 6: BatchNorm mean values computed again | pod | trials | training: `train_5160`; measured on `dev_2000` | EER, score distance, mass per epoch | – | yes |
-| 13 | 4 | compare trial 6 with the trial of the same strength | **notebook 19f** | trials | `dev_2000` | table of the two trials | BatchNorm setting (section 8.4) | setting chosen, notebook not written |
+| 13 | 4 | compare trial 6 with the trial of the same strength | **notebook 19f** | trials | `dev_2000` | table of the two trials | BatchNorm setting (section 8.4) | yes |
 | 14 | 4 | fine-tuning with and without the penalty | pod | `washed`, `control` | training: `train_5160`; measured on `dev_2000` | two models, all measurements before the training and after every epoch | – | yes |
-| 15 | 4 | washing curve | **notebook 19g** | `washed`, `control` | `dev_2000` | EER, score distance, dependence and mass per epoch | – | no |
-| 16 | 5 | scores and maps after the washing; the maps of `before` that are missing | pod | `before`, `washed`, `control` | `eval_300` (from Stage 1) | `before`: 600 maps; epoch 10, per version: 1,200 scores, 900 maps; epoch 5, per version: 1,200 scores, 300 Grad-CAM maps | – | no |
-| 17 | 5 | is the shortcut hidden or removed? (Q1) | **notebook 19h** | `before`, `washed`, `control` | `eval_300` | EER, changed decisions, mass | – | no |
-| 18 | 5 | transfer to the other methods and comparison of the audits (Q2, Q3) | **notebook 19i** | `before`, `washed`, `control` | `eval_300` | mass per method, verdict on the audits | – | no |
+| 15 | 4 | washing curve | **notebook 19g** | `washed`, `control` | `dev_2000` | EER, score distance, dependence and mass per epoch | – | yes |
+| 16 | 5 | scores and maps after the washing; the maps of `before` that are missing | pod | `before`, `washed`, `control` | `eval_300` (from Stage 1) | `before`: 600 maps; epoch 10, per version: 1,200 scores, 900 maps; epoch 5, per version: 1,200 scores, 300 Grad-CAM maps | – | yes |
+| 17 | 5 | is the shortcut hidden or removed? (Q1) | **notebook 19h** | `before`, `washed`, `control` | `eval_300` | EER, changed decisions, mass | – | yes |
+| 18 | 5 | transfer to the other methods and comparison of the audits (Q2, Q3) | **notebook 19i** | `before`, `washed`, `control` | `eval_300` | mass per method, verdict on the audits | – | yes |
 
 - **Modes:** all maps and all steps of Stage 4 use the mode `original`. The scores of Stages 1, 2 and 5
   use the modes `original` and `full` (section 3.3).
