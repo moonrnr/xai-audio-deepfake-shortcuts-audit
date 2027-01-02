@@ -210,3 +210,22 @@ def test_plot_share_against_equal_one_point_per_recording(tmp_path, monkeypatch)
     points = [collection.get_offsets().tolist() for collection in ax.collections]
     assert points == [[[40.0, 20.0], [25.0, 30.0]], [[10.0, 5.0]]]
     assert ax.get_xlim() == ax.get_ylim() == (0.0, 100.0)
+
+
+def test_plot_guide_bars_one_bar_per_value_and_the_guide_line(tmp_path, monkeypatch):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from notebook_utils.wash import plot_guide_bars as plot_module
+
+    figures = []
+    monkeypatch.setattr(plot_module, "save_figure", lambda fig, path: figures.append(fig))
+    eer = pd.Series([0.8, 1.3, 2.3], index=["epoch 0", "1", "10"])
+    distance = pd.Series([6.8, 6.3, 4.9], index=["epoch 0", "1", "10"])
+    plot_module.plot_guide_bars(
+        {"EER [%]": (eer, 1.8), "score distance": (distance, 5.47)}, "t", tmp_path / "a.png", "k"
+    )
+    first, second = figures[0].axes
+    assert [bar.get_height() for bar in first.patches] == [0.8, 1.3, 2.3]
+    assert [tick.get_text() for tick in second.get_xticklabels()] == ["epoch 0", "1", "10"]
+    assert first.lines[0].get_ydata()[0] == 1.8 and second.lines[0].get_ydata()[0] == 5.47
